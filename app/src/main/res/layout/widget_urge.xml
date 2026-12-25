@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widgetRoot"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/widget_bg_dark"
+    android:orientation="vertical"
+    android:padding="16dp">
+
+    <TextView
+        android:id="@+id/widgetUrgeEyebrow"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="近 7 天烟瘾"
+        android:textColor="#FFF2A57C"
+        android:textSize="11sp" />
+
+    <TextView
+        android:id="@+id/widgetUrgeTitle"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="3dp"
+        android:fontFamily="serif"
+        android:maxLines="1"
+        android:text="本周还没有烟瘾"
+        android:textColor="#FFFFF4E4"
+        android:textSize="18sp"
+        android:textStyle="bold" />
+
+    <TextView
+        android:id="@+id/widgetUrgeStats"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="3dp"
+        android:ellipsize="end"
+        android:maxLines="1"
+        android:text="抵抗率 80% · 最常见：饭后"
+        android:textColor="#FFB8CBC2"
+        android:textSize="12sp" />
+
+    <TextView
+        android:id="@+id/widgetUrgeAction"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="7dp"
+        android:background="@drawable/widget_pill"
+        android:paddingLeft="14dp"
+        android:paddingTop="7dp"
+        android:paddingRight="14dp"
+        android:paddingBottom="7dp"
+        android:text="烟瘾来了 · 记一下"
+        android:textColor="#FF173D33"
+        android:textSize="12sp"
+        android:textStyle="bold" />
+</LinearLayout>

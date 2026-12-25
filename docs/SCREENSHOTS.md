@@ -1,4 +1,6 @@
-# 清息界面实拍
+# QuitSmoke界面实拍
+
+> 本文是 **2.0.0 原型**的历史截图。2.1.2（v3.2 重构）的真实模拟器截图见 [screenshots-v3](screenshots-v3/) 与 [README](../README.md)。
 
 以下截图均来自 **Android 13（API 33）x86_64 模拟器**，由应用在 `1080 × 2280`、`420 dpi` 竖屏下真实运行截取，未使用合成设计稿。除引导与深色主题外，演示数据由 `DemoDataSeederTest` 写入：一个已经走了 120 多天的计划、最近一次吸烟在 6 天前、16+ 次烟瘾记录（含抵抗、吸烟和待补充）、多个心愿、身体感受、呼吸与徽章。
 
@@ -38,7 +40,7 @@
 
 由 `AlarmManager` 在测试时间 13:18 送达的系统通知（通知渠道 `daily`，每天至多一条）：
 
-<img src="screenshots/reminder_notification.png" alt="系统通知栏中的清息提醒" width="340" />
+<img src="screenshots/reminder_notification.png" alt="系统通知栏中的QuitSmoke提醒" width="340" />
 
 ## 底部表单
 

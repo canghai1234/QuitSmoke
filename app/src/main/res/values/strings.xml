@@ -1,8 +1,10 @@
 <resources>
-    <string name="app_name">清息</string>
+    <string name="app_name">QuitSmoke</string>
     <string name="notification_channel_name">每日提醒</string>
     <string name="notification_channel_description">每天至多一条的本地打卡、里程碑或心愿提醒</string>
     <string name="widget_compact_desc">简约无烟计时，2 × 2</string>
     <string name="widget_summary_desc">今日戒烟概览与进度，4 × 2</string>
     <string name="widget_quick_desc">烟瘾来袭时的快捷入口，4 × 1</string>
+    <string name="widget_growth_desc">成长阶段、今日一小步与下一阶段，4 × 2</string>
+    <string name="widget_urge_desc">近 7 天烟瘾次数、抵抗率与常见场景，2 × 2</string>
 </resources>

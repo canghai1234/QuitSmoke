@@ -79,7 +79,7 @@ fun WidgetsScreen(vm: AppViewModel, onBack: () -> Unit) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text("已戒烟", style = MaterialTheme.typography.labelMedium, color = palette.heroMuted)
                     Spacer(Modifier.weight(1f))
-                    Text("清息 · 小组件预览", style = MaterialTheme.typography.labelSmall, color = palette.heroMuted)
+                    Text("QuitSmoke · 小组件预览", style = MaterialTheme.typography.labelSmall, color = palette.heroMuted)
                 }
                 Spacer(Modifier.height(4.dp))
                 Text("128 天", style = MaterialTheme.typography.displayMedium, color = palette.heroText, fontWeight = FontWeight.Bold)
@@ -126,7 +126,7 @@ fun WidgetsScreen(vm: AppViewModel, onBack: () -> Unit) {
         Spacer(Modifier.height(12.dp))
         InfoBanner(
             icon = Icons.Rounded.Widgets,
-            text = "在桌面长按空白处 → 选择「小组件」→ 找到「清息」，再添加喜欢的样式。实际尺寸由桌面启动器决定；系统大约每 30 分钟刷新一次，精确时间请打开应用查看。",
+            text = "在桌面长按空白处 → 选择「小组件」→ 找到「QuitSmoke」，再添加喜欢的样式。实际尺寸由桌面启动器决定；系统大约每 30 分钟刷新一次，精确时间请打开应用查看。",
             background = palette.sage,
             foreground = palette.onSage,
         )

@@ -19,13 +19,17 @@
             android:name=".MainActivity"
             android:exported="true"
             android:launchMode="singleTop"
-            android:screenOrientation="portrait"
             android:windowSoftInputMode="adjustResize">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <activity
+            android:name=".widget.WidgetConfigActivity"
+            android:exported="true"
+            android:label="小工具设置" />
 
         <receiver
             android:name=".system.ReminderReceiver"
@@ -46,7 +50,7 @@
         <receiver
             android:name=".widget.CompactWidgetProvider"
             android:exported="true"
-            android:label="清息 · 简约计时">
+            android:label="QuitSmoke · 简约计时">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>
@@ -58,7 +62,7 @@
         <receiver
             android:name=".widget.SummaryWidgetProvider"
             android:exported="true"
-            android:label="清息 · 戒烟概览">
+            android:label="QuitSmoke · 戒烟概览">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>
@@ -70,13 +74,45 @@
         <receiver
             android:name=".widget.QuickWidgetProvider"
             android:exported="true"
-            android:label="清息 · 快捷应对">
+            android:label="QuitSmoke · 快捷应对">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>
             <meta-data
                 android:name="android.appwidget.provider"
                 android:resource="@xml/widget_quick_info" />
+        </receiver>
+
+        <receiver
+            android:name=".widget.WidgetActionReceiver"
+            android:exported="false" />
+
+        <receiver
+            android:name=".widget.WidgetMidnightReceiver"
+            android:exported="false" />
+
+        <receiver
+            android:name=".widget.GrowthWidgetProvider"
+            android:exported="true"
+            android:label="QuitSmoke · 成长激励">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_growth_info" />
+        </receiver>
+
+        <receiver
+            android:name=".widget.UrgeWidgetProvider"
+            android:exported="true"
+            android:label="QuitSmoke · 烟瘾雷达">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_urge_info" />
         </receiver>
     </application>
 </manifest>

@@ -186,7 +186,7 @@ fun OnboardingScreen(vm: AppViewModel) {
             ) {
                 LeafMark(Modifier.size(30.dp))
                 Spacer(Modifier.width(8.dp))
-                Text("清息", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                Text("QuitSmoke", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
                 Spacer(Modifier.width(9.dp))
                 Text(
                     "QUIT SMOOK",

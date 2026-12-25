@@ -14,6 +14,7 @@ import androidx.core.content.ContextCompat
 import com.quitsmook.app.MainActivity
 import com.quitsmook.app.R
 import com.quitsmook.app.data.QuitRepository
+import com.quitsmook.app.data.growthStageFor
 import java.time.DayOfWeek
 import java.time.Instant
 import java.time.LocalDate
@@ -104,26 +105,30 @@ object ReminderScheduler {
         if (Build.VERSION.SDK_INT >= 33 &&
             ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
         ) return
-        if (data.checked) return
+        val lastNotified = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY_LAST, null)
+        if (lastNotified == data.today) return
 
-        var title = "清息"
+        var title = "QuitSmoke"
         var message = prefs["reminderText"].orEmpty().ifBlank { "今天过得怎么样？" }
         var route = "home"
+        var eventTitle: String? = null
+        var eventMessage: String? = null
+        var eventRoute: String? = null
         val privacy = prefs["reminderPrivate"] != "0"
         val ov = data.overview
 
         if (prefs["notifyWeekly"] == "1" && nowTime.dayOfWeek == DayOfWeek.SUNDAY) {
-            title = "一周回顾"
-            message = "这一周的记录已经可以回顾了。"
-            route = "journal"
+            eventTitle = "一周回顾"
+            eventMessage = "这一周的记录已经可以回顾了。"
+            eventRoute = "journal"
         }
         if (prefs["notifyProgress"] == "1" && ov.anchor > 0) {
             val elapsed = (ov.savedAt - ov.anchor).coerceAtLeast(0)
             val days = (elapsed / 86400).toInt()
             if (days in listOf(1, 3, 7, 14, 30, 60, 90, 100, 180, 270, 500, 1000)) {
-                title = "无烟里程碑"
-                message = "无烟 $days 天，给自己一点肯定吧。"
-                route = "home"
+                eventTitle = "无烟里程碑"
+                eventMessage = "无烟 $days 天，给自己一点肯定吧。"
+                eventRoute = "home"
             }
             val anchor = Instant.ofEpochSecond(ov.anchor).atZone(zone)
             var years = nowTime.year - anchor.year
@@ -133,9 +138,9 @@ object ReminderScheduler {
                 anniversary = anchor.plusYears(years.toLong())
             }
             if (years > 0 && anniversary.month == nowTime.month && anniversary.dayOfMonth == nowTime.dayOfMonth) {
-                title = "无烟周年"
-                message = "今天是无烟 $years 周年，回看一路走来的进步。"
-                route = "home"
+                eventTitle = "无烟周年"
+                eventMessage = "今天是无烟 $years 周年，回看一路走来的进步。"
+                eventRoute = "home"
             }
         }
         if (prefs["notifyGoals"] == "1") {
@@ -150,10 +155,38 @@ object ReminderScheduler {
                 }
             }
             if (targetId != null && ov.moneySaved >= budget) {
-                title = "心愿近了"
-                message = "预计节省已经达到心愿金额。"
-                route = "goals"
+                eventTitle = "心愿近了"
+                eventMessage = "预计节省已经达到心愿金额。"
+                eventRoute = "goals"
             }
+        }
+
+        // Stage celebration is opt-in and merges into the same single daily
+        // notification. The first enabled run records the current stage as
+        // the baseline instead of announcing old progress.
+        if (prefs["notifyStage"] == "1") {
+            val repo = QuitRepository(context)
+            val stage = growthStageFor(repo.updateGrowthPeak(nowMillis / 1000L))
+            val lastIndex = repo.v3Get("stageLastNotified", "").toIntOrNull()
+            if (lastIndex == null) {
+                repo.v3Put("stageLastNotified", stage.index.toString())
+            } else if (stage.index > lastIndex) {
+                eventTitle = "成长新阶段"
+                eventMessage = "你走到了「${stage.name}」。这只是给自己的肯定，不是健康评分。"
+                eventRoute = "change"
+                repo.v3Put("stageLastNotified", stage.index.toString())
+            }
+        }
+
+        val hasEvent = eventTitle != null
+        // The ordinary daily nudge is skipped once today is recorded. An
+        // explicitly enabled event is allowed on a recorded day, but the
+        // daily KEY_LAST guard above still limits everything to one per day.
+        if (data.checked && !hasEvent) return
+        if (hasEvent) {
+            title = eventTitle!!
+            message = eventMessage!!
+            route = eventRoute!!
         }
 
         val finalTitle = if (privacy) "每日提醒" else title

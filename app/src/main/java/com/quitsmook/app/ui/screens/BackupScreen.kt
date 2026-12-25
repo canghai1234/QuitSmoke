@@ -188,7 +188,7 @@ fun BackupScreen(vm: AppViewModel, onBack: () -> Unit) {
                     if (json.isSuccess) {
                         pendingExport = json.getOrNull()
                         val stamp = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(Date())
-                        exportLauncher.launch("QuitSmook_$stamp.json")
+                        exportLauncher.launch("QuitSmoke_$stamp.json")
                     } else {
                         error = json.exceptionOrNull()?.message ?: "无法生成备份"
                     }

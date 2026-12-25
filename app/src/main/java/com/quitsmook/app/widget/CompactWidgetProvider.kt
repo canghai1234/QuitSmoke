@@ -10,4 +10,8 @@ class CompactWidgetProvider : AppWidgetProvider() {
     }
 
     override fun onEnabled(context: Context) = WidgetUpdater.updateAll(context)
+
+    override fun onDeleted(context: Context, appWidgetIds: IntArray) {
+        appWidgetIds.forEach { WidgetConfigStore.remove(context, it) }
+    }
 }

@@ -5,7 +5,7 @@
     android:layout_height="match_parent"
     android:background="@drawable/widget_bg_dark"
     android:orientation="vertical"
-    android:padding="18dp">
+    android:padding="16dp">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -19,64 +19,80 @@
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:fontFamily="sans-serif-medium"
-            android:text="已戒烟"
+            android:text="健康与收获"
             android:textColor="#FFF2A57C"
             android:textSize="11sp" />
 
         <TextView
-            android:id="@+id/widgetSummaryAction"
+            android:id="@+id/widgetRefresh"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:background="@drawable/widget_pill_ghost"
             android:paddingLeft="12dp"
-            android:paddingTop="6dp"
-            android:paddingRight="12dp"
-            android:paddingBottom="6dp"
-            android:text="今日足迹  →"
+            android:paddingTop="4dp"
+            android:paddingRight="4dp"
+            android:paddingBottom="4dp"
+            android:text="刷新 ⟳"
             android:textColor="#FFFFF4E4"
             android:textSize="11sp" />
     </LinearLayout>
 
-    <TextView
-        android:id="@+id/widgetTitle"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="4dp"
-        android:fontFamily="serif"
-        android:maxLines="1"
-        android:text="128 天"
-        android:textColor="#FFFFF4E4"
-        android:textSize="30sp"
-        android:textStyle="bold" />
-
-    <TextView
-        android:id="@+id/widgetSubtitle"
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="2dp"
+        android:gravity="bottom"
+        android:orientation="horizontal">
+
+        <TextView
+            android:id="@+id/widgetTitle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:fontFamily="serif"
+            android:maxLines="1"
+            android:text="第 6 天"
+            android:textColor="#FFFFF4E4"
+            android:textSize="26sp"
+            android:textStyle="bold" />
+
+        <Chronometer
+            android:id="@+id/widgetChronometer"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="10dp"
+            android:format="%s"
+            android:textColor="#FFFFF4E4"
+            android:textSize="17sp" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/widgetHealth"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
         android:ellipsize="end"
         android:maxLines="1"
-        android:text="已省 ¥3200.00 · 少吸 2560 支"
-        android:textColor="#FFB8CBC2"
-        android:textSize="11sp" />
+        android:text="下一节点 · 2–12周 循环改善"
+        android:textColor="#FFFFF4E4"
+        android:textSize="12sp" />
 
     <ProgressBar
         android:id="@+id/widgetProgress"
         style="?android:attr/progressBarStyleHorizontal"
         android:layout_width="match_parent"
-        android:layout_height="6dp"
-        android:layout_marginTop="8dp"
+        android:layout_height="5dp"
+        android:layout_marginTop="6dp"
         android:max="100"
         android:progress="35"
         android:progressDrawable="@drawable/widget_progress" />
 
     <TextView
-        android:id="@+id/widgetProgressText"
+        android:id="@+id/widgetMoney"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="4dp"
+        android:ellipsize="end"
         android:maxLines="1"
-        android:text="向第 180 天，稳稳走"
+        android:text="预计节省 ¥3,174 · 少吸 2,539 支"
         android:textColor="#FFB8CBC2"
         android:textSize="11sp" />
 </LinearLayout>

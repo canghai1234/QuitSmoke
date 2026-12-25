@@ -415,6 +415,7 @@ fun QuitTextField(
     minLines: Int = 1,
     suffix: String? = null,
     enabled: Boolean = true,
+    visualTransformation: androidx.compose.ui.text.input.VisualTransformation = androidx.compose.ui.text.input.VisualTransformation.None,
 ) {
     val palette = LocalQuitPalette.current
     OutlinedTextField(
@@ -428,6 +429,7 @@ fun QuitTextField(
         placeholder = placeholder?.let { { Text(it) } },
         suffix = suffix?.let { { Text(it, style = MaterialTheme.typography.labelMedium) } },
         keyboardOptions = KeyboardOptions(keyboardType = keyboardType),
+        visualTransformation = visualTransformation,
         shape = RoundedCornerShape(16.dp),
         textStyle = MaterialTheme.typography.bodyLarge,
         colors = OutlinedTextFieldDefaults.colors(

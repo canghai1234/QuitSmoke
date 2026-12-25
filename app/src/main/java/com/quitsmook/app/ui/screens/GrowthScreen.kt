@@ -189,7 +189,7 @@ fun GrowthScreen(vm: AppViewModel, onNavigate: (String) -> Unit) {
         Spacer(Modifier.height(24.dp))
         SectionHeading(
             eyebrow = "LITTLE RITUALS",
-            title = "让清息更合你的习惯",
+            title = "让QuitSmoke更合你的习惯",
         )
         Spacer(Modifier.height(11.dp))
         QuitCard(contentPadding = androidx.compose.foundation.layout.PaddingValues(8.dp, 6.dp)) {

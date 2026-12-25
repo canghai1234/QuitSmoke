@@ -76,6 +76,7 @@ fun ReminderScreen(vm: AppViewModel, onBack: () -> Unit) {
     var notifyProgress by rememberSaveable { mutableStateOf(prefs["notifyProgress"] == "1") }
     var notifyWeekly by rememberSaveable { mutableStateOf(prefs["notifyWeekly"] == "1") }
     var notifyGoals by rememberSaveable { mutableStateOf(prefs["notifyGoals"] == "1") }
+    var notifyStage by rememberSaveable { mutableStateOf(prefs["notifyStage"] == "1") }
     var message by rememberSaveable { mutableStateOf(prefs["reminderText"].orEmpty()) }
     var privateMode by rememberSaveable { mutableStateOf(prefs["reminderPrivate"] != "0") }
     var error by rememberSaveable { mutableStateOf<String?>(null) }
@@ -128,7 +129,7 @@ fun ReminderScreen(vm: AppViewModel, onBack: () -> Unit) {
                     Text("启用本地提醒", style = MaterialTheme.typography.titleLarge)
                     Spacer(Modifier.height(3.dp))
                     Text(
-                        if (enabled) "会在选定的日子，发来一条本地通知。" else "默认关闭。打开它，让清息在需要时轻轻出现。",
+                        if (enabled) "会在选定的日子，发来一条本地通知。" else "默认关闭。打开它，让QuitSmoke在需要时轻轻出现。",
                         style = MaterialTheme.typography.bodySmall,
                         color = if (enabled) palette.onSage.copy(alpha = 0.78f) else MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -227,6 +228,12 @@ fun ReminderScreen(vm: AppViewModel, onBack: () -> Unit) {
                 checked = notifyGoals,
                 onChecked = { notifyGoals = it },
             )
+            SwitchRow(
+                title = "成长阶段庆祝",
+                subtitle = "阶段提升时给你一个安静的肯定（默认关）",
+                checked = notifyStage,
+                onChecked = { notifyStage = it },
+            )
         }
 
         Spacer(Modifier.height(14.dp))
@@ -268,7 +275,7 @@ fun ReminderScreen(vm: AppViewModel, onBack: () -> Unit) {
         Spacer(Modifier.height(13.dp))
         InfoBanner(
             icon = Icons.Rounded.NotificationsNone,
-            text = "每天至多一条本地通知。已打卡会跳过普通的打卡提醒；多个事件在同一天只会合并成一条。系统省电策略可能让提醒稍有延迟。",
+            text = "每天至多一条本地通知。普通打卡提醒在已打卡日跳过；已开启的回顾、里程碑、心愿或阶段事件在已打卡日仍可发，但同一天也只发一条。阶段庆祝默认关。系统省电策略可能让提醒稍有延迟。",
             background = palette.sage,
             foreground = palette.onSage,
         )
@@ -304,6 +311,7 @@ fun ReminderScreen(vm: AppViewModel, onBack: () -> Unit) {
                             "notifyProgress" to if (notifyProgress) "1" else "0",
                             "notifyWeekly" to if (notifyWeekly) "1" else "0",
                             "notifyGoals" to if (notifyGoals) "1" else "0",
+                            "notifyStage" to if (notifyStage) "1" else "0",
                             "reminderText" to message.trim(),
                             "reminderPrivate" to if (privateMode) "1" else "0",
                         ),

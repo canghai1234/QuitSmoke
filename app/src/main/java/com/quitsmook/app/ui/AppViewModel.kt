@@ -30,8 +30,15 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
 
     var pendingRoute by mutableStateOf<String?>(null)
 
+    var growthPeakDays by mutableIntStateOf(0)
+        private set
+
+    val breathingEnabled: Boolean
+        get() = snapshot.pref("breathingEnabled", "0") == "1"
+
     init {
         runCatching { repository.createWeeklySnapshotIfNeeded() }
+        runCatching { growthPeakDays = repository.updateGrowthPeak(now) }
         runCatching { WidgetUpdater.updateAll(application, snapshot) }
         runCatching { ReminderScheduler.schedule(application) }
     }
@@ -48,6 +55,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     fun refresh(showBadgeToast: Boolean = true) {
         now = repository.nowSec()
         val previous = snapshot
+        runCatching { growthPeakDays = repository.updateGrowthPeak(now) }
         val next = repository.loadSnapshot(now)
         if (showBadgeToast && previous.ready && next.ready && next.freshBadges.isNotEmpty()) {
             badgeToast = next.freshBadges.first()
@@ -74,6 +82,20 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
 
     fun saveSettings(data: Map<String, Any?>): Result<Unit> =
         apply(repository.saveSettings(data), rescheduleReminder = true)
+
+    fun setBreathingEnabled(enabled: Boolean): Result<Unit> =
+        apply(repository.setBreathingEnabled(enabled))
+
+    fun putExtra(key: String, value: String): Result<Unit> =
+        apply(repository.v3Put(key, value))
+
+    fun setDailyStepState(date: String, state: String): Result<Unit> =
+        putExtra("dailyStep.$date", state)
+
+    fun dailyStepState(date: String): String =
+        repository.v3Get("dailyStep.$date")
+
+    fun setCurrentGoal(id: Long): Result<Unit> = apply(repository.setCurrentGoal(id))
 
     fun restartQuitSession(startTs: Long): Result<Unit> = apply(repository.restartQuitSession(startTs))
 

@@ -1,6 +1,7 @@
 *.iml
 .gradle/
 .gradle-home/
+.home/
 .toolchain/
 .android-user/
 .android-sdk/
@@ -12,6 +13,10 @@ captures/
 app/build/
 *.apk
 *.aab
+dist/
 artifacts/
 *.log
 .docbuild/
+# local release signing material - deliver/backup separately, do not publish
+keystore.properties
+signing/*.jks

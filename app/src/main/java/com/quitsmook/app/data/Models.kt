@@ -125,6 +125,8 @@ data class CravingItem(
     val note: String,
     val updatedAt: Long,
     val count: Int? = null,
+    val mainScene: String? = null,
+    val todayCount: Int? = null,
 )
 
 data class CravingDraft(
@@ -141,6 +143,8 @@ data class CravingDraft(
     val note: String = "",
     val count: Int = 1,
     val breathingSince: Long = 0,
+    val mainScene: String? = null,
+    val todayCount: Int? = null,
 )
 
 data class BreathingItem(

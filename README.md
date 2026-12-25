@@ -1,141 +1,138 @@
-# 清息 · QuitSmook Android 原生版
+# QuitSmoke Android 原生版 2.1.2
 
-将原 Qt 5.12 / QML 戒烟应用 **QuitSmook** 完整迁移为 Android 原生应用。新版使用 **Kotlin + Jetpack Compose + Material 3**，保留原项目的核心能力、本地 SQLite 数据结构和旧版 JSON 备份格式；界面与信息架构全部重做，产品体验名改为「清息」。
+把原 Qt 5.12 / QML 戒烟应用 **QuitSmook** 迁移为纯离线的 Android 原生应用（Kotlin + Jetpack Compose + Material 3），软件名 **QuitSmoke**。原项目 `C:\Qt\Project\QuitSmook` 保持不变，本工作区是独立 Android 工程。2.1.2 的 applicationId 为 `quitsmoke.canghai.space`；源码 namespace、旧备份 JSON 的 `app=QuitSmook`、内部类名与既有数据库兼容标识保留，以继续支持旧数据与旧备份迁移。
 
-> 原项目 `C:\Qt\Project\QuitSmook` 保持不变，本仓库是独立的 Android 原生工程，包名仍为 `com.quitsmook.app`，版本 `2.0.0`（versionCode 20000）。
+> **当前交付：2.1.2（versionCode 21200）**，按 [产品设计 v3.2](docs/PRODUCT_DESIGN.md)、[交互设计 v3.2](docs/INTERACTION_DESIGN.md)、[健康恢复数据字典 v1.0](docs/HEALTH_RECOVERY_DATA.md) 重构，并补齐首轮交付的宽屏、小工具、长按退出、引导页加密恢复与提醒事件细节。实机验证范围与未覆盖的边界以 [docs/VERIFICATION.md](docs/VERIFICATION.md) 为准。2.0.0 原型的视觉记录保留在 [docs/DESIGN.md](docs/DESIGN.md)。
 
-> **迭代说明（2026-12-25）**：当前代码、APK 与下方截图仍是 **2.0.0 原型**，对应第一轮 Qt→原生迁移。复盘中确认其功能与交互存在结构性负担，已将重构方案写入 [产品设计文档 v3.2](docs/PRODUCT_DESIGN.md) 与 [交互设计文档 v3.2](docs/INTERACTION_DESIGN.md)：导航改为「今天 / 足迹 / 改变 / 我的 + 全局烟瘾来了」，重做首页、打卡、应对与复吸模型。v3 新增参考戒烟军团/QuitNow 的激励设计（清息成长树、今日一小步）、完整烟瘾来袭统计、5 类实时桌面小工具、展示模式，并把折叠屏/大屏适配提前到 P0。v3.1 将**健康恢复地图升为 P0（F15）**：47 条主体健康内容 + 2 条安全提示，全部带证据等级、来源与边界，详见 [健康恢复数据字典](docs/HEALTH_RECOVERY_DATA.md)。**v3.2 调整**：取消离线后援留言；**呼吸练习改为「我的 → 应对偏好」中的默认关闭开关**，不再是默认入口；「烟瘾来了」打开新的烟瘾来袭页，按**常见吸烟场景**和**目前今天已抽支数**给场景建议并记入分布统计。**2.1 重构尚未在代码中实现**，当前产物仍应作为原型与测试基线。
+## 界面实拍（Android 13、1080 × 2280）
 
-## 当前 2.0.0 原型界面（非 2.1 重构目标）
+| 两步引导 | 今天（首屏） | 烟瘾来袭 · 记录 | 烟瘾来袭 · 建议 |
+| --- | --- | --- | --- |
+| ![引导](docs/screenshots-v3/01-onboarding.png) | ![今天](docs/screenshots-v3/03-today.png) | ![烟瘾来袭](docs/screenshots-v3/05-craving-intake.png) | ![场景建议](docs/screenshots-v3/06-craving-advice.png) |
 
-| 今日 | 应对 | 足迹 |
-| --- | --- | --- |
-| ![今日](docs/screenshots/home.png) | ![应对](docs/screenshots/rescue.png) | ![足迹](docs/screenshots/journal.png) |
+| 足迹 | 改变 | 烟瘾分布 | 健康恢复地图 |
+| --- | --- | --- | --- |
+| ![足迹](docs/screenshots-v3/07-footprints-calendar.png) | ![改变](docs/screenshots-v3/10-change.png) | ![烟瘾分布](docs/screenshots-v3/09-craving-distribution.png) | ![健康地图](docs/screenshots-v3/11-health-map.png) |
 
-| 成长 | 数据趋势 | 身体恢复 |
-| --- | --- | --- |
-| ![成长](docs/screenshots/growth.png) | ![数据趋势](docs/screenshots/insights.png) | ![身体恢复](docs/screenshots/health.png) |
+| 我的 | 小工具设置 | 展示模式 | 桌面计时小工具 |
+| --- | --- | --- | --- |
+| ![我的](docs/screenshots-v3/13-me.png) | ![小工具](docs/screenshots-v3/14-widgets-gallery.png) | ![展示模式](docs/screenshots-v3/12-display.png) | ![桌面小工具](docs/screenshots-v3/15-home-widget-chronometer.png) |
 
-| 心愿清单 | 成就徽章 | 引导 |
-| --- | --- | --- |
-| ![心愿清单](docs/screenshots/goals.png) | ![成就徽章](docs/screenshots/achievements.png) | ![引导](docs/screenshots/onboarding.png) |
+宽屏与小工具实拍：[宽屏足迹日历 + 当天记录双栏](docs/screenshots-v3/17-wide-footprints-calendar-detail.png) · [宽屏健康恢复地图列表 + 详情双栏](docs/screenshots-v3/18-wide-health-map-detail.png) · [宽屏「我的」双栏](docs/screenshots-v3/19-wide-me.png) · [单实例浅色主题小工具](docs/screenshots-v3/20-widget-light-theme.png) · [小工具长按后的重配置入口](docs/screenshots-v3/22-widget-longpress-reconfigure.png) · [桌面 W1/W2/W5 同时展示](docs/screenshots-v3/21-home-widgets.png)
 
-更多截图（深色主题、阶段报告、设置、底部表单等）见 [docs/SCREENSHOTS.md](docs/SCREENSHOTS.md)。
+所有截图均来自本轮真实运行的 API 33 x86_64 模拟器，演示过程：完成两步引导 → 「没抽」→ 打开「烟瘾来了」→ 选择强度 3、压力/焦虑 → 记下并看建议 → 「还是抽了」2 支 → 回到今天核对今日总数。截图没有合成设计稿。
 
-## 这次改造做了什么
+> 截图取自 2.1.0 / 2.1.1 的实机运行记录，因此截图中仍可见旧品牌文字「清息」与旧的入口文案；2.1.2 已把全部界面可见品牌改为 **QuitSmoke**，但本轮没有重拍每一张截图。功能与布局相同，品牌差异以安装后的 2.1.2 为准。
 
-- **UI 完全重做**：暖纸白背景、松绿主色、落日杏与蜂蜜金点缀，中文宋体大标题 + 无衬线正文，大圆角卡片、章节式排版和 Canvas 有机装饰；浅色 / 深色两套完整色板，跟随系统或手动切换。
-- **信息架构重做**：5 个底部 Tab 收敛为「今日 / 应对 / 足迹 / 成长」4 个情绪化入口；设置移到右上角；成长页作为数据、心愿、健康、成就的统一入口。
-- **原生交互重做**：Compose 自适应表单、原生日期/时间选择器、系统文件选择器、底部表单、实时呼吸圆点、自绘趋势柱、环形进度、原生通知与桌面小组件。
-- **核心功能完整保留**：4 步引导、无烟计时与预计节省、烟瘾应对/呼吸/记录、每日打卡与日记、月历补录、身体恢复时间轴、身体感受、心愿优先级分配、60 枚成就徽章、区间趋势、周报/月报/年报、每日提醒、三种小组件、JSON 导出/恢复/本地快照。
-- **旧版数据可直接迁移**：继续使用原版 `quitsmook.db` 的 v1 SQLite 表结构、偏好键名与 JSON 快照结构（`app=QuitSmook`, `version=1`, `schema=1` + SHA-256 完整性校验）。在旧版「设置 → 备份与恢复」导出完整 JSON，然后在清息的引导页或「设置 → 备份与恢复 → 从文件恢复」中选择它即可。
-- **隐私与离线**：不申请网络权限，无账号、云同步、统计或广告；关闭系统云备份；数据全部保存在本机，备份仅由用户通过系统文件选择器显式导出。
+## v3.2 重构落地内容
 
-**2.1 重构方案**：竞品研究、产品定位、用户任务、新版业务模型、激励体系与 **15 项 P0** 范围见 [产品设计文档 v3.2](docs/PRODUCT_DESIGN.md)；自适应导航、线框、烟瘾来袭页、场景/数量统计、小工具、展示模式、健康恢复地图、状态机、文案与任务验收见 [交互设计文档 v3.2](docs/INTERACTION_DESIGN.md)；健康内容、证据等级、来源与 UI 取数见 [健康恢复数据字典 v1.0](docs/HEALTH_RECOVERY_DATA.md)（**内容为待医学审校的草案**）。旧版产品文档归档在 [docs/archive/](docs/archive/)（v1、v2 均保留）。文档中的「参考分位」是需医学/内容审校、可关闭的可选功能，未审校时只显示自我对照与成长阶段。
+### 导航与引导
 
-当前 2.0.0 原型的记录见 [docs/DESIGN.md](docs/DESIGN.md)、[docs/MIGRATION.md](docs/MIGRATION.md)、[docs/VERIFICATION.md](docs/VERIFICATION.md)。
+- 紧凑屏：底部「今天 / 足迹 / 改变 / 我的」四处 + 中央「烟瘾来了」；宽度 ≥600dp 自动改为左侧 NavigationRail + 同款全局动作。移除竖屏锁。
+- 两步引导：起点（现在 / 过去 / 未来）→ 吸烟习惯估算。健康、无注册、无联网。引导页底部只恢复**旧版明文备份**，先警示再校验、导入前自动保留本机快照；2.1 加密备份在进入应用后经「我的 → 备份与恢复」恢复。
 
-## 功能地图
+### 今天 / 自动重计时
 
-| 入口 | 功能 |
-| --- | --- |
-| 今日 | 实时无烟计时、准备期倒计时、下一恢复里程碑、烟瘾/呼吸快捷卡、今日打卡、预计节省与少吸支数、个人理由笺、最近徽章、设置 |
-| 应对 | 3 种呼吸节律、动态呼吸圆、呼吸自动保存、90 秒陪伴计时、理由与洞察、烟瘾结果记录、编辑/删除、最近记录、全部记录与筛选 |
-| 足迹 | 月历、无烟/吸烟/未记录状态、补记/编辑/删除打卡、当天烟瘾/呼吸摘要、日记搜索、连续无烟统计 |
-| 成长 | 累计节省 Hero、数据趋势（7/30/90/365 天 × 烟瘾/心情/吸烟/省钱）、打卡习惯、烟瘾触发与应对胜率、阶段报告、心愿清单、身体恢复时间轴、身体感受、成就徽章 |
-| 设置 | 计划、起点与基准、戒烟理由、重新开始、主题、每日提醒、桌面小组件、导出/恢复/自动快照、清空全部记录 |
+- 首屏先问「今天抽了吗？」；「没抽」一键无烟签到；「抽了」只问今天总支数，细节折叠为可选。已记录后显示今日状态、修改入口与 5 秒撤销。
+- 选「还是抽了」后自动把无烟起点重置为当下，并显示「计时从 HH:mm 重新开始；累计无烟日与成长阶段都还在」。不出现「连续打卡」式惩罚性主展示。
+- 新顶部 Hero：当前计时 / 累计天数、成长阶段、下一健康节点与进度。其下为今日一小步（最多换 3 个，可做/可跳过）、累计无烟、预计节省与少吸、成长与心愿的叙述式入口。
 
-## 技术栈与工程结构
+### 烟瘾来袭（F03）
 
-- Kotlin `2.0.21`，Jetpack Compose BOM `2024.10.01`，Material 3，Navigation Compose `2.8.4`
-- Android Gradle Plugin `8.7.3`，Gradle `8.9`（仓库内提供 wrapper），JDK 17
-- `compileSdk 35` / `targetSdk 35` / `minSdk 26`（Android 8.0+）
-- 持久化：原生 `SQLiteOpenHelper`，数据库 `quitsmook.db`，未引入 Room 等注解处理器；逻辑层与 UI 解耦
-- 无第三方图表、网络、图片加载库；除 AndroidX / Kotlin 外没有运行时依赖
+- 默认**不呼吸**。先选强度（1–5，可不选）和主场景（16 个常见场景 + 自定义），并自动带入、允许修改「本次之前今天已抽 N 支」。
+- 主按钮「记下，看看建议」保存后进入建议/结果态；底部次级「只记一下」和「已经抽了？如实记一下」。结果可选「缓过来了 / 还是抽了 / 稍后再补」，稍后可补结果；提供 5 秒撤销。
+- 「还是抽了」只问本次支数 E：本次之前今天已抽 N 支 → 记下后今天共 N+E 支；同一条记录不能重复加。今日吸烟支数低于已记录吸烟事件时不能静默减少，会提示先到足迹修改。今日总数由打卡/烟瘾记录统一派生。
+- 「更多细节（可选）」复用完整烟瘾表单（诱因、应对、心情、时长、发生时间、强度后测等）。旧记录无场景/数量字段时按未记录处理，不伪造为 0。
+- 呼吸练习只在「我的 → 应对偏好」开关打开后，于烟瘾来袭的**建议态**显示可选入口「呼吸练习 · 约90秒」；默认关闭。关闭时在该流程不出现。未实现离线后援留言（取消而非隐藏）。
 
-```text
-app/src/main/
-├─ java/com/quitsmook/app/
-│  ├─ MainActivity.kt / QuitSmokeApp.kt
-│  ├─ data/          # 模型、SQLite、兼容原版公式的统计引擎、业务仓库、备份编解码
-│  ├─ system/        # 本地提醒、AlarmManager 广播、开机/时区重排
-│  ├─ widget/        # 三种 RemoteViews 桌面小组件
-│  └─ ui/
-│     ├─ AppViewModel.kt / AppNavigation.kt
-│     ├─ components/ # 卡片、按钮、标签、评分、底部表单、徽章与环形进度
-│     ├─ screens/    # 引导、今日、应对、足迹、成长及全部二级页面
-│     └─ theme/      # 全量色彩、字体、形状与深色主题
-├─ res/              # 主题、图标、小组件布局与 provider 配置
-└─ assets/           # 沿用原版的 milestones.json 与 badges.json
-app/src/test/        # 纯 JVM 单测：规范 JSON、SHA-256、格式化
-app/src/androidTest/ # 数据逻辑仪器测试 + 可选演示数据生成器
-docs/                # 设计、迁移、验证与截图
-```
+### 足迹 / 改变
 
-## 构建
+- 足迹：月历（无烟 / 吸烟 / 未记录）、补记与修改当天记录、烟瘾列表（筛选/编辑/旧记录兼容）、日记搜索；烟瘾列表入口到完整统计。
+- 改变：叙事式上周回顾、9 级QuitSmoke成长树（只升不降，峰值覆盖累计无烟日与本次无烟天数，复吸不降）、今日一小步、单「现在的心愿」与候选/已完成清单、下一健康节点、7 天节奏、近 30 天烟瘾摘要。
+- 心愿：一次只突出一个当前心愿；其他为候选；进度按「预计节省」估算，不是实际账户余额；有完成态并可添加/编辑/移除。
+- 没有上线 L3 参考分位（需要经审校的内置分位数据）；只在有数据时陈述自我对照与阶段对照，不显示无依据的「超过百分之多少」。
 
-环境要求：JDK 17、Android SDK Platform 35、Build-Tools 35.0.0（以及 platform-tools）。设置 `JAVA_HOME` 与 `ANDROID_HOME` 后：
+### 烟瘾分布（F10）
 
-```powershell
-.\gradlew.bat assembleDebug
-```
+7 / 30 / 90 天 / 全部范围。三段：分布（24×7 热力图 + 格子详情、高频时段、强度）、场景与方法（主场景排行、抵抗率、方法效果）、结果与趋势（结果构成、当天已抽分布及中位数、本次支数、8 周抵抗率、时长、事实性观察）。抵抗率/方法效果在已知结果样本 ≥3 时才显示比例，否则「样本少」；未填结果不计入分母，旧数据缺失显示「未记录」。
 
-如果本机已有可用的 Gradle 8.9+（例如 `C:\Users\china\Desktop\tools\AuthOne\build\tooling\gradle-8.11.1\bin\gradle.bat`），也可以直接：
+### 健康恢复地图（F15）
 
-```powershell
-gradle assembleDebug
-```
+- 49 条内容全部内置：16 个时间轴节点、12 个癌种、17 条长期/情境、2 条过渡体验、2 条安全提示；内容版本 `1.0.0-draft`，状态 `pending_medical_review`。
+- 搜索、分组筛选、状态与证据等级（A/B/C）、来源、边界说明、底部详情。状态只按当前无烟时钟的 elapsed 计算；不显示健康分或恢复百分比。每页展示「待医学审校的内部草案」与「不替代医生建议」。
 
-产物位于 `app/build/outputs/apk/debug/app-debug.apk`；已整理的调试安装包位于 [dist/QingXi-2.0.0-debug.apk](dist/QingXi-2.0.0-debug.apk)。
+### 桌面小工具（5 类）
 
-安装到已连接的设备或模拟器：
+- W1 静默计时：`Chronometer` 实时走秒 + 当前阶段/第 N 天；W2 健康与收获；W3 快捷行动（烟瘾来了 / 今天没抽）；W4 成长激励（阶段、今日一小步、**当前心愿进度**、下一阶段、固定鼓励句）；W5 烟瘾雷达（近 7 天次数、抵抗率、最常见场景）。
+- **每实例独立设置**：从桌面长按小工具 → 铅笔（重新配置）进入 `WidgetConfigActivity`，单独选择跟随系统 / 浅色 / 深色和隐私模式；没有单独设置时使用「我的 → 桌面小工具」里的全局默认值。隐私模式隐藏金额与少吸、今日一小步、具体场景；所有小工具始终不显示日记、个人理由、心愿名称。
+- **刷新**：事件（打卡、烟瘾等保存时）→ 打开应用开始/刷新数据 → 本地午夜 Alarm（`WidgetMidnightReceiver`）→ 系统周期 → 手动刷新按钮；`Chronometer` 实时走秒。`WidgetConfigStore` 按 widget id 存储，删除小工具时清理。
+- API 33 模拟器真实 Launcher 上已固定全部 5 类并显示；W1 验证实时走秒，W1 的单实例浅色主题已通过重配置保存并视觉验证；W2、W4、W5 及 W3 均已截图或界面读取确认渲染，W4 的心愿进度条/下一阶段等新增字段可见。没有做不同尺寸的专门布局，尺寸由 Launcher 拉伸适配。
+
+### 展示模式 / 加密备份
+
+- 展示模式：三主题（松绿品牌 / 暖纸日光 / 墨夜床头）、可配置模块、默认只显示计时 + 成长 + 健康下一步；金额、累计天数、烟瘾摘要、今日一小步、个人理由、心愿名称全部主动开启才显示。全屏、点击显示控制、横屏/宽屏左右双栏。防误触开启时「长按退出」**需按住 1.2 秒**才退出；普通点击只提示不退出；屏幕阅读器可通过语义动作打开确认框。已实测短按不退出、按住 1.5 秒退回 Today。
+- 默认加密备份：AES-256-GCM + PBKDF2-HMAC-SHA256（21 万次、随机 16 字节盐、12 字节 IV），整个头部作为 GCM AAD。口令 ≥12 位、重复输入、不保存。导入可识别加密备份；错误口令、篡改、截断、超大、版本不支持都保持原数据不变。旧版明文 JSON 先隐私警示，再显示摘要确认；恢复前自动创建本机快照并单事务导入，恢复后刷新提醒、小工具与展示偏好。保留本地自动快照最多 5 份、回滚与清空全部。
+- 加密实现与错误路径已有 JVM 单测；模拟器上实测：导出口令加密文件 → 错误口令被拒绝 → 正确口令解密摘要 → 确认覆盖恢复成功（本地快照 1→2）。2.1.1 起（现 2.1.2）**引导页也能恢复加密备份**：选择文件 → 输入口令 → 显示备份时间与记录数摘要 → 确认覆盖后进入 Today；旧版明文仍先显示风险警示。
+- 提醒：本地提醒增加「成长阶段庆祝」开关（默认关），普通打卡提醒在已打卡日跳过；已开启的周日回顾、里程碑/周年、心愿达成、阶段事件在已打卡日仍可发，但同一日由 `last_notified_date` 限流为至多一条（多个事件当天仍合并成一条）；通知隐私模式继续隐藏具体内容。相关逻辑已编译并通过旧提醒夹具/测试，本轮未等待真实通知到点。
+
+## 技术结构与构建
+
+- Kotlin `2.0.21`，Compose BOM `2024.10.01`，Material 3，Navigation Compose `2.8.4`，AGP `8.7.3`；`compileSdk/targetSdk 35`，`minSdk 26`。
+- 持久化：原生 SQLite `quitsmook.db`（旧表结构未破坏）；v3.2 新字段主要存入旧 `settings` 表（烟瘾 extras、成长峰值、每日小步、展示配置、小工具偏好），所以旧 JSON 备份格式无需改表即可覆盖新数据。每实例小工具设置单独存于 `widget_instance_config` SharedPreferences（设备本地，不随备份迁移）。
+- 新 UI 位于 `app/src/main/java/com/quitsmook/app/ui/v3/`：`TodayV3`、`CravingV3`、`FootprintsV3`、`ChangeV3`、`MeV3`、`CravingStatsV3`、`HealthMapV3`、`WishlistV3`、`DisplayV3`、`WidgetGalleryV3`、`BackupV3`、`V3Onboarding`。旧 `ui/screens` 只保留从新界面仍可达的计划、提醒、旧版设置页兼容；新导航可直达其余功能。
+- 数据与分析：`data/V3Models.kt`（场景/建议、成长阶段、每日一小步、健康恢复解析）、`data/CravingAnalytics.kt`、`data/BackupCrypto.kt`、`assets/health_recovery.json`。
+- 小工具：`widget/WidgetUpdater.kt` + 5 个 provider + `WidgetActionReceiver` + `WidgetConfigActivity` / `WidgetConfigStore` + `WidgetRefreshScheduler` / `WidgetMidnightReceiver` + 新布局 `widget_compact/summary/quick/growth/urge.xml`。
+- 构建：
 
 ```powershell
-adb install -r dist\QingXi-2.0.0-debug.apk
-adb shell am start -n com.quitsmook.app/.MainActivity
+# 本工作区中使用已安装的 JDK17 与 Gradle：
+gradle --no-daemon assembleDebug
+```
+
+Android SDK Platform 35 与 Build-Tools 35.0.0 必需。本轮交付的是 **release 签名 APK**（本工作区 `dist/QuitSmoke-2.1.2-release.apk`，不发到 git）；每次推送到 `master` / `main` 或推送 `v*` tag，GitHub Actions 会自动编译并发布到 [GitHub Releases](https://github.com/canghai1234/QuitSmoke/releases/latest)（SHA-256 见 [docs/VERIFICATION.md](docs/VERIFICATION.md)）。
+
+Release 签名：`applicationId = quitsmoke.canghai.space`，keyAlias = `quitsmoke.canghai.space`（证书 CN 同名），证书 SHA-256 `3BC3F27D4C9A9C464B55802017F1A2715819C45FFB5ADE06D8F1944C88218FAB`。签名配置在本地 [signing/quitsmoke.canghai.space.jks](signing/quitsmoke.canghai.space.jks)，口令与使用说明见 [signing/README-SIGNING.txt](signing/README-SIGNING.txt) 和 [keystore.properties](keystore.properties)。**keystore、口令和本地 dist APK 均不提交到 git**；请离线备份 keystore，以后覆盖升级必须继续使用同一把 key。
+
+```powershell
+adb install -r dist\QuitSmoke-2.1.2-release.apk
+adb shell am start -n quitsmoke.canghai.space/com.quitsmook.app.MainActivity
 ```
 
 ## 测试
 
 ```powershell
-# 纯 JVM 单元测试（8 项）
-.\gradlew.bat testDebugUnitTest
-
-# 编译并安装仪器测试 APK
-.\gradlew.bat assembleDebug assembleDebugAndroidTest
-adb install -r app\build\outputs\apk\debug\app-debug.apk
-adb install -r app\build\outputs\apk\androidTest\debug\app-debug-androidTest.apk
-
-# 直接在设备上运行数据层仪器测试
-adb shell am instrument -w -r com.quitsmook.app.test/androidx.test.runner.AndroidJUnitRunner
+gradle --no-daemon testDebugUnitTest lintDebug
+gradle --no-daemon assembleDebug assembleDebugAndroidTest assembleRelease
+adb install -r app/build/outputs/apk/debug/app-debug.apk
+adb install -r app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
+adb shell am instrument -w -r quitsmoke.canghai.space.test/androidx.test.runner.AndroidJUnitRunner
 ```
 
-本机可以使用真实 Android 模拟器（API 33 x86_64）进行验证；具体结果与限制记录在 [docs/VERIFICATION.md](docs/VERIFICATION.md)。
+本轮新增 `BackupCryptoTest`（加密往返、错误口令、篡改密文/头部、短口令与垃圾文件）；纯 JVM 单测共 12 项；仪器测试报告 `OK (8 tests)`（6 执行通过、2 可选跳过）；Lint 0 errors / 45 warnings。完整的构建、单测、模拟器流程、截图与限制见 [docs/VERIFICATION.md](docs/VERIFICATION.md)。
 
-## 旧版备份恢复步骤
+## GitHub Actions 自动构建与 Release
 
-1. 在原 Qt 版本中打开「设置 → 备份与恢复」，导出完整备份 JSON 到旧手机可访问的位置。
-2. 把 JSON 文件传到新手机或本机。
-3. 打开清息：如果是首次启动，在第 4 步点击「已经有旧版备份？从本地 JSON 恢复」；如果已有数据，进入「设置 → 备份与恢复 → 从文件恢复」。
-4. 选择文件，核对恢复提示，确认后应用会先创建本地快照，再校验 `app/version/schema`、数据表数量、字段和 SHA-256，之后在事务中替换当前数据。
-5. 如果文件被截断、被修改或来自不兼容版本，应用会拒绝导入并保持原数据不变。
+工作流：[.github/workflows/android-release.yml](.github/workflows/android-release.yml)。
 
-注意：旧版应用私有目录中的 `quitsmook.db` 不能被 Android 新版直接读取（系统沙箱限制），必须先从旧版导出 JSON。新旧签名一般不同，覆盖安装前请先备份；推荐先卸载旧调试版或按其说明迁移。
+- 触发：push 到 `master` / `main`、push `v*` tag、或手动 `workflow_dispatch`。
+- 流程：`ubuntu-latest` + JDK 17 + Android SDK Platform 35 / Build-Tools 35 → 从 `QUITSMOKE_KEYSTORE_BASE64`、`QUITSMOKE_KEYSTORE_PASSWORD` 两个 Actions Secrets 还原 release keystore 并生成临时 `keystore.properties` → `testDebugUnitTest`、`lintDebug` → `assembleRelease` → `apksigner verify` → 上传 workflow artifact → 创建 GitHub Release。
+- Release tag：分支/手动构建为 `v2.1.2-build<run_number>`（每次 push 产生一个新 Release，不会覆盖上次）；推送 `v*` tag 时使用该 tag。Release 资产：`QuitSmoke-<version>-build<run>.apk` 和 `SHA256SUMS.txt`，另附 GitHub 自动生成的 release notes。
+- Secrets：`QUITSMOKE_KEYSTORE_BASE64`（`signing/quitsmoke.canghai.space.jks` 的 base64，单行）、`QUITSMOKE_KEYSTORE_PASSWORD`（PKCS12 的 store/key 共用口令）。keyAlias 固定为 `quitsmoke.canghai.space`，keyPassword 与 storePassword 相同，均在 workflow 内设置。secrets 不会出现在日志/仓库中。
+- 首次发布验证：见 [docs/VERIFICATION.md](docs/VERIFICATION.md) 的 GitHub Actions 记录。
 
-## 已验证与待验证
+## 隐私与边界
 
-已在 API 33 x86_64 模拟器上完成构建、冷启动、4 步引导、首页一键打卡、打卡表单保存、呼吸练习开始/暂停/结束、深浅主题切换、提醒调度/送达/重排、系统文件选择器导出；8 项 JVM 单测、6 项数据层仪器测试（含**用原 Qt 代码实际导出并导入**的真实备份测试）通过，Lint 0 errors。完整记录见 [docs/VERIFICATION.md](docs/VERIFICATION.md)。
+- 不申请 `INTERNET`；无账号、云同步、广告、统计 SDK、在线内容或网络库。所有数据仅在本机私有目录；只有用户显式通过系统文件选择器导出的文件才离开应用。关闭系统云备份。
+- 健康恢复内容为**内部草案、待医学审校**，仅为群体参考，不构成诊断、治疗、用药或筛查建议；有症状、用药、孕期或筛查问题请问医生。
+- 计时、节省、少吸、心愿进度都是估算；成长阶段是鼓励机制，不是健康评分。没有 L3 参考分位，因为尚未有经审校的本地数据。
+- 本轮交付 APK 使用 `quitsmoke.canghai.space` release key 签名；这是新生成并随工程交付的签名 key，不是 Google Play / 应用商店上传凭据。正式公开分发前请用受保护的方式管理 keystore 与口令。
 
-仍需在真实设备上确认的项目：
+## 仍未完成 / 未验证（必须知悉）
 
-- 厂商 ROM 对通知、后台任务、开机重排和精确度的差异；
-- 不同启动器下三种桌面小组件的实际尺寸、点击跳转与刷新延迟；
-- 系统备份/换机时的手动 JSON 文件选择器交互；
-- 长时间后台恢复、跨时区/夏令时边界与极大数据量的实际性能；
-- 正式分发前的签名密钥与 release 构建配置。
+- **F14 折叠屏**：宽屏已实现并实测底部→侧轨、足迹日历+详情双栏、健康地图列表+详情双栏、「我的」双栏、展示模式双栏；窗口从 1600×1200 缩回 1080×2280 时健康地图选中节点仍保留（`rememberSaveable`）。**尚未**接入 Jetpack WindowManager 的 `FoldingFeature`/铰链物理避让，也没有真实折叠屏/平板设备；Today/Change 在宽屏仍单列（不做目录式改动），不声称所有页面都是双栏。
+- **小工具**：5 类已在模拟器默认 Launcher 固定并显示；W2–W5 的浅色主题/隐私模式视觉组合、不同尺寸的专门适配、以及午夜 Alarm 实际到点后的刷新未逐项验收（午夜 Alarm 已通过 `dumpsys alarm` 确认排到下一个本地午夜）。每个新固定小工具在该 Launcher 上未自动弹出配置页，但长按 → 铅笔重配置已实测可用；每实例设置存在本机、不随备份迁移。
+- **提醒**：阶段庆祝开关、事件在已打卡日仍可发、同日一条的限制已接入并编译；本轮未在真机/模拟器里等真实通知到点做端到端验证，也未测各厂商 ROM 的省电限制；旧的 2.0 提醒页布局（更多提醒没有单独折叠成下拉）未重排。
+- **真机矩阵未覆盖**：跨时区/夏令时、长时间后台、不同 ROM 通知、超大备份性能、真实折叠屏与正式公开发布流程。本轮 APK 已使用随工程交付的 release key 签名，但不是商店上传签名。
+- **参考分位**：L3 仍故意不上线（没有经审校的内置分位数据）；L3 缺失是正确的门禁行为，不是遗漏。
 
-## 说明与边界
-
-- 计时、金额、营养/健康时间轴都是估算，不构成医疗建议；健康说明沿用原版参考来源（WHO、NHS、CDC）并保留免责声明。需要帮助时，请联系当地戒烟门诊或医生。
-- 成就徽章与恢复时间轴是自我鼓励工具，不应成为新的压力来源；漏记、复吸和重新开始都不会抹去既有记录。
-- 当前交付的 APK 使用调试签名，仅用于安装试用与验收；长期分发前请配置并妥善保管自己的正式签名密钥。
+这些问题不会被截图或文档掩盖；完整实测过程、结果和未测项在 [docs/VERIFICATION.md](docs/VERIFICATION.md) 中逐条记录。

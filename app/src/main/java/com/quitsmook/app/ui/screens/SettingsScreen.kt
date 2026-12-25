@@ -98,7 +98,7 @@ fun SettingsScreen(
     ) {
         PageHeading(
             title = "设置",
-            subtitle = "把清息，调成适合你的样子。",
+            subtitle = "把QuitSmoke，调成适合你的样子。",
             onBack = onBack,
         )
         Spacer(Modifier.height(16.dp))
@@ -207,13 +207,13 @@ fun SettingsScreen(
         }
 
         Spacer(Modifier.height(20.dp))
-        SettingsSectionTitle("关于清息")
+        SettingsSectionTitle("关于QuitSmoke")
         QuitCard(color = palette.surfaceHigh, contentPadding = androidx.compose.foundation.layout.PaddingValues(16.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 LeafMark(Modifier.size(36.dp))
                 Spacer(Modifier.width(11.dp))
                 Column(Modifier.weight(1f)) {
-                    Text("清息 · QuitSmook", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                    Text("QuitSmoke · QuitSmook", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                     Spacer(Modifier.height(2.dp))
                     Text(
                         "Android 原生版 ${BuildConfig.VERSION_NAME} · 无广告 · 无网络权限",
@@ -267,7 +267,7 @@ fun SettingsScreen(
     if (confirmClear) {
         QuitAlertDialog(
             title = "清除全部记录？",
-            text = "这会永久删除这台设备上的全部清息数据，并回到首次使用状态。建议先在「备份与恢复」里导出完整备份，或确认你已有应用外的备份。",
+            text = "这会永久删除这台设备上的全部QuitSmoke数据，并回到首次使用状态。建议先在「备份与恢复」里导出完整备份，或确认你已有应用外的备份。",
             confirmText = "全部清除",
             destructive = true,
             onConfirm = {

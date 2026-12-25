@@ -387,7 +387,7 @@ class QuitRepository(context: Context) {
                 "widgetPrivacy", "widgetTheme", "widgetMoney", "widgetCount", "widgetButtons",
                 "widgetOpacity", "animationEnabled", "reminderTime", "reminderEnabled",
                 "reminderText", "reminderPrivate", "vibrationEnabled", "breathingMode",
-                "reminderDays", "quietStart", "quietEnd", "notifyProgress", "notifyWeekly", "notifyGoals",
+                "reminderDays", "quietStart", "quietEnd", "notifyProgress", "notifyWeekly", "notifyGoals", "notifyStage",
             )
             for (key in fields) {
                 if (data.containsKey(key)) putSetting(key, data[key]?.toString().orEmpty())
@@ -465,9 +465,33 @@ class QuitRepository(context: Context) {
     fun saveCraving(draft: CravingDraft): Result<Long> {
         return try {
             val id = recordCraving(draft)
+            if (draft.mainScene != null || draft.todayCount != null) {
+                saveCravingExtras(id, draft.mainScene, draft.todayCount)
+            }
             Result.success(id)
         } catch (error: Exception) {
             Result.failure(IllegalArgumentException(error.message ?: "烟瘾记录未保存"))
+        }
+    }
+
+    private fun readCravingExtras(): JSONObject = runCatching {
+        JSONObject(readPrefs()["cravingExtras"].orEmpty().ifBlank { "{}" })
+    }.getOrElse { JSONObject() }
+
+    private fun saveCravingExtras(id: Long, mainScene: String?, todayCount: Int?) {
+        val extras = readCravingExtras()
+        val o = JSONObject()
+        o.put("mainScene", mainScene?.takeIf { it.isNotBlank() } ?: JSONObject.NULL)
+        if (todayCount == null) o.put("todayCount", JSONObject.NULL) else o.put("todayCount", todayCount)
+        extras.put(id.toString(), o)
+        putSetting("cravingExtras", extras.toString())
+    }
+
+    private fun removeCravingExtras(id: Long) {
+        val extras = readCravingExtras()
+        if (extras.has(id.toString())) {
+            extras.remove(id.toString())
+            putSetting("cravingExtras", extras.toString())
         }
     }
 
@@ -570,15 +594,20 @@ class QuitRepository(context: Context) {
             }
             val removed = db.delete("cravings", "id=?", arrayOf(id.toString()))
             if (removed == 0) fail("找不到这条记录")
+            removeCravingExtras(id)
         }
     }
 
-    fun getCravings(limit: Int = 300): List<CravingItem> = db.rowList(
-        "SELECT c.*, l.count AS count FROM cravings c LEFT JOIN smoking_logs l ON l.craving_id=c.id " +
-            "ORDER BY c.ts DESC,c.id DESC LIMIT ?",
-        arrayOf(limit),
-    ) { c ->
-        CravingItem(
+    fun getCravings(limit: Int = 500): List<CravingItem> {
+        val extras = readCravingExtras()
+        return db.rowList(
+            "SELECT c.*, l.count AS count FROM cravings c LEFT JOIN smoking_logs l ON l.craving_id=c.id " +
+                "ORDER BY c.ts DESC,c.id DESC LIMIT ?",
+            arrayOf(limit),
+        ) { c ->
+            val id = c.long("id")
+            val e = extras.optJSONObject(id.toString())
+            CravingItem(
             id = c.long("id"),
             sessionId = c.optLong("session_id"),
             ts = c.long("ts"),
@@ -592,9 +621,12 @@ class QuitRepository(context: Context) {
             mood = c.optInt("mood"),
             source = c.text("source"),
             note = c.text("note"),
-            updatedAt = c.long("updated_at"),
-            count = c.optInt("count"),
-        )
+                updatedAt = c.long("updated_at"),
+                count = c.optInt("count"),
+                mainScene = e?.optString("mainScene")?.takeIf { it.isNotBlank() && it != "null" },
+                todayCount = if (e != null && e.has("todayCount") && !e.isNull("todayCount")) e.optInt("todayCount") else null,
+            )
+        }
     }
 
     fun saveBreathingSession(
@@ -1160,6 +1192,50 @@ class QuitRepository(context: Context) {
             badges = count("badges"),
             snapshots = listSnapshots().map { it.name },
         )
+    }
+
+    // ---------------------------------------------------------------------
+    // v3.2 local extras (stored in the existing settings table so the
+    // legacy JSON backup keeps carrying them without a schema change)
+    // ---------------------------------------------------------------------
+
+    fun v3Get(key: String, fallback: String = ""): String = readPrefs()[key] ?: fallback
+
+    fun v3Put(key: String, value: String): Result<Unit> = result { putSetting(key, value) }
+
+    fun setBreathingEnabled(enabled: Boolean): Result<Unit> =
+        result { putSetting("breathingEnabled", if (enabled) "1" else "0") }
+
+    /**
+     * Growth never decreases on a slip. Peak is based on the larger of the
+     * lifetime recorded smoke-free days and the current uninterrupted clock;
+     * the largest value ever reached is persisted.
+     */
+    fun updateGrowthPeak(now: Long = nowSec()): Int {
+        val prefs = readPrefs()
+        val old = prefs["growthPeakDays"]?.toIntOrNull()?.coerceAtLeast(0) ?: 0
+        val ov = engine.overview(now)
+        val elapsedDays = if (ov.anchor > 0 && now > ov.anchor) ((now - ov.anchor) / 86400L).toInt() else 0
+        val achieved = maxOf(old, ov.totalDays, elapsedDays, 0)
+        if (achieved != old) putSetting("growthPeakDays", achieved.toString())
+        return achieved
+    }
+
+    fun daySmokingTotal(date: String): Int = countLogs(date)
+
+    /** Cigarettes recorded from smoking events; daily check-in can only raise the total above this. */
+    fun dayLockedSmoking(date: String): Int = db.longValue(
+        "SELECT COALESCE(SUM(count),0) FROM smoking_logs WHERE local_date=? AND source!='checkin'",
+        arrayOf(date),
+    ).toInt()
+
+    fun setCurrentGoal(id: Long): Result<Unit> = result {
+        val goal = getGoals().firstOrNull { it.id == id } ?: fail("找不到这个心愿")
+        if (goal.isDone) fail("这个心愿已经完成了")
+        transaction {
+            db.execSQL("UPDATE goals SET priority=1 WHERE status='active'")
+            db.execSQL("UPDATE goals SET priority=0 WHERE id=? AND status='active'", arrayOf(id))
+        }
     }
 
     fun hasActivePlan(): Boolean {

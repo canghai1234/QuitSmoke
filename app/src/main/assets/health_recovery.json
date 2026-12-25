@@ -1,0 +1,987 @@
+{
+ "schema": 1,
+ "contentVersion": "1.0.0-draft",
+ "review": {
+  "status": "pending_medical_review",
+  "reviewedBy": null,
+  "reviewedAt": null
+ },
+ "sources": [
+  {
+   "id": "S1",
+   "label": "CDC · Benefits of Quitting Smoking (2024)",
+   "citation": "CDC. Benefits of Quitting Smoking. Updated May 15, 2024."
+  },
+  {
+   "id": "S2",
+   "label": "U.S. Surgeon General · Smoking Cessation (2020), Ch.4",
+   "citation": "U.S. Department of Health and Human Services. Smoking Cessation: A Report of the Surgeon General (2020), Chapter 4."
+  },
+  {
+   "id": "S3",
+   "label": "American Lung Association · Benefits of Quitting",
+   "citation": "American Lung Association. Benefits of Quitting. Updated Feb 24, 2026."
+  },
+  {
+   "id": "S4",
+   "label": "NHS Better Health · Quit smoking",
+   "citation": "NHS Better Health. Quit smoking: what happens when you quit."
+  },
+  {
+   "id": "S5",
+   "label": "CDC · Smoking, Gum Disease, and Tooth Loss",
+   "citation": "CDC. Smoking, Gum Disease, and Tooth Loss."
+  },
+  {
+   "id": "S6",
+   "label": "CDC · Vision Loss, Blindness, and Smoking",
+   "citation": "CDC. Vision Loss, Blindness, and Smoking."
+  },
+  {
+   "id": "S7",
+   "label": "Taylor et al. · BMJ 2014;348:g1151",
+   "citation": "Taylor G, et al. Change in mental health after smoking cessation: systematic review and meta-analysis. BMJ 2014;348:g1151."
+  },
+  {
+   "id": "S8",
+   "label": "Aubin et al. · BMJ 2012;345:e4439",
+   "citation": "Aubin HJ, et al. Weight gain in smokers after quitting cigarettes: meta-analysis. BMJ 2012;345:e4439."
+  },
+  {
+   "id": "S9",
+   "label": "Jha et al. · NEJM 2013;368:341–350",
+   "citation": "Jha P, et al. 21st-century hazards of smoking and benefits of cessation in the United States. NEJM 2013;368:341–350."
+  },
+  {
+   "id": "S10",
+   "label": "CDC · Smoking and Reproductive Health",
+   "citation": "CDC. Smoking and Reproductive Health: What Healthcare Professionals Need to Know."
+  },
+  {
+   "id": "S12",
+   "label": "CDC · 2004 Surgeon General Report, Ch.6",
+   "citation": "U.S. Surgeon General. The Health Consequences of Smoking (2004), Chapter 6 (reproductive health)."
+  },
+  {
+   "id": "S13",
+   "label": "J Bone Miner Res 2026;41(10):1096",
+   "citation": "Impact of current and previous smoking on fracture risk in older women. J Bone Miner Res 2026;41(10):1096."
+  },
+  {
+   "id": "S14",
+   "label": "NHS Better Health · Staying smoke free",
+   "citation": "NHS Better Health. Staying smoke free."
+  },
+  {
+   "id": "S15",
+   "label": "Medsafe NZ · Quitting smoking and medicines",
+   "citation": "Medsafe New Zealand. Quitting smoking can affect the medicines you are taking."
+  }
+ ],
+ "nodes": [
+  {
+   "id": "H01",
+   "kind": "timeline",
+   "headline": true,
+   "groups": [
+    "cardio"
+   ],
+   "startSec": 1200,
+   "endSec": 1200,
+   "timeLabel": "约 20 分钟",
+   "title": "心率和脉搏开始回落",
+   "summary": "心率和脉搏开始回落",
+   "detail": "停止吸烟后约 20 分钟，心率与脉搏开始向平时水平回落。这是身体最早出现的可测量变化之一；个体原有心血管疾病/用药会让数值不同，不要据此自行改药。",
+   "caveat": "这是群体参考范围，不是个人截止日期；个体差异很大。它不替代医生建议。",
+   "evidence": "A",
+   "sources": [
+    "S1",
+    "S4"
+   ]
+  },
+  {
+   "id": "H02",
+   "kind": "timeline",
+   "headline": true,
+   "groups": [
+    "respiratory"
+   ],
+   "startSec": 28800,
+   "endSec": 28800,
+   "timeLabel": "约 8 小时",
+   "title": "血液里的一氧化碳约减少一半，氧供开始改善",
+   "summary": "血液里的一氧化碳约减少一半，氧供开始改善",
+   "detail": "吸烟产生的一氧化碳会占据血红蛋白的携氧位置。约 8 小时后，血中一氧化碳水平可降到吸烟时的一半左右，氧气运输开始改善；48 小时左右可降到不吸烟者水平（见 H04）。",
+   "caveat": "这是群体参考范围，不是个人截止日期；个体差异很大。它不替代医生建议。",
+   "evidence": "A",
+   "sources": [
+    "S4"
+   ]
+  },
+  {
+   "id": "H03",
+   "kind": "timeline",
+   "headline": true,
+   "groups": [
+    "metabolic"
+   ],
+   "startSec": 86400,
+   "endSec": 86400,
+   "timeLabel": "约 24 小时",
+   "title": "血中尼古丁降至极低",
+   "summary": "血中尼古丁降至极低",
+   "detail": "CDC 时间线把“血液中尼古丁水平降至零”列在约 24 小时；实际检测与个体代谢速度有差异（尼古丁替代治疗/电子烟使用者另论）。这不等于心理烟瘾已经消失。",
+   "caveat": "这是群体参考范围，不是个人截止日期；个体差异很大。它不替代医生建议。",
+   "evidence": "A",
+   "sources": [
+    "S1"
+   ]
+  },
+  {
+   "id": "H04",
+   "kind": "timeline",
+   "headline": true,
+   "groups": [
+    "respiratory",
+    "senses"
+   ],
+   "startSec": 172800,
+   "endSec": 172800,
+   "timeLabel": "约 48 小时",
+   "title": "一氧化碳降到不吸烟者水平，味觉嗅觉开始改善，肺部开始清理黏液",
+   "summary": "一氧化碳降到不吸烟者水平，味觉嗅觉开始改善，肺部开始清理黏液",
+   "detail": "NHS 将一氧化碳降至不吸烟者水平、肺部黏液清除与味觉/嗅觉改善列在约 48 小时；CDC 将“数天后一氧化碳正常”作为保守表述。味觉/嗅觉变化个体差异较大，通常随持续无烟逐渐更明显。",
+   "caveat": "这是群体参考范围，不是个人截止日期；个体差异很大。它不替代医生建议。",
+   "evidence": "A",
+   "sources": [
+    "S4",
+    "S1"
+   ]
+  },
+  {
+   "id": "H05",
+   "kind": "timeline",
+   "headline": true,
+   "groups": [
+    "respiratory"
+   ],
+   "startSec": 259200,
+   "endSec": 259200,
+   "timeLabel": "约 72 小时",
+   "title": "支气管开始放松，呼吸更顺畅，精力可能改善",
+   "summary": "支气管开始放松，呼吸更顺畅，精力可能改善",
+   "detail": "NHS 指出约 72 小时支气管开始放松，有人会感觉呼吸更轻松、精力增加。如果你反而在这几天咳嗽更频繁，可能是气道清除过程与个体反应（见 T02）；持续或严重不适应就医。",
+   "caveat": "这是群体参考范围，不是个人截止日期；个体差异很大。它不替代医生建议。",
+   "evidence": "A",
+   "sources": [
+    "S4"
+   ]
+  },
+  {
+   "id": "H06",
+   "kind": "timeline",
+   "headline": true,
+   "groups": [
+    "cardio"
+   ],
+   "startSec": 1209600,
+   "endSec": 7257600,
+   "timeLabel": "约 2–12 周",
+   "title": "血液循环改善，活动时供血更顺畅",
+   "summary": "血液循环改善，活动时供血更顺畅",
+   "detail": "戒烟约 2–12 周，全身循环改善，心脏和肌肉在活动时得到更好供血，走路可能更轻松。肺功能也会开始改善。",
+   "caveat": "这是群体参考范围，不是个人截止日期；个体差异很大。它不替代医生建议。",
+   "evidence": "A",
+   "sources": [
+    "S4",
+    "S1"
+   ]
+  },
+  {
+   "id": "H07",
+   "kind": "timeline",
+   "headline": true,
+   "groups": [
+    "respiratory"
+   ],
+   "startSec": 7776000,
+   "endSec": 31536000,
+   "timeLabel": "约 3–12 个月",
+   "title": "咳嗽、喘息、气短逐步改善；肺功能可提升",
+   "summary": "咳嗽、喘息、气短逐步改善；肺功能可提升",
+   "detail": "NHS 称 3–9 个月咳嗽/喘息/气短改善，肺功能可提高至多约 10%；CDC 将“咳嗽和气短减少”列在 1–12 个月。改善幅度因烟龄、基础肺病和个体而异；已有 COPD 不等于逆转。",
+   "caveat": "这是群体参考范围，不是个人截止日期；个体差异很大。它不替代医生建议。",
+   "evidence": "A",
+   "sources": [
+    "S4",
+    "S1"
+   ]
+  },
+  {
+   "id": "H08",
+   "kind": "timeline",
+   "headline": true,
+   "groups": [
+    "cardio"
+   ],
+   "startSec": 31536000,
+   "endSec": 63072000,
+   "timeLabel": "约 1–2 年",
+   "title": "心脏病发作风险明显下降",
+   "summary": "心脏病发作风险明显下降",
+   "detail": "CDC 2024 将“心脏病发作风险明显下降”列在 1–2 年。NHS 以“1 年时心梗风险约为继续吸烟者的一半”表述；本节点采用 CDC 保守区间，并在详情说明机构差异。",
+   "caveat": "这是群体参考范围，不是个人截止日期；个体差异很大。它不替代医生建议。",
+   "evidence": "A",
+   "sources": [
+    "S1",
+    "S4"
+   ]
+  },
+  {
+   "id": "H09",
+   "kind": "timeline",
+   "headline": true,
+   "groups": [
+    "cardio"
+   ],
+   "startSec": 94608000,
+   "endSec": 189216000,
+   "timeLabel": "约 3–6 年",
+   "title": "冠心病额外风险约减半",
+   "summary": "冠心病额外风险约减半",
+   "detail": "CDC 将“冠心病额外风险减半”列在 3–6 年。这里的“额外风险”是与继续吸烟者相比；此前心梗风险已开始下降（见 H08）。",
+   "caveat": "这是群体参考范围，不是个人截止日期；个体差异很大。它不替代医生建议。",
+   "evidence": "A",
+   "sources": [
+    "S1"
+   ]
+  },
+  {
+   "id": "H10",
+   "kind": "timeline",
+   "headline": true,
+   "groups": [
+    "cardio"
+   ],
+   "startSec": 157680000,
+   "endSec": 473040000,
+   "timeLabel": "约 5–15 年",
+   "title": "卒中风险逐渐下降，可能接近不吸烟者",
+   "summary": "卒中风险逐渐下降，可能接近不吸烟者",
+   "detail": "CDC 将“卒中风险下降”放在 5–10 年段；美国肺协会与旧版公共材料称 5–15 年可接近不吸烟者。不同研究的“接近”程度与时间不同；本节点用 5–15 年宽区间，不保证完全同等。",
+   "caveat": "这是群体参考范围，不是个人截止日期；个体差异很大。它不替代医生建议。",
+   "evidence": "A / B",
+   "sources": [
+    "S1",
+    "S3"
+   ]
+  },
+  {
+   "id": "H11",
+   "kind": "timeline",
+   "headline": true,
+   "groups": [
+    "cancer",
+    "senses"
+   ],
+   "startSec": 157680000,
+   "endSec": 315360000,
+   "timeLabel": "约 5–10 年",
+   "title": "口腔、咽、喉癌的额外风险约减半",
+   "summary": "口腔、咽、喉癌的额外风险约减半",
+   "detail": "CDC 2024 将口腔、咽与喉癌风险减半列在 5–10 年；USSG 2020 汇总显示头颈癌风险在 5–9 年约下降 50%，20 年以上可下降约 80%（相对继续吸烟者）。",
+   "caveat": "这是群体参考范围，不是个人截止日期；个体差异很大。它不替代医生建议。",
+   "evidence": "A",
+   "sources": [
+    "S1",
+    "S2"
+   ]
+  },
+  {
+   "id": "H12",
+   "kind": "timeline",
+   "headline": true,
+   "groups": [
+    "cancer"
+   ],
+   "startSec": 315360000,
+   "endSec": 473040000,
+   "timeLabel": "约 10–15 年",
+   "title": "肺癌额外风险约减半，但仍高于从不吸烟者",
+   "summary": "肺癌额外风险约减半，但仍高于从不吸烟者",
+   "detail": "CDC 与 USSG 2020 均将“肺癌风险约为继续吸烟者一半”放在约 10–15 年；风险之后继续下降，但即使戒烟多年，仍高于从不吸烟者。继续戒烟仍值得，不等于风险归零，也不能自行取消医生建议的筛查。",
+   "caveat": "这是群体参考范围，不是个人截止日期；个体差异很大。它不替代医生建议。",
+   "evidence": "A",
+   "sources": [
+    "S1",
+    "S2"
+   ]
+  },
+  {
+   "id": "H13",
+   "kind": "timeline",
+   "headline": true,
+   "groups": [
+    "cancer"
+   ],
+   "startSec": 315360000,
+   "endSec": null,
+   "timeLabel": "约 10 年以上",
+   "title": "膀胱癌、食管癌、肾癌风险随戒烟下降",
+   "summary": "膀胱癌、食管癌、肾癌风险随戒烟下降",
+   "detail": "CDC 将膀胱、食管、肾癌风险下降列在约 10 年段；USSG 2020 指出这些癌的风险随戒烟年数增加而下降，幅度与速度不同（如膀胱癌约 10 年后可降至继续吸烟者的一半）。",
+   "caveat": "这是群体参考范围，不是个人截止日期；个体差异很大。它不替代医生建议。",
+   "evidence": "A",
+   "sources": [
+    "S1",
+    "S2"
+   ]
+  },
+  {
+   "id": "H14",
+   "kind": "timeline",
+   "headline": true,
+   "groups": [
+    "cardio"
+   ],
+   "startSec": 473040000,
+   "endSec": 473040000,
+   "timeLabel": "约 15 年",
+   "title": "冠心病风险接近不吸烟者",
+   "summary": "冠心病风险接近不吸烟者",
+   "detail": "CDC 将“冠心病风险接近不吸烟者”列在约 15 年。既往已确诊冠心病者，戒烟同样可降低再次心梗/死亡风险。",
+   "caveat": "这是群体参考范围，不是个人截止日期；个体差异很大。它不替代医生建议。",
+   "evidence": "A",
+   "sources": [
+    "S1"
+   ]
+  },
+  {
+   "id": "H15",
+   "kind": "timeline",
+   "headline": true,
+   "groups": [
+    "cancer",
+    "senses"
+   ],
+   "startSec": 630720000,
+   "endSec": 630720000,
+   "timeLabel": "约 20 年",
+   "title": "口腔、咽、喉癌与胰腺癌风险接近不吸烟者",
+   "summary": "口腔、咽、喉癌与胰腺癌风险接近不吸烟者",
+   "detail": "CDC 2024 将口腔、咽、喉癌与胰腺癌风险“接近不吸烟者”列在 20 年；USSG 2020 同样认为胰腺癌风险随戒烟持续下降，约 20 年后接近从不吸烟者。",
+   "caveat": "这是群体参考范围，不是个人截止日期；个体差异很大。它不替代医生建议。",
+   "evidence": "A",
+   "sources": [
+    "S1",
+    "S2"
+   ]
+  },
+  {
+   "id": "H16",
+   "kind": "timeline",
+   "headline": true,
+   "groups": [
+    "cancer"
+   ],
+   "startSec": 630720000,
+   "endSec": 630720000,
+   "timeLabel": "约 20 年",
+   "title": "宫颈癌额外风险约降至继续吸烟者的一半",
+   "summary": "宫颈癌额外风险约降至继续吸烟者的一半",
+   "detail": "CDC 2024 将“宫颈癌额外风险降低约一半”列在约 20 年（相对继续吸烟者）；USSG 2020 的汇总亦提示戒烟 20 年以上宫颈癌风险较继续吸烟者约低一半。这里比较的是继续吸烟者，不是“零风险”。",
+   "caveat": "这是群体参考范围，不是个人截止日期；个体差异很大。它不替代医生建议。",
+   "evidence": "A",
+   "sources": [
+    "S1",
+    "S2"
+   ]
+  },
+  {
+   "id": "C01",
+   "kind": "cancer",
+   "headline": false,
+   "groups": [
+    "cancer"
+   ],
+   "timeLabel": "10–15 年约减半",
+   "title": "肺癌的戒烟后风险变化",
+   "summary": "风险随时间下降；约 10–15 年可降到继续吸烟者约一半，之后继续下降，但仍高于从不吸烟者",
+   "detail": "风险随时间下降；约 10–15 年可降到继续吸烟者约一半，之后继续下降，但仍高于从不吸烟者",
+   "caveat": "属于群体相对风险，不等于个人会或不会患病；不能替代筛查与随访。",
+   "evidence": "A",
+   "sources": [
+    "S1",
+    "S2"
+   ]
+  },
+  {
+   "id": "C02",
+   "kind": "cancer",
+   "headline": false,
+   "groups": [
+    "cancer"
+   ],
+   "timeLabel": "5–20 年逐步",
+   "title": "喉癌的戒烟后风险变化",
+   "summary": "风险随戒烟年数增加而下降；5–9 年约降 50%，20 年以上约降 80%",
+   "detail": "风险随戒烟年数增加而下降；5–9 年约降 50%，20 年以上约降 80%",
+   "caveat": "属于群体相对风险，不等于个人会或不会患病；不能替代筛查与随访。",
+   "evidence": "A",
+   "sources": [
+    "S2"
+   ]
+  },
+  {
+   "id": "C03",
+   "kind": "cancer",
+   "headline": false,
+   "groups": [
+    "cancer"
+   ],
+   "timeLabel": "5–20 年逐步",
+   "title": "口腔癌与咽癌的戒烟后风险变化",
+   "summary": "同喉癌一组数据：5–9 年约降 50%，20 年以上约降 80%",
+   "detail": "同喉癌一组数据：5–9 年约降 50%，20 年以上约降 80%",
+   "caveat": "属于群体相对风险，不等于个人会或不会患病；不能替代筛查与随访。",
+   "evidence": "A",
+   "sources": [
+    "S2"
+   ]
+  },
+  {
+   "id": "C04",
+   "kind": "cancer",
+   "headline": false,
+   "groups": [
+    "cancer"
+   ],
+   "timeLabel": "约 5 年起",
+   "title": "食管癌的戒烟后风险变化",
+   "summary": "戒烟降低风险；一些研究中约 5 年可降约一半；不同组织学类型证据/幅度略有不同",
+   "detail": "戒烟降低风险；一些研究中约 5 年可降约一半；不同组织学类型证据/幅度略有不同",
+   "caveat": "属于群体相对风险，不等于个人会或不会患病；不能替代筛查与随访。",
+   "evidence": "A",
+   "sources": [
+    "S2",
+    "S3"
+   ]
+  },
+  {
+   "id": "C05",
+   "kind": "cancer",
+   "headline": false,
+   "groups": [
+    "cancer"
+   ],
+   "timeLabel": "约 20 年",
+   "title": "胰腺癌的戒烟后风险变化",
+   "summary": "风险随戒烟年数持续下降；约 20 年可接近不吸烟者；10 年内改善可能较小",
+   "detail": "风险随戒烟年数持续下降；约 20 年可接近不吸烟者；10 年内改善可能较小",
+   "caveat": "属于群体相对风险，不等于个人会或不会患病；不能替代筛查与随访。",
+   "evidence": "A",
+   "sources": [
+    "S1",
+    "S2"
+   ]
+  },
+  {
+   "id": "C06",
+   "kind": "cancer",
+   "headline": false,
+   "groups": [
+    "cancer"
+   ],
+   "timeLabel": "约 10 年",
+   "title": "膀胱癌的戒烟后风险变化",
+   "summary": "风险随戒烟年数下降；约 10 年后可降至继续吸烟者约一半（不同研究略有差异）",
+   "detail": "风险随戒烟年数下降；约 10 年后可降至继续吸烟者约一半（不同研究略有差异）",
+   "caveat": "属于群体相对风险，不等于个人会或不会患病；不能替代筛查与随访。",
+   "evidence": "A",
+   "sources": [
+    "S1",
+    "S2"
+   ]
+  },
+  {
+   "id": "C07",
+   "kind": "cancer",
+   "headline": false,
+   "groups": [
+    "cancer"
+   ],
+   "timeLabel": "长期（无固定点）",
+   "title": "胃癌的戒烟后风险变化",
+   "summary": "戒烟者风险低于继续吸烟者；时间趋势证据较不统一",
+   "detail": "戒烟者风险低于继续吸烟者；时间趋势证据较不统一",
+   "caveat": "属于群体相对风险，不等于个人会或不会患病；不能替代筛查与随访。",
+   "evidence": "A（依 USSG 结论）",
+   "sources": [
+    "S1",
+    "S2"
+   ]
+  },
+  {
+   "id": "C08",
+   "kind": "cancer",
+   "headline": false,
+   "groups": [
+    "cancer"
+   ],
+   "timeLabel": "长期（无固定点）",
+   "title": "肝癌的戒烟后风险变化",
+   "summary": "戒烟降低肝癌风险；证据显示风险随戒烟时间下降",
+   "detail": "戒烟降低肝癌风险；证据显示风险随戒烟时间下降",
+   "caveat": "属于群体相对风险，不等于个人会或不会患病；不能替代筛查与随访。",
+   "evidence": "A",
+   "sources": [
+    "S1",
+    "S2"
+   ]
+  },
+  {
+   "id": "C09",
+   "kind": "cancer",
+   "headline": false,
+   "groups": [
+    "cancer"
+   ],
+   "timeLabel": "长期（无固定点）",
+   "title": "结直肠癌的戒烟后风险变化",
+   "summary": "戒烟与较低风险相关，尤其结直肠腺瘤等癌前病变；各研究的时间趋势不够一致",
+   "detail": "戒烟与较低风险相关，尤其结直肠腺瘤等癌前病变；各研究的时间趋势不够一致",
+   "caveat": "属于群体相对风险，不等于个人会或不会患病；不能替代筛查与随访。",
+   "evidence": "A",
+   "sources": [
+    "S1",
+    "S2"
+   ]
+  },
+  {
+   "id": "C10",
+   "kind": "cancer",
+   "headline": false,
+   "groups": [
+    "cancer"
+   ],
+   "timeLabel": "长期（约10年起）",
+   "title": "肾癌的戒烟后风险变化",
+   "summary": "戒烟的肾癌风险低于继续吸烟者；随戒烟年数增加、风险更低（部分研究>10–30 年）",
+   "detail": "戒烟的肾癌风险低于继续吸烟者；随戒烟年数增加、风险更低（部分研究>10–30 年）",
+   "caveat": "属于群体相对风险，不等于个人会或不会患病；不能替代筛查与随访。",
+   "evidence": "A",
+   "sources": [
+    "S1",
+    "S2"
+   ]
+  },
+  {
+   "id": "C11",
+   "kind": "cancer",
+   "headline": false,
+   "groups": [
+    "cancer"
+   ],
+   "timeLabel": "约 20 年",
+   "title": "宫颈癌的戒烟后风险变化",
+   "summary": "风险随戒烟年数下降；20 年以上约降至继续吸烟者的一半",
+   "detail": "风险随戒烟年数下降；20 年以上约降至继续吸烟者的一半",
+   "caveat": "属于群体相对风险，不等于个人会或不会患病；不能替代筛查与随访。",
+   "evidence": "A",
+   "sources": [
+    "S1",
+    "S2"
+   ]
+  },
+  {
+   "id": "C12",
+   "kind": "cancer",
+   "headline": false,
+   "groups": [
+    "cancer"
+   ],
+   "timeLabel": "可能需 10–20 年以上",
+   "title": "急性髓系白血病（AML）的戒烟后风险变化",
+   "summary": "戒烟后风险低于继续吸烟者；部分汇总显示戒烟 20 年以上降幅更明显",
+   "detail": "戒烟后风险低于继续吸烟者；部分汇总显示戒烟 20 年以上降幅更明显",
+   "caveat": "属于群体相对风险，不等于个人会或不会患病；不能替代筛查与随访。",
+   "evidence": "A / B",
+   "sources": [
+    "S2"
+   ]
+  },
+  {
+   "id": "L01",
+   "kind": "long_term",
+   "headline": false,
+   "groups": [
+    "cardio"
+   ],
+   "timeLabel": "长期 / 个体差异",
+   "title": "血管的修复从较早阶段开始",
+   "summary": "戒烟可降低炎症与高凝状态标志物、较快改善高密度脂蛋白胆固醇（HDL-C），并减缓亚临床动脉粥样硬化的发生与进展。具体指标变化时间因人而异；不是“血管已恢复到从未吸烟”。",
+   "detail": "戒烟可降低炎症与高凝状态标志物、较快改善高密度脂蛋白胆固醇（HDL-C），并减缓亚临床动脉粥样硬化的发生与进展。具体指标变化时间因人而异；不是“血管已恢复到从未吸烟”。",
+   "caveat": "长期参考信息，不是医疗建议或个人疗效保证。",
+   "evidence": "A",
+   "sources": [
+    "S1",
+    "S2"
+   ]
+  },
+  {
+   "id": "L02",
+   "kind": "long_term",
+   "headline": false,
+   "groups": [
+    "cardio"
+   ],
+   "timeLabel": "长期 / 个体差异",
+   "title": "降低多种心血管事件风险，已患冠心病也获益",
+   "summary": "CDC 2024 指出，戒烟可降低心血管病发病与死亡风险，并降低腹主动脉瘤风险；可能降低房颤、猝死、心衰、静脉血栓栓塞、外周动脉病风险。已确诊冠心病者戒烟可降低死亡/再次心梗风险。…",
+   "detail": "CDC 2024 指出，戒烟可降低心血管病发病与死亡风险，并降低腹主动脉瘤风险；可能降低房颤、猝死、心衰、静脉血栓栓塞、外周动脉病风险。已确诊冠心病者戒烟可降低死亡/再次心梗风险。不同结局证据强弱不同，不可理解为每种都“降到不吸烟者”。",
+   "caveat": "长期参考信息，不是医疗建议或个人疗效保证。",
+   "evidence": "A / B",
+   "sources": [
+    "S1",
+    "S2"
+   ]
+  },
+  {
+   "id": "L03",
+   "kind": "long_term",
+   "headline": false,
+   "groups": [
+    "respiratory"
+   ],
+   "timeLabel": "长期 / 个体差异",
+   "title": "降低慢阻肺（COPD）风险，已有慢阻肺可减缓进展",
+   "summary": "戒烟可降低发生 COPD 的风险；已患 COPD 者戒烟可减缓肺功能下降和疾病进展。已有结构性肺损伤（如肺气肿）不一定完全逆转；不把“停止下降”说成“治好”。",
+   "detail": "戒烟可降低发生 COPD 的风险；已患 COPD 者戒烟可减缓肺功能下降和疾病进展。已有结构性肺损伤（如肺气肿）不一定完全逆转；不把“停止下降”说成“治好”。",
+   "caveat": "长期参考信息，不是医疗建议或个人疗效保证。",
+   "evidence": "A",
+   "sources": [
+    "S1",
+    "S2"
+   ]
+  },
+  {
+   "id": "L04",
+   "kind": "long_term",
+   "headline": false,
+   "groups": [
+    "respiratory"
+   ],
+   "timeLabel": "长期 / 个体差异",
+   "title": "呼吸道感染风险降低",
+   "summary": "戒烟可降低支气管炎、肺炎等呼吸道感染的风险；机制包括气道防御和炎症改善。",
+   "detail": "戒烟可降低支气管炎、肺炎等呼吸道感染的风险；机制包括气道防御和炎症改善。",
+   "caveat": "长期参考信息，不是医疗建议或个人疗效保证。",
+   "evidence": "A",
+   "sources": [
+    "S1"
+   ]
+  },
+  {
+   "id": "L05",
+   "kind": "long_term",
+   "headline": false,
+   "groups": [
+    "respiratory"
+   ],
+   "timeLabel": "长期 / 个体差异",
+   "title": "哮喘患者可能获益",
+   "summary": "对哮喘患者，戒烟可能改善肺功能、减轻症状、改善治疗效果；证据强度弱于 COPD 结论。",
+   "detail": "对哮喘患者，戒烟可能改善肺功能、减轻症状、改善治疗效果；证据强度弱于 COPD 结论。",
+   "caveat": "长期参考信息，不是医疗建议或个人疗效保证。",
+   "evidence": "B",
+   "sources": [
+    "S1"
+   ]
+  },
+  {
+   "id": "L06",
+   "kind": "long_term",
+   "headline": false,
+   "groups": [
+    "reproductive"
+   ],
+   "timeLabel": "长期 / 个体差异",
+   "title": "女性生育力与受孕机会可能改善",
+   "summary": "吸烟影响卵子质量与输卵管/激素等生殖过程；戒烟可改善女性生殖健康和受孕机会。具体恢复时间、是否能逆转已存在的不孕原因由医生评估。",
+   "detail": "吸烟影响卵子质量与输卵管/激素等生殖过程；戒烟可改善女性生殖健康和受孕机会。具体恢复时间、是否能逆转已存在的不孕原因由医生评估。",
+   "caveat": "长期参考信息，不是医疗建议或个人疗效保证。",
+   "evidence": "B",
+   "sources": [
+    "S1",
+    "S2",
+    "S10"
+   ]
+  },
+  {
+   "id": "L07",
+   "kind": "long_term",
+   "headline": false,
+   "groups": [
+    "reproductive"
+   ],
+   "timeLabel": "长期 / 个体差异",
+   "title": "精子质量和男性生育力可能改善",
+   "summary": "吸烟与精子质量下降、精子 DNA 损伤和男性不育风险相关；戒烟可改善男性生殖健康，但时间因人而异。正在备孕者越早戒烟越好。",
+   "detail": "吸烟与精子质量下降、精子 DNA 损伤和男性不育风险相关；戒烟可改善男性生殖健康，但时间因人而异。正在备孕者越早戒烟越好。",
+   "caveat": "长期参考信息，不是医疗建议或个人疗效保证。",
+   "evidence": "B",
+   "sources": [
+    "S2",
+    "S10"
+   ]
+  },
+  {
+   "id": "L08",
+   "kind": "long_term",
+   "headline": false,
+   "groups": [
+    "reproductive"
+   ],
+   "timeLabel": "长期 / 个体差异",
+   "title": "勃起功能可能改善（证据有限）",
+   "summary": "烟草使用是勃起功能障碍的危险因素之一；部分观察性研究提示较早戒烟可能改善，但证据质量和个体差异有限，不承诺“一定恢复”。持续问题请就医评估其他原因。",
+   "detail": "烟草使用是勃起功能障碍的危险因素之一；部分观察性研究提示较早戒烟可能改善，但证据质量和个体差异有限，不承诺“一定恢复”。持续问题请就医评估其他原因。",
+   "caveat": "长期参考信息，不是医疗建议或个人疗效保证。",
+   "evidence": "C",
+   "sources": [
+    "S12"
+   ]
+  },
+  {
+   "id": "L09",
+   "kind": "long_term",
+   "headline": false,
+   "groups": [
+    "reproductive"
+   ],
+   "timeLabel": "长期 / 个体差异",
+   "title": "孕期或备孕时戒烟可降低不良出生结局风险",
+   "summary": "CDC/USSG：孕前或孕早期戒烟可降低小于胎龄儿、低出生体重风险；可能降低早产风险；孕早期戒烟可消除吸烟对胎儿生长的不利影响。任何时候戒烟都值得，但应同时接受规范产检与产科指导。",
+   "detail": "CDC/USSG：孕前或孕早期戒烟可降低小于胎龄儿、低出生体重风险；可能降低早产风险；孕早期戒烟可消除吸烟对胎儿生长的不利影响。任何时候戒烟都值得，但应同时接受规范产检与产科指导。",
+   "caveat": "长期参考信息，不是医疗建议或个人疗效保证。",
+   "evidence": "A",
+   "sources": [
+    "S1",
+    "S2",
+    "S10"
+   ]
+  },
+  {
+   "id": "L10",
+   "kind": "long_term",
+   "headline": false,
+   "groups": [
+    "reproductive"
+   ],
+   "timeLabel": "长期 / 个体差异",
+   "title": "保护家人和身边人免受二手烟",
+   "summary": "戒烟是减少家人、孩子、同事暴露二手烟最有效的方式之一；二手烟与儿童呼吸道感染、哮喘加重、婴儿猝死综合征等风险相关。无烟环境也让正在戒烟的人更容易维持。",
+   "detail": "戒烟是减少家人、孩子、同事暴露二手烟最有效的方式之一；二手烟与儿童呼吸道感染、哮喘加重、婴儿猝死综合征等风险相关。无烟环境也让正在戒烟的人更容易维持。",
+   "caveat": "长期参考信息，不是医疗建议或个人疗效保证。",
+   "evidence": "A",
+   "sources": [
+    "S1"
+   ]
+  },
+  {
+   "id": "L11",
+   "kind": "long_term",
+   "headline": false,
+   "groups": [
+    "senses"
+   ],
+   "timeLabel": "长期 / 个体差异",
+   "title": "有助于牙龈愈合并降低牙周病/失牙风险",
+   "summary": "吸烟损害牙周治疗后的愈合；戒烟有助牙龈愈合。已有牙周损伤/缺牙不能完全逆转，应继续规律口腔检查；继续吸烟者治疗效果更差。",
+   "detail": "吸烟损害牙周治疗后的愈合；戒烟有助牙龈愈合。已有牙周损伤/缺牙不能完全逆转，应继续规律口腔检查；继续吸烟者治疗效果更差。",
+   "caveat": "长期参考信息，不是医疗建议或个人疗效保证。",
+   "evidence": "B",
+   "sources": [
+    "S1",
+    "S5"
+   ]
+  },
+  {
+   "id": "L12",
+   "kind": "long_term",
+   "headline": false,
+   "groups": [
+    "bones_eyes"
+   ],
+   "timeLabel": "长期 / 个体差异",
+   "title": "降低年龄相关黄斑变性（AMD）与白内障风险",
+   "summary": "CDC：吸烟者 AMD 风险约是不吸烟者的 2 倍，白内障约 2–3 倍；戒烟可能降低两者的风险；已有 AMD 者戒烟可能延缓进展。无法保证逆转已有视力损伤。",
+   "detail": "CDC：吸烟者 AMD 风险约是不吸烟者的 2 倍，白内障约 2–3 倍；戒烟可能降低两者的风险；已有 AMD 者戒烟可能延缓进展。无法保证逆转已有视力损伤。",
+   "caveat": "长期参考信息，不是医疗建议或个人疗效保证。",
+   "evidence": "B",
+   "sources": [
+    "S6"
+   ]
+  },
+  {
+   "id": "L13",
+   "kind": "long_term",
+   "headline": false,
+   "groups": [
+    "bones_eyes"
+   ],
+   "timeLabel": "长期 / 个体差异",
+   "title": "随戒烟年数增加，骨折风险逐步下降",
+   "summary": "一项老年人观察性研究提示，与继续吸烟者相比，戒烟 5–10 年以上女性骨折风险显著更低；每多戒烟一年，骨折和死亡相对风险约再降 1%。观察性证据，不等于个人保证；骨质疏松/骨折风险…",
+   "detail": "一项老年人观察性研究提示，与继续吸烟者相比，戒烟 5–10 年以上女性骨折风险显著更低；每多戒烟一年，骨折和死亡相对风险约再降 1%。观察性证据，不等于个人保证；骨质疏松/骨折风险请按医生建议管理。",
+   "caveat": "长期参考信息，不是医疗建议或个人疗效保证。",
+   "evidence": "B",
+   "sources": [
+    "S13"
+   ]
+  },
+  {
+   "id": "L14",
+   "kind": "long_term",
+   "headline": false,
+   "groups": [
+    "mind"
+   ],
+   "timeLabel": "长期 / 个体差异",
+   "title": "戒烟后抑郁、焦虑、压力可能改善，积极情绪与心理生活质量提高",
+   "summary": "一项 26 项研究的系统综述/荟萃分析（BMJ 2014）发现，与继续吸烟者相比，戒烟者焦虑、抑郁、压力下降，积极情绪与心理生活质量改善；对已有精神障碍者也有类似获益。不是“戒了就…",
+   "detail": "一项 26 项研究的系统综述/荟萃分析（BMJ 2014）发现，与继续吸烟者相比，戒烟者焦虑、抑郁、压力下降，积极情绪与心理生活质量改善；对已有精神障碍者也有类似获益。不是“戒了就不会抑郁”，严重症状应求助专业人士。",
+   "caveat": "长期参考信息，不是医疗建议或个人疗效保证。",
+   "evidence": "B",
+   "sources": [
+    "S7"
+   ]
+  },
+  {
+   "id": "L15",
+   "kind": "long_term",
+   "headline": false,
+   "groups": [
+    "mind"
+   ],
+   "timeLabel": "长期 / 个体差异",
+   "title": "在任何年龄戒烟，都能减少早亡并改善健康/生活质量",
+   "summary": "CDC 2024：戒烟可降低早亡风险，可能增加最多约 10 年寿命，降低心血管、COPD、癌症和不良生殖结局风险，改善已有冠心病/COPD 人群的健康；即使烟龄长、量大也有益。",
+   "detail": "CDC 2024：戒烟可降低早亡风险，可能增加最多约 10 年寿命，降低心血管、COPD、癌症和不良生殖结局风险，改善已有冠心病/COPD 人群的健康；即使烟龄长、量大也有益。",
+   "caveat": "长期参考信息，不是医疗建议或个人疗效保证。",
+   "evidence": "A",
+   "sources": [
+    "S1",
+    "S2"
+   ]
+  },
+  {
+   "id": "L16",
+   "kind": "long_term",
+   "headline": false,
+   "groups": [
+    "mind"
+   ],
+   "timeLabel": "长期 / 个体差异",
+   "title": "越早戒烟，生命获益通常越大（人群估算）",
+   "summary": "一项发表于 NEJM 的 21 世纪美国大型队列分析（Jha 2013）估算，与继续吸烟者相比，25–34 岁戒烟约多 10 年寿命，35–44 岁约多 9 年，45–54 岁约多…",
+   "detail": "一项发表于 NEJM 的 21 世纪美国大型队列分析（Jha 2013）估算，与继续吸烟者相比，25–34 岁戒烟约多 10 年寿命，35–44 岁约多 9 年，45–54 岁约多 6 年，55–64 岁约多 4 年；40 岁前戒烟约避免与继续吸烟相关的 90% 超额死亡风险。属于人群观察/模型估算，不是个人寿命预测；戒烟没有任何年龄太晚。",
+   "caveat": "长期参考信息，不是医疗建议或个人疗效保证。",
+   "evidence": "B",
+   "sources": [
+    "S9"
+   ]
+  },
+  {
+   "id": "L17",
+   "kind": "long_term",
+   "headline": false,
+   "groups": [
+    "cancer"
+   ],
+   "timeLabel": "长期 / 个体差异",
+   "title": "癌症确诊后戒烟，也可能改善预后、降低过早死亡风险",
+   "summary": "2020 USSG 与 CDC：癌症幸存者戒烟可改善预后并降低早亡风险；与继续吸烟者相比，戒烟者的全因死亡风险更低。治疗方案（手术/放疗/化疗）期间戒烟的具体方案请咨询肿瘤科医生，…",
+   "detail": "2020 USSG 与 CDC：癌症幸存者戒烟可改善预后并降低早亡风险；与继续吸烟者相比，戒烟者的全因死亡风险更低。治疗方案（手术/放疗/化疗）期间戒烟的具体方案请咨询肿瘤科医生，避免自行用任何产品替代治疗。",
+   "caveat": "长期参考信息，不是医疗建议或个人疗效保证。",
+   "evidence": "A / B",
+   "sources": [
+    "S1",
+    "S2"
+   ]
+  },
+  {
+   "id": "T01",
+   "kind": "transition",
+   "headline": false,
+   "groups": [
+    "transition"
+   ],
+   "timeLabel": "12 个月平均约 4–5 kg；主要在前 3 个月，个体差异大",
+   "title": "体重变化",
+   "summary": "戒烟后一年平均体重增加约 4–5 kg，主要集中在前三个月；个体差异很大，不必因此复吸。",
+   "detail": "BMJ 2012 系统评价/荟萃分析：不借助药物戒烟的人平均体重在 12 个月约增加 4–5 kg，前三个月约每月 1 kg。体重变化不抵消戒烟对心肺与癌症风险的主要获益。如你有糖尿病、进食障碍或其他疾病，或体重变化让你困扰，请与医生或营养师讨论。",
+   "caveat": "这是平均值，不是每个人都会发生；不要因为担心发胖而复吸。",
+   "evidence": "B",
+   "sources": [
+    "S8"
+   ]
+  },
+  {
+   "id": "T02",
+   "kind": "transition",
+   "headline": false,
+   "groups": [
+    "transition"
+   ],
+   "timeLabel": "数天至数周，个体差异",
+   "title": "常见暂时性不适与应对",
+   "summary": "烦躁、注意力难集中、睡眠改变、食欲增加等可能出现，通常随时间缓解；如严重或持续应寻求专业帮助。",
+   "detail": "常见过渡体验：烟瘾冲动、烦躁/易怒/焦虑、注意力不集中、睡眠改变、食欲增加、咳嗽或咽喉不适。多数是暂时的，强度和时间因人而异；慢性病、孕期、用药或严重情绪问题应咨询医生。不要用“排毒”解释所有不舒服。",
+   "caveat": "不是“恢复成就”，也不用于评分；出现胸痛、咳血、严重呼吸困难、持续情绪低落等应就医。",
+   "evidence": "B/C",
+   "sources": [
+    "S2",
+    "S4",
+    "S14",
+    "S7"
+   ]
+  },
+  {
+   "id": "N01",
+   "kind": "note",
+   "headline": false,
+   "groups": [
+    "safety"
+   ],
+   "timeLabel": "用药安全",
+   "title": "戒烟会改变部分药物与咖啡因的代谢",
+   "summary": "正在服药、怀孕/备孕或使用戒烟治疗者，请主动告诉医生/药师；不要自行调整剂量。",
+   "detail": "吸烟可加速某些药物经肝脏酶代谢；戒烟后咖啡因及部分药物的作用可能增强或延长。请让医生/药师评估是否需要调整；本应用不提供用药调整建议。",
+   "caveat": "不构成用药建议。",
+   "evidence": "B",
+   "sources": [
+    "S15",
+    "S2"
+   ]
+  },
+  {
+   "id": "N02",
+   "kind": "note",
+   "headline": false,
+   "groups": [
+    "safety"
+   ],
+   "timeLabel": "就医提示",
+   "title": "不要因为戒烟就自行取消筛查、停药或忽视症状",
+   "summary": "戒烟降低风险不等于风险归零；是否筛查、复查或用药由医生按个人情况决定。",
+   "detail": "有吸烟史的人是否需要肺癌筛查、心血管评估等，应由医生按年龄、吸烟史、家族史和个体情况决定。持续症状（咳血、胸痛、气促、体重骤降等）应及时就医，不要等待某个“恢复节点”过去。",
+   "caveat": "不构成医疗建议。",
+   "evidence": "A/B",
+   "sources": [
+    "S1",
+    "S2"
+   ]
+  }
+ ]
+}
