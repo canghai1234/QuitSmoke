@@ -54,7 +54,13 @@ Instrumentation: OK (11 tests) — 9 执行通过，2 可选跳过（seedRichDem
 
 ## V4.5 GitHub Actions 与自动 Release
 
-待本次 V4 提交推送后补入实际 run id、Release tag 与 APK SHA-256。
+- V4 代码与首版文档提交：`fefe9ef`（`feat: V4 quit-smoking redesign and restart plan fix`），已推送 `master`。
+- Actions run **51807118869**：<https://github.com/canghai1234/QuitSmoke/actions/runs/51807118869>，`completed / success`（run_number 3）。工作流使用 `ubuntu-latest` + JDK17 + Android SDK 35，运行 `testDebugUnitTest`、`lintDebug`、`assembleRelease`、`apksigner verify --print-certs`（通过），并上传 artifact/Release。
+- 自动 Release：**v2.2.0-build3**，<https://github.com/canghai1234/QuitSmoke/releases/tag/v2.2.0-build3>，发布于 2026-12-25T15:33:42Z。资产：
+  - `QuitSmoke-2.2.0-build3.apk`，**11,746,176 字节**，SHA-256 `9a769415d4acd0ae91032f45f5d1ce626d69a982cb0d68da280f06ee62671c0e`；
+  - `SHA256SUMS.txt`。
+- 本地 release APK 与 CI APK hash/字节数不同属正常（重新构建 zip 时间戳）；两者同为 `quitsmoke.canghai.space` release key 签名。CI 的 apksigner 校验步骤已通过。
+- 以后每次 push 到 master 仍会自动创建一个新 `v2.2.0-buildN` Release；仅文档提交使用 `[skip ci]` 时不会触发。
 
 ---
 

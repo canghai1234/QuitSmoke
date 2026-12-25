@@ -138,6 +138,8 @@ adb shell am instrument -w -r quitsmoke.canghai.space.test/androidx.test.runner.
 
 V4 最终本地结果：JVM 单测 12/12；Lint **0 errors / 45 warnings**；仪器测试 **OK (11 tests)**（9 通过 + 2 可选跳过；其中新增 3 条重新开始回归测试）。最终 release APK 的哈希、GitHub Actions run、验收清单与限制见 [docs/VERIFICATION.md](docs/VERIFICATION.md)。
 
+GitHub Actions 已构建并发布 **v2.2.0-build3**（run 51807118869，success）：<https://github.com/canghai1234/QuitSmoke/releases/tag/v2.2.0-build3>；资产 `QuitSmoke-2.2.0-build3.apk` 与 `SHA256SUMS.txt`。本地 signed APK 仍可从 `dist/QuitSmoke-2.2.0-release.apk` 安装（不入库）。
+
 ## 隐私与边界
 
 - 不申请 `INTERNET`；无账号、云同步、广告、统计 SDK、在线内容或网络库。数据仅在本机私有目录；只有用户显式通过系统文件选择器导出的文件才离开应用；关闭系统云备份。
