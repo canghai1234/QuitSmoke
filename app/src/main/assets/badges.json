@@ -1,0 +1,482 @@
+[
+ {
+  "category": "无烟时间",
+  "key": "elapsed",
+  "threshold": 1200,
+  "id": "elapsed_1200",
+  "title": "第一步",
+  "description": "无烟时间 20分钟"
+ },
+ {
+  "category": "无烟时间",
+  "key": "elapsed",
+  "threshold": 3600,
+  "id": "elapsed_3600",
+  "title": "初心萌芽",
+  "description": "无烟时间 1小时"
+ },
+ {
+  "category": "无烟时间",
+  "key": "elapsed",
+  "threshold": 21600,
+  "id": "elapsed_21600",
+  "title": "稳稳起步",
+  "description": "无烟时间 6小时"
+ },
+ {
+  "category": "无烟时间",
+  "key": "elapsed",
+  "threshold": 43200,
+  "id": "elapsed_43200",
+  "title": "半日坚持",
+  "description": "无烟时间 12小时"
+ },
+ {
+  "category": "无烟时间",
+  "key": "elapsed",
+  "threshold": 86400,
+  "id": "elapsed_86400",
+  "title": "全新一天",
+  "description": "无烟时间 1天"
+ },
+ {
+  "category": "无烟时间",
+  "key": "elapsed",
+  "threshold": 172800,
+  "id": "elapsed_172800",
+  "title": "再进一步",
+  "description": "无烟时间 2天"
+ },
+ {
+  "category": "无烟时间",
+  "key": "elapsed",
+  "threshold": 259200,
+  "id": "elapsed_259200",
+  "title": "突破三天",
+  "description": "无烟时间 3天"
+ },
+ {
+  "category": "无烟时间",
+  "key": "elapsed",
+  "threshold": 432000,
+  "id": "elapsed_432000",
+  "title": "五日坚守",
+  "description": "无烟时间 5天"
+ },
+ {
+  "category": "无烟时间",
+  "key": "elapsed",
+  "threshold": 604800,
+  "id": "elapsed_604800",
+  "title": "无烟一周",
+  "description": "无烟时间 7天"
+ },
+ {
+  "category": "无烟时间",
+  "key": "elapsed",
+  "threshold": 864000,
+  "id": "elapsed_864000",
+  "title": "十日之约",
+  "description": "无烟时间 10天"
+ },
+ {
+  "category": "无烟时间",
+  "key": "elapsed",
+  "threshold": 1209600,
+  "id": "elapsed_1209600",
+  "title": "双周挑战",
+  "description": "无烟时间 14天"
+ },
+ {
+  "category": "无烟时间",
+  "key": "elapsed",
+  "threshold": 1814400,
+  "id": "elapsed_1814400",
+  "title": "三周同行",
+  "description": "无烟时间 21天"
+ },
+ {
+  "category": "无烟时间",
+  "key": "elapsed",
+  "threshold": 2592000,
+  "id": "elapsed_2592000",
+  "title": "满月纪念",
+  "description": "无烟时间 30天"
+ },
+ {
+  "category": "无烟时间",
+  "key": "elapsed",
+  "threshold": 5184000,
+  "id": "elapsed_5184000",
+  "title": "两月坚持",
+  "description": "无烟时间 60天"
+ },
+ {
+  "category": "无烟时间",
+  "key": "elapsed",
+  "threshold": 7776000,
+  "id": "elapsed_7776000",
+  "title": "九十日",
+  "description": "无烟时间 90天"
+ },
+ {
+  "category": "无烟时间",
+  "key": "elapsed",
+  "threshold": 8640000,
+  "id": "elapsed_8640000",
+  "title": "百日成就",
+  "description": "无烟时间 100天"
+ },
+ {
+  "category": "无烟时间",
+  "key": "elapsed",
+  "threshold": 15552000,
+  "id": "elapsed_15552000",
+  "title": "半年里程碑",
+  "description": "无烟时间 180天"
+ },
+ {
+  "category": "无烟时间",
+  "key": "elapsed",
+  "threshold": 23328000,
+  "id": "elapsed_23328000",
+  "title": "久久坚持",
+  "description": "无烟时间 270天"
+ },
+ {
+  "category": "无烟时间",
+  "key": "elapsed",
+  "threshold": 31536000,
+  "id": "elapsed_31536000",
+  "title": "一年坚守",
+  "description": "无烟时间 365天"
+ },
+ {
+  "category": "无烟时间",
+  "key": "elapsed",
+  "threshold": 43200000,
+  "id": "elapsed_43200000",
+  "title": "五百日纪念",
+  "description": "无烟时间 500天"
+ },
+ {
+  "category": "无烟时间",
+  "key": "elapsed",
+  "threshold": -2,
+  "id": "elapsed_-2",
+  "title": "双周年纪念",
+  "description": "无烟时间 2周年"
+ },
+ {
+  "category": "无烟时间",
+  "key": "elapsed",
+  "threshold": 86400000,
+  "id": "elapsed_86400000",
+  "title": "千日荣誉",
+  "description": "无烟时间 1000天"
+ },
+ {
+  "category": "无烟时间",
+  "key": "elapsed",
+  "threshold": -3,
+  "id": "elapsed_-3",
+  "title": "三年同行",
+  "description": "无烟时间 3周年"
+ },
+ {
+  "category": "无烟时间",
+  "key": "elapsed",
+  "threshold": -5,
+  "id": "elapsed_-5",
+  "title": "五年长青",
+  "description": "无烟时间 5周年"
+ },
+ {
+  "category": "抵抗烟瘾",
+  "key": "resistedCount",
+  "threshold": 1,
+  "id": "resistedCount_1",
+  "title": "第一次选择",
+  "description": "抵抗烟瘾 1次"
+ },
+ {
+  "category": "抵抗烟瘾",
+  "key": "resistedCount",
+  "threshold": 5,
+  "id": "resistedCount_5",
+  "title": "坚定五次",
+  "description": "抵抗烟瘾 5次"
+ },
+ {
+  "category": "抵抗烟瘾",
+  "key": "resistedCount",
+  "threshold": 10,
+  "id": "resistedCount_10",
+  "title": "自控新星",
+  "description": "抵抗烟瘾 10次"
+ },
+ {
+  "category": "抵抗烟瘾",
+  "key": "resistedCount",
+  "threshold": 25,
+  "id": "resistedCount_25",
+  "title": "从容应对",
+  "description": "抵抗烟瘾 25次"
+ },
+ {
+  "category": "抵抗烟瘾",
+  "key": "resistedCount",
+  "threshold": 50,
+  "id": "resistedCount_50",
+  "title": "自律达人",
+  "description": "抵抗烟瘾 50次"
+ },
+ {
+  "category": "抵抗烟瘾",
+  "key": "resistedCount",
+  "threshold": 100,
+  "id": "resistedCount_100",
+  "title": "意志大师",
+  "description": "抵抗烟瘾 100次"
+ },
+ {
+  "category": "抵抗烟瘾",
+  "key": "resistedCount",
+  "threshold": 250,
+  "id": "resistedCount_250",
+  "title": "坚定守护",
+  "description": "抵抗烟瘾 250次"
+ },
+ {
+  "category": "抵抗烟瘾",
+  "key": "resistedCount",
+  "threshold": 500,
+  "id": "resistedCount_500",
+  "title": "从容自在",
+  "description": "抵抗烟瘾 500次"
+ },
+ {
+  "category": "打卡习惯",
+  "key": "longestStreak",
+  "threshold": 1,
+  "id": "longestStreak_1",
+  "title": "写下第一天",
+  "description": "打卡习惯 1天"
+ },
+ {
+  "category": "打卡习惯",
+  "key": "longestStreak",
+  "threshold": 3,
+  "id": "longestStreak_3",
+  "title": "三日记录",
+  "description": "打卡习惯 3天"
+ },
+ {
+  "category": "打卡习惯",
+  "key": "longestStreak",
+  "threshold": 7,
+  "id": "longestStreak_7",
+  "title": "一周同行",
+  "description": "打卡习惯 7天"
+ },
+ {
+  "category": "打卡习惯",
+  "key": "longestStreak",
+  "threshold": 14,
+  "id": "longestStreak_14",
+  "title": "双周记录",
+  "description": "打卡习惯 14天"
+ },
+ {
+  "category": "打卡习惯",
+  "key": "longestStreak",
+  "threshold": 30,
+  "id": "longestStreak_30",
+  "title": "满月打卡",
+  "description": "打卡习惯 30天"
+ },
+ {
+  "category": "打卡习惯",
+  "key": "longestStreak",
+  "threshold": 60,
+  "id": "longestStreak_60",
+  "title": "习惯养成",
+  "description": "打卡习惯 60天"
+ },
+ {
+  "category": "打卡习惯",
+  "key": "longestStreak",
+  "threshold": 100,
+  "id": "longestStreak_100",
+  "title": "百日记录",
+  "description": "打卡习惯 100天"
+ },
+ {
+  "category": "打卡习惯",
+  "key": "longestStreak",
+  "threshold": 365,
+  "id": "longestStreak_365",
+  "title": "全年陪伴",
+  "description": "打卡习惯 365天"
+ },
+ {
+  "category": "节省金额",
+  "key": "moneySaved",
+  "threshold": 100,
+  "id": "moneySaved_100",
+  "title": "小小积累",
+  "description": "节省金额 100元"
+ },
+ {
+  "category": "节省金额",
+  "key": "moneySaved",
+  "threshold": 500,
+  "id": "moneySaved_500",
+  "title": "给自己的礼物",
+  "description": "节省金额 500元"
+ },
+ {
+  "category": "节省金额",
+  "key": "moneySaved",
+  "threshold": 1000,
+  "id": "moneySaved_1000",
+  "title": "千元心愿",
+  "description": "节省金额 1000元"
+ },
+ {
+  "category": "节省金额",
+  "key": "moneySaved",
+  "threshold": 3000,
+  "id": "moneySaved_3000",
+  "title": "积少成多",
+  "description": "节省金额 3000元"
+ },
+ {
+  "category": "节省金额",
+  "key": "moneySaved",
+  "threshold": 5000,
+  "id": "moneySaved_5000",
+  "title": "五千里程",
+  "description": "节省金额 5000元"
+ },
+ {
+  "category": "节省金额",
+  "key": "moneySaved",
+  "threshold": 10000,
+  "id": "moneySaved_10000",
+  "title": "万元纪念",
+  "description": "节省金额 10000元"
+ },
+ {
+  "category": "节省金额",
+  "key": "moneySaved",
+  "threshold": 20000,
+  "id": "moneySaved_20000",
+  "title": "双万成就",
+  "description": "节省金额 20000元"
+ },
+ {
+  "category": "少吸支数",
+  "key": "cigarettesAvoided",
+  "threshold": 100,
+  "id": "cigarettesAvoided_100",
+  "title": "百支起点",
+  "description": "少吸支数 100支"
+ },
+ {
+  "category": "少吸支数",
+  "key": "cigarettesAvoided",
+  "threshold": 500,
+  "id": "cigarettesAvoided_500",
+  "title": "五百支",
+  "description": "少吸支数 500支"
+ },
+ {
+  "category": "少吸支数",
+  "key": "cigarettesAvoided",
+  "threshold": 1000,
+  "id": "cigarettesAvoided_1000",
+  "title": "千支纪念",
+  "description": "少吸支数 1000支"
+ },
+ {
+  "category": "少吸支数",
+  "key": "cigarettesAvoided",
+  "threshold": 5000,
+  "id": "cigarettesAvoided_5000",
+  "title": "五千支",
+  "description": "少吸支数 5000支"
+ },
+ {
+  "category": "少吸支数",
+  "key": "cigarettesAvoided",
+  "threshold": 10000,
+  "id": "cigarettesAvoided_10000",
+  "title": "万支纪念",
+  "description": "少吸支数 10000支"
+ },
+ {
+  "category": "少吸支数",
+  "key": "cigarettesAvoided",
+  "threshold": 20000,
+  "id": "cigarettesAvoided_20000",
+  "title": "两万支",
+  "description": "少吸支数 20000支"
+ },
+ {
+  "category": "呼吸练习",
+  "key": "breathSeconds",
+  "threshold": 1,
+  "id": "breathSeconds_1",
+  "title": "第一次练习",
+  "description": "呼吸练习 完成一轮"
+ },
+ {
+  "category": "呼吸练习",
+  "key": "breathSeconds",
+  "threshold": 600,
+  "id": "breathSeconds_600",
+  "title": "十分钟",
+  "description": "呼吸练习 10分钟"
+ },
+ {
+  "category": "呼吸练习",
+  "key": "breathSeconds",
+  "threshold": 3600,
+  "id": "breathSeconds_3600",
+  "title": "一小时",
+  "description": "呼吸练习 60分钟"
+ },
+ {
+  "category": "呼吸练习",
+  "key": "breathSeconds",
+  "threshold": 18000,
+  "id": "breathSeconds_18000",
+  "title": "五小时",
+  "description": "呼吸练习 300分钟"
+ },
+ {
+  "key": "reason",
+  "id": "reason",
+  "category": "个人成长",
+  "threshold": 1,
+  "title": "不忘初心",
+  "description": "写下戒烟理由"
+ },
+ {
+  "key": "reward",
+  "id": "reward",
+  "category": "个人成长",
+  "threshold": 1,
+  "title": "心愿成真",
+  "description": "完成第一个心愿"
+ },
+ {
+  "key": "restart",
+  "id": "restart",
+  "category": "个人成长",
+  "threshold": 1,
+  "title": "重新出发",
+  "description": "重新开始后再坚持7天"
+ }
+]

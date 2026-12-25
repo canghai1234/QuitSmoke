@@ -1,0 +1,17 @@
+*.iml
+.gradle/
+.gradle-home/
+.toolchain/
+.android-user/
+.android-sdk/
+local.properties
+build/
+captures/
+.externalNativeBuild/
+.cxx/
+app/build/
+*.apk
+*.aab
+artifacts/
+*.log
+.docbuild/

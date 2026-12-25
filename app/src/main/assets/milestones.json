@@ -1,0 +1,79 @@
+[
+  {
+    "id": "m1",
+    "durationMinutes": 20,
+    "durationText": "20分钟",
+    "title": "心率与血压",
+    "description": "停烟后，心率和血压可能开始回落。"
+  },
+  {
+    "id": "m2",
+    "durationMinutes": 720,
+    "durationText": "12小时",
+    "title": "一氧化碳",
+    "description": "血液中的一氧化碳水平会逐渐下降，具体时间因人而异。"
+  },
+  {
+    "id": "m3",
+    "durationMinutes": 1440,
+    "durationText": "1天",
+    "title": "心血管健康",
+    "description": "完成第一个无烟日。持续戒烟有助于降低心血管疾病风险。"
+  },
+  {
+    "id": "m4",
+    "durationMinutes": 2880,
+    "durationText": "2天",
+    "title": "嗅觉与味觉",
+    "description": "留意今天的食物，你可能开始感受到更多味道。"
+  },
+  {
+    "id": "m5",
+    "durationMinutes": 4320,
+    "durationText": "3天",
+    "title": "呼吸感受",
+    "description": "部分人会逐渐感觉呼吸更顺畅。"
+  },
+  {
+    "id": "m6",
+    "durationMinutes": 20160,
+    "durationText": "14天",
+    "title": "循环与肺功能",
+    "description": "接下来几周到数月，循环和肺功能可能逐渐改善。"
+  },
+  {
+    "id": "m7",
+    "durationMinutes": 43200,
+    "durationText": "30天",
+    "title": "咳嗽与气短",
+    "description": "在接下来的几个月，咳嗽和气短可能逐渐减轻。"
+  },
+  {
+    "id": "m8",
+    "durationMinutes": 525600,
+    "durationText": "1年",
+    "title": "冠心病风险",
+    "description": "戒烟一年后，部分研究估计冠心病风险约为继续吸烟者的一半。"
+  },
+  {
+    "id": "m9",
+    "durationMinutes": 2628000,
+    "durationText": "5年",
+    "title": "中风风险",
+    "description": "持续戒烟有助于降低中风风险，变化可能持续多年。"
+  },
+  {
+    "id": "m10",
+    "durationMinutes": 5256000,
+    "durationText": "10年",
+    "title": "肺癌风险",
+    "description": "长期戒烟者的肺癌风险通常低于继续吸烟者。"
+  },
+  {
+    "id": "m11",
+    "durationMinutes": 7884000,
+    "durationText": "15年",
+    "title": "长期心脏健康",
+    "description": "长期戒烟后，冠心病风险可逐渐接近从未吸烟者水平。"
+  }
+]
