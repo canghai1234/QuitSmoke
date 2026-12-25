@@ -1,4 +1,64 @@
-# QuitSmoke 2.1.2 构建与验证记录
+# QuitSmoke 2.2.0（V4）构建与验证记录
+
+验证日期：2026-12-25（Asia/Shanghai）。当前交付 **2.2.0**（versionCode 22000）：V4 交互/视觉重做、长期烟瘾模型修正、重新开始状态机修复。规格见 [V4_REDESIGN.md](V4_REDESIGN.md)；当前界面实拍见 `docs/screenshots-v4/`。本文末尾的 2.1.2 / V3.2 记录是历史，不代表当前主界面。
+
+## V4.1 环境与最终构建
+
+| 项目 | 实际使用 |
+| --- | --- |
+| 主机 / 系统 | Windows 11 amd64；模拟器 API 33 x86_64（WHPX，emulator 31.3.15） |
+| JDK / Gradle | Temurin `17.0.21.1+2`；Gradle `8.11.1` |
+| Android | compile/target 35，minSdk 26；AGP 8.7.3；Kotlin 2.0.21；Compose BOM 2024.10.01 |
+| 应用 | applicationId `quitsmoke.canghai.space`，label `QuitSmoke`，versionName **2.2.0**，versionCode **22000**；RSA4096 release 签名 |
+| 屏幕 | 默认 `1080×2280 @420dpi`；宽屏验收 `2400×1600 @420dpi`（约 914dp 宽），测后 `wm size reset` |
+
+```text
+gradle --no-daemon assembleDebug assembleRelease assembleDebugAndroidTest testDebugUnitTest lintDebug
+BUILD SUCCESSFUL
+JVM unit tests: 12/12 通过（BackupCodec 4 + BackupCrypto 4 + Formatting 4）
+Lint: 0 errors, 45 warnings
+Instrumentation: OK (11 tests) — 9 执行通过，2 可选跳过（seedRichDemo / scheduleNextMinute）
+```
+
+- 本地 release APK：`dist/QuitSmoke-2.2.0-release.apk`，**11,746,196 字节**，SHA-256 `7F25BC0B918978EC7BBBFFEC1E2BC194BFF7D988900B6B94BE88C78ACD3D6603`（dist 不入库）。
+- `aapt dump badging`：`package: name='quitsmoke.canghai.space' versionCode='22000' versionName='2.2.0'`，label `QuitSmoke`。
+- `apksigner verify --print-certs`：**Verifies**；Signer #1 SHA-256 `3bc3f27d4c9a9c464b55802017f1a2715819c45ffb5ade06d8f1944c88218fab`，DN `CN=quitsmoke.canghai.space`。
+
+## V4.2 重新开始：3 条新增回归测试与旧用例
+
+`RestartPlanInstrumentedTest`（仪器测试）：
+
+1. `restartMovesRecordsAfterNewStartAndKeepsHistory`：active 在 `newStart=now-10s` 重新开始。验证旧尝试 `endTs=newStart`、新 active `startTs=newStart`；`newStart` 之后的烟瘾事件与今日 checkin 改挂新 session；`overview.anchor` 为新 session 内最后吸烟时间 `now-5s`（而非错误地停在 newStart）；`totalCravings=1` 保留。该用例在修复前会因 anchor 仍为 newStart 而失败。
+2. `restartFromPlannedPlanStartsNowInsteadOfFailing`：未来出发的准备计划，在 now 重新开始。旧实现必然报错；新实现取消准备计划、开启 active=now；旧 session 状态 ended。
+3. `restartRejectsFutureAndEarlierThanCurrentAttempt`：晚于 now / 早于当前 active 起点的 T 均失败，当前 active 状态不变。
+4. 原 `plannedSessionAndRestartKeepHistory` 回归仍通过：准备中的计划不允许回填到过去的日期，必须用现在开始；active 的未来时间校验仍拒绝。
+5. 此前 2.1.x 的 test 套件仍全绿（`OK (11 tests)` 包括 2 个既有可选跳过）。
+
+状态机与实现细节见 [V4_REDESIGN.md](V4_REDESIGN.md) 第 5 节；实现位于 `data/QuitRepository.kt::restartQuitSession`。
+
+## V4.3 最终 APK / 模拟器上的真实流程
+
+- 最终 debug 构建安装 API 33 模拟器，清数据后完成两步引导 → Today 初始（累计无烟 / 刚刚起步 / 今天抽了吗 / 烟瘾卡）→「没抽」→ 今日无烟 + 5 秒撤销入口 → 中央「烟瘾来了」→ 强度 3、压力/焦虑 → 建议态两条小行动 →「缓过来了」→ 经历页（14 天圆点、1 天无烟、1 次扛过、记录少时不显示比例）→ 我的 → 更多工具 sheet → 无烟计划 → 重新开始 sheet → 确认 → 显示「第 2 次尝试」「新的尝试已经开始。过去的一切都还在。」与历史行。
+- 本地最终 **release** APK 单独安装（先卸载 debug 与 test 包）：启动成功，`dumpsys package` 显示 versionName 2.2.0 / versionCode 22000；完成两步引导进入 Today（「累计无烟 / 刚刚起步 / 今天抽了吗」）。
+- 最终 Journey 截图（`docs/screenshots-v4/05-journey.png`）已按「已知结果 ≥3 才显示比例」重新拍摄；1 条记录显示「— / 记录还少」。健康节点卡片使用 detail 字段（修复了标题与摘要重复）。
+- 宽屏验收：`wm size 2400x1600`（约 914dp 宽）下，Journey 显示左侧 rail（今天/经历/我的 + 底部「烟瘾来了」）与居中可读宽度内容（≤760dp）；截图 `docs/screenshots-v4/wide-journey.png`。测后恢复 `1080×2280`。
+- 全部 V4 截图是真实运行截屏，路径 `docs/screenshots-v4/01-today.png` … `09-restart.png`；没有合成设计稿。
+- 主路径：V3→V4 的旧功能退入「我的 → 更多工具」：详细记录/日记、烟瘾分布、健康恢复地图、成长与心愿、桌面小工具、展示模式；旧路由 `change`/`growth` 归一化到 journey，`rescue` 归一化到 craving，旧小工具的 `change` intent 仍能落到新经历页。
+
+## V4.4 V4 未重新逐项验证（不得声称）
+
+- 旧「更多工具」的详细页面仍可进入、可编译；V4 没有重新做旧统计/健康地图旧布局/成长与心愿/5 类小工具/展示模式的逐项视觉或功能验收；它们沿用 V3.2 记录，V4 只重新验收入口与主导航退出。
+- 提醒到点、通知权限/免打扰/厂商后台、午夜小工具 alarm 实际触发：本轮未等真实到点；本轮重新验证的是清除全部时取消提醒并清除 `last_notified_date`。
+- 未做真实折叠屏/铰链避让；宽屏只在模拟器验证 rail 与居中宽度，未声称所有旧双栏页面在 V4 重新通过。
+- 健康数据仍为 49 条内部草案、`pending_medical_review`；没有健康分/恢复百分比/L3 分位。真实用户长期效果与临床有效性未评估。
+
+## V4.5 GitHub Actions 与自动 Release
+
+待本次 V4 提交推送后补入实际 run id、Release tag 与 APK SHA-256。
+
+---
+
+# 附录：QuitSmoke 2.1.2 / V3.2 历史验证记录（非当前 V4 界面）
 
 验证日期：2026-12-25（Asia/Shanghai）。当前交付是 **2.1.2**：软件名改为 **QuitSmoke**，applicationId 改为 `quitsmoke.canghai.space`，并改用同名的 release 签名 key。2.1.1 的宽屏双栏、小工具每实例配置/午夜刷新/五类实机固定、展示模式 1.2 秒长按退出、引导页加密备份恢复、提醒事件限流均包含在本交付中（第 3 节为 2.1.1 的实测记录）。
 

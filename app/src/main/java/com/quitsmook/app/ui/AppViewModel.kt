@@ -1,6 +1,7 @@
 package com.quitsmook.app.ui
 
 import android.app.Application
+import android.content.Context
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
@@ -155,8 +156,10 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     fun resetAll(): Result<Unit> {
         val result = apply(repository.resetAll())
         if (result.isSuccess) {
-            ReminderScheduler.cancel(getApplication())
-            WidgetUpdater.updateAll(getApplication(), snapshot)
+            val app = getApplication<Application>()
+            ReminderScheduler.cancel(app)
+            app.getSharedPreferences("widget_instance_config", Context.MODE_PRIVATE).edit().clear().apply()
+            WidgetUpdater.updateAll(app, snapshot)
         }
         return result
     }

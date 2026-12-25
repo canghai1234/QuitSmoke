@@ -219,5 +219,6 @@ object ReminderScheduler {
     fun cancel(context: Context) {
         context.getSystemService(AlarmManager::class.java).cancel(pendingIntent(context))
         context.getSystemService(NotificationManager::class.java).cancel(NOTIFICATION_ID)
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().remove(KEY_LAST).apply()
     }
 }

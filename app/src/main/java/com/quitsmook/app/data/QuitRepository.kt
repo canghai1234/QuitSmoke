@@ -403,16 +403,53 @@ class QuitRepository(context: Context) {
         val oldStart = prefs["quitDateTime"]?.toLongOrNull() ?: 0L
         val now = nowSec()
         if (prefs["onboardingCompleted"] != "1" || oldStart <= 0) fail("尚未创建戒烟计划")
-        if (startTs < oldStart || startTs > now) fail("重新开始时间无效")
+        val current = db.rowOne("SELECT id,start_ts,status FROM quit_sessions WHERE end_ts IS NULL ORDER BY id DESC LIMIT 1") {
+            Triple(it.long("id"), it.long("start_ts"), it.text("status"))
+        } ?: fail("没有正在进行的计划")
+        val oldId = current.first
+        val attemptStart = current.second
+        val planned = current.third == "planned" || attemptStart > now
+        if (startTs <= 0 || startTs > now) fail("新的开始时间不能晚于现在")
+        if (planned && startTs < now - 120) fail("准备中的计划只可从现在开始；不能回填到过去的日期")
+        if (!planned && startTs < attemptStart) fail("新的开始时间不能早于当前这次尝试的起点")
+        val lastEndedAt = db.longValue(
+            "SELECT COALESCE(MAX(end_ts),0) FROM quit_sessions WHERE id<>? AND end_ts IS NOT NULL",
+            arrayOf(oldId),
+        )
+        if (startTs < lastEndedAt) fail("新的开始时间会与更早的计划重叠，请选择一个更晚的时间")
         transaction {
-            db.execSQL(
-                "UPDATE quit_sessions SET end_ts=?,status='ended',end_reason='重新开始' WHERE end_ts IS NULL",
-                arrayOf(startTs),
+            if (planned) {
+                // A not-yet-started plan is cancelled, never left overlapping.
+                db.execSQL(
+                    "UPDATE quit_sessions SET end_ts=start_ts,status='ended',end_reason=? WHERE id=?",
+                    arrayOf("重新开始（取消准备计划）", oldId),
+                )
+            } else {
+                db.execSQL(
+                    "UPDATE quit_sessions SET end_ts=?,status='ended',end_reason=? WHERE id=?",
+                    arrayOf(startTs, "重新开始", oldId),
+                )
+            }
+            val newId = db.insertOrThrow(
+                "quit_sessions",
+                null,
+                ContentValues().apply {
+                    put("start_ts", startTs)
+                    put("status", "active")
+                    put("created_at", now)
+                    put("end_reason", "重新开始")
+                },
             )
-            db.execSQL(
-                "INSERT INTO quit_sessions(start_ts,status,created_at) VALUES(?,'active',?)",
-                arrayOf(startTs, now),
-            )
+            if (!planned) {
+                // Records at/after the new start belong to the new attempt.
+                // Without this reassignment the new attempt would be empty
+                // while old logs kept anchoring the finished attempt.
+                db.execSQL("UPDATE smoking_logs SET session_id=? WHERE session_id=? AND ts>=?", arrayOf(newId, oldId, startTs))
+                db.execSQL("UPDATE cravings SET session_id=? WHERE session_id=? AND ts>=?", arrayOf(newId, oldId, startTs))
+                db.execSQL("UPDATE breathing_sessions SET session_id=? WHERE session_id=? AND start_ts>=?", arrayOf(newId, oldId, startTs))
+                val startDate = Instant.ofEpochSecond(startTs).atZone(zone).toLocalDate().toString()
+                db.execSQL("UPDATE checkins SET session_id=? WHERE session_id=? AND date>=?", arrayOf(newId, oldId, startDate))
+            }
             putSetting("quitDateTime", startTs.toString())
         }
     }

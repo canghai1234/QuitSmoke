@@ -138,7 +138,9 @@ private val DarkPalette = QuitPalette(
     scrim = Color(0xAA000000),
 )
 
-private val Display = FontFamily.Serif
+// V4: one quiet sans-serif family for both labels and the few large numbers.
+// The old serif display made the dense screens feel like a magazine.
+private val Display = FontFamily.SansSerif
 private val Body = FontFamily.SansSerif
 
 private val QuitTypography = Typography(
