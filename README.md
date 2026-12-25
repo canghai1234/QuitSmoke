@@ -118,7 +118,7 @@ adb shell am instrument -w -r quitsmoke.canghai.space.test/androidx.test.runner.
 - 流程：`ubuntu-latest` + JDK 17 + Android SDK Platform 35 / Build-Tools 35 → 从 `QUITSMOKE_KEYSTORE_BASE64`、`QUITSMOKE_KEYSTORE_PASSWORD` 两个 Actions Secrets 还原 release keystore 并生成临时 `keystore.properties` → `testDebugUnitTest`、`lintDebug` → `assembleRelease` → `apksigner verify` → 上传 workflow artifact → 创建 GitHub Release。
 - Release tag：分支/手动构建为 `v2.1.2-build<run_number>`（每次 push 产生一个新 Release，不会覆盖上次）；推送 `v*` tag 时使用该 tag。Release 资产：`QuitSmoke-<version>-build<run>.apk` 和 `SHA256SUMS.txt`，另附 GitHub 自动生成的 release notes。
 - Secrets：`QUITSMOKE_KEYSTORE_BASE64`（`signing/quitsmoke.canghai.space.jks` 的 base64，单行）、`QUITSMOKE_KEYSTORE_PASSWORD`（PKCS12 的 store/key 共用口令）。keyAlias 固定为 `quitsmoke.canghai.space`，keyPassword 与 storePassword 相同，均在 workflow 内设置。secrets 不会出现在日志/仓库中。
-- 首次发布验证：见 [docs/VERIFICATION.md](docs/VERIFICATION.md) 的 GitHub Actions 记录。
+- 首次自动发布：[v2.1.2-build1](https://github.com/canghai1234/QuitSmoke/releases/tag/v2.1.2-build1)（Actions run [51798612759](https://github.com/canghai1234/QuitSmoke/actions/runs/51798612759) 全部步骤成功）；latest Release 见 [Releases](https://github.com/canghai1234/QuitSmoke/releases/latest)。
 
 ## 隐私与边界
 

@@ -118,3 +118,11 @@ adb shell am instrument -w -r quitsmoke.canghai.space.test/androidx.test.runner.
 ## 6. 结论
 
 2.1.2 在 2.1.1 功能补齐（宽屏双栏、全部 5 类小工具实机固定与每实例重配置、午夜 Alarm 排程、1.2 秒长按退出、引导页加密备份恢复、提醒事件开关与每日限流）之上，完成对外名称 **QuitSmoke**、applicationId `quitsmoke.canghai.space` 与同名 release 签名；`apksigner` 验证通过，新 applicationId 于 API 33 模拟器安装启动并完成引导。构建、12 项 JVM 单测、8 项仪器测试报告 `OK`、Lint 0 errors 均通过。第 5 节仍列出未验证边界，不应被理解为全部 P0 已逐项验收。
+
+## 7. GitHub 仓库、Actions 自动构建与首次 Release
+
+- 仓库：<https://github.com/canghai1234/QuitSmoke>（`master`）。工作流：[.github/workflows/android-release.yml](../.github/workflows/android-release.yml)。
+- 首次自动运行：run `51798612759`，<https://github.com/canghai1234/QuitSmoke/actions/runs/51798612759>；状态 **success**（2026-12-25T14:19Z 排队，14:25:04Z 完成）。Job `160136336392` 的 13 个业务步骤全部成功：checkout、JDK 17、Android SDK 35、keystore 解码、版本读取、`testDebugUnitTest lintDebug`、`assembleRelease`、`apksigner verify --print-certs`、上传 workflow artifact、生成 tag/title、发布 Release。
+- 首个自动 Release：**v2.1.2-build1**，<https://github.com/canghai1234/QuitSmoke/releases/tag/v2.1.2-build1>；资产 `QuitSmoke-2.1.2-build1.apk`（11,680,640 字节）与 `SHA256SUMS.txt`，Release 自动生成 notes。GitHub 构建的 APK SHA-256：`1ad1e6798ce4c3ae436cf31f982d85d0818ac49a68f1b1c67ac86cd06886031c`（与本地构建 APK 的 hash 不同属正常：zip 时间戳/重新构建导致；两者均由同一 `quitsmoke.canghai.space` release key 签名，workflow 的 apksigner verify 步骤已通过）。
+- Actions 签名秘密已配置但不在仓库/日志：`QUITSMOKE_KEYSTORE_BASE64`、`QUITSMOKE_KEYSTORE_PASSWORD`（Repositories → Secrets and variables → Actions）。workflow 解码临时 keystore 并从 secret 写 `keystore.properties`；keyAlias 固定 `quitsmoke.canghai.space`。
+- 触发规则：push `master`/`main`、push `v*` tag、手动 `workflow_dispatch`。分支/手动运行发布 `v<version>-build<run_number>`，tag 运行发布该 tag；每次运行都会执行单元测试 + Lint + 签名 Release，并上传 artifact 与 Release assets。文档提交后再次 push 预计会产生下一个 `v2.1.2-build2` Release；以 [releases/latest](https://github.com/canghai1234/QuitSmoke/releases/latest) 为准。
