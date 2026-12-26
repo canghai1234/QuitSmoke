@@ -34,6 +34,7 @@ data class BadgeStatus(
     val unlocked: Boolean,
     val progress: Float,
     val unlockedAt: String,
+    val earnedAt: Long = 0,
 )
 
 data class Savings(
@@ -81,6 +82,7 @@ data class AppSnapshot(
 
     fun pref(key: String, fallback: String = ""): String = prefs[key] ?: fallback
 
+    val estimatesEnabled get() = pref("estimateEnabled", "1") != "0"
     val dailyCigarettes: Int get() = pref("dailyCigarettes", "20").toIntOrNull()?.coerceIn(1, 500) ?: 20
     val pricePerPack: Double get() = pref("pricePerPack", "25.00").toDoubleOrNull() ?: 25.0
     val cigarettesPerPack: Int get() = pref("cigarettesPerPack", "20").toIntOrNull()?.coerceIn(1, 500) ?: 20

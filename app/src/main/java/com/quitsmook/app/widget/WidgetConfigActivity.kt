@@ -67,12 +67,14 @@ class WidgetConfigActivity : ComponentActivity() {
         val initialPrivacy = existing?.privacy ?: (repo.v3Get("widgetPrivacy", "0") == "1")
         val providerName = runCatching { AppWidgetManager.getInstance(this).getAppWidgetInfo(widgetId)?.provider?.className.orEmpty() }.getOrDefault("")
         val kind = when {
-            providerName.endsWith("CompactWidgetProvider") -> "静默计时"
-            providerName.endsWith("SummaryWidgetProvider") -> "健康与收获"
+            providerName.endsWith("CompactWidgetProvider") -> "专注计时"
+            providerName.endsWith("SummaryWidgetProvider") -> "无烟概览"
             providerName.endsWith("QuickWidgetProvider") -> "快捷行动"
-            providerName.endsWith("GrowthWidgetProvider") -> "成长激励"
-            providerName.endsWith("UrgeWidgetProvider") -> "烟瘾雷达"
-            else -> "桌面小工具"
+            providerName.endsWith("GrowthWidgetProvider") -> "心愿进度"
+            providerName.endsWith("UrgeWidgetProvider") -> "烟瘾回顾"
+            providerName.endsWith("BadgeWidgetProvider") -> "徽章收藏"
+            providerName.endsWith("HealthWidgetProvider") -> "健康恢复"
+            else -> "桌面小组件"
         }
         setContent {
             QuitSmokeTheme(themeMode = "system") {
@@ -103,8 +105,8 @@ private fun WidgetConfigContent(kind: String, initialTheme: String, initialPriva
         modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).statusBarsPadding().navigationBarsPadding().padding(horizontal = 22.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        Text("小工具设置", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.SemiBold)
-        Text("$kind · 这里的设置只影响这一个桌面小工具，保存在本机。", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text("小组件设置", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.SemiBold)
+        Text("$kind · 这里的设置只影响这一个桌面小组件，保存在本机。", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         QuitCard(contentPadding = PaddingValues(16.dp)) {
             Text("外观", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Spacer(Modifier.height(8.dp))
@@ -119,12 +121,12 @@ private fun WidgetConfigContent(kind: String, initialTheme: String, initialPriva
                 Column(Modifier.weight(1f)) {
                     Text("隐私模式", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                     Spacer(Modifier.height(3.dp))
-                    Text("只影响这一个组件：W2 隐藏金额与少吸支数；W4 隐藏今日一小步；W5 隐藏具体场景。", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text("仅此组件隐藏戒烟字样、金额、少吸支数和具体内容。", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 Switch(checked = privacy, onCheckedChange = { privacy = it })
             }
             Spacer(Modifier.height(8.dp))
-            V3Banner("小工具始终不显示日记、个人理由、心愿名称或后援。精确计时只由系统 Chronometer 实时走秒；其他数据在打卡、打开应用、本地午夜、系统周期或手动刷新时更新。", tone = "sage")
+            V3Banner("桌面不会显示日记、戒烟理由或心愿名称。计时由系统自动更新，其他内容在记录变更或系统刷新时更新。", tone = "sage")
         }
         Row(verticalAlignment = Alignment.CenterVertically) {
             TextButton(onClick = onCancel) { Text("取消") }

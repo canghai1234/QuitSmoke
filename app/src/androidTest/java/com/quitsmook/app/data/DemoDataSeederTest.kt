@@ -7,6 +7,12 @@ import org.junit.Assume.assumeTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import java.time.LocalDate
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.view.View.MeasureSpec
+import android.widget.FrameLayout
+import com.quitsmook.app.widget.WidgetUpdater
+import java.io.File
 
 /**
  * Opt-in screenshot/demo fixture. It is skipped in normal test runs and only
@@ -174,5 +180,26 @@ class DemoDataSeederTest {
         repo.loadSnapshot()
         repo.loadSnapshot()
         repo.createWeeklySnapshotIfNeeded()
+        if (args.getString("exportWidgets") == "true") {
+            val snap = repo.loadSnapshot()
+            val names = listOf("compact", "summary", "quick", "growth", "urge", "badge", "health")
+            val density = context.resources.displayMetrics.density
+            InstrumentationRegistry.getInstrumentation().runOnMainSync {
+                WidgetUpdater.providers.forEachIndexed { i, provider ->
+                    val width = ((if (i == 1 || i == 2) 336 else 160) * density).toInt()
+                    val height = ((if (i == 2) 76 else 160) * density).toInt()
+                    val widget = WidgetUpdater.render(context, repo, snap, -1, provider)
+                        .apply(context, FrameLayout(context))
+                    widget.measure(MeasureSpec.makeMeasureSpec(width, MeasureSpec.EXACTLY),
+                        MeasureSpec.makeMeasureSpec(height, MeasureSpec.EXACTLY))
+                    widget.layout(0, 0, width, height)
+                    val image = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+                    widget.draw(Canvas(image))
+                    File(context.getExternalFilesDir(null), "preview_${names[i]}.png").outputStream().use {
+                        image.compress(Bitmap.CompressFormat.PNG, 100, it)
+                    }
+                }
+            }
+        }
     }
 }

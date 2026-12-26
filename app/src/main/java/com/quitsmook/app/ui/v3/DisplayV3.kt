@@ -61,7 +61,6 @@ import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import com.quitsmook.app.data.CravingAnalytics
-import com.quitsmook.app.data.HealthRecovery
 import com.quitsmook.app.data.dailyStepFor
 import com.quitsmook.app.data.growthStageFor
 import com.quitsmook.app.ui.AppViewModel
@@ -196,9 +195,9 @@ fun DisplayV3Screen(vm: AppViewModel, onBack: () -> Unit) {
                 DisplayCheck("无烟计时（必选）", true, {})
                 DisplayCheck("成长阶段与成长树", growth) { growth = it }
                 DisplayCheck("身体的下一步", health) { health = it }
-                DisplayCheck("当前心愿 · 只显示进度", wish) { wish = it }
-                if (wish) DisplayCheck("  显示心愿名称", showWishName) { showWishName = it }
-                DisplayCheck("预计节省 / 少吸支数", money) { money = it }
+                if (vm.snapshot.estimatesEnabled) DisplayCheck("当前心愿 · 只显示进度", wish) { wish = it }
+                if (wish && vm.snapshot.estimatesEnabled) DisplayCheck("  显示心愿名称", showWishName) { showWishName = it }
+                if (vm.snapshot.estimatesEnabled) DisplayCheck("预计节省 / 少吸支数", money) { money = it }
                 DisplayCheck("累计无烟日", totalDays) { totalDays = it }
                 DisplayCheck("烟瘾抵抗摘要", urge) { urge = it }
                 DisplayCheck("今日一小步", smallStep) { smallStep = it }
@@ -244,8 +243,7 @@ fun DisplayV3Screen(vm: AppViewModel, onBack: () -> Unit) {
     val elapsed = if (ov.anchor > 0 && now > ov.anchor) now - ov.anchor else 0L
     val planned = ov.anchor > now
     val stage = growthStageFor(vm.growthPeakDays)
-    val dataset = remember(context) { HealthRecovery.load(context) }
-    val nextNode = dataset.nextNode(elapsed)
+    val nextNode = vm.content.timeline.firstOrNull { it.start > elapsed }
     val goal = remember(vm.dataRevision) { vm.repository.getGoals().firstOrNull { !it.isDone } }
     val craveItems = remember(vm.dataRevision) { vm.repository.getCravings(5000) }
     val known = craveItems.count { it.resisted == 0 || it.resisted == 1 }
@@ -253,12 +251,12 @@ fun DisplayV3Screen(vm: AppViewModel, onBack: () -> Unit) {
     val step = dailyStepFor(today, vm.repository.v3Get("dailyStepIndex.$today", "0").toIntOrNull() ?: 0).take(22)
     val tiles = ArrayList<Pair<String, String>>()
     if (growth) tiles += "成长阶段" to "${stage.name} · 第 ${stage.index + 1} 阶段"
-    if (health) tiles += "身体的下一步" to (if (planned) "出发后开始参考" else nextNode?.let { "${it.timeLabel} · ${it.title}" } ?: "有明确时间参考的节点已走过")
-    if (wish) goal?.let {
+    if (health) tiles += "身体的下一步" to (if (planned) "出发后开始参考" else nextNode?.let { "${it.category} · ${it.title}" } ?: "有明确时间参考的节点已走过")
+    if (wish && snapshot.estimatesEnabled) goal?.let {
         val pct = (it.progress * 100).toInt()
         tiles += "现在的心愿" to (if (showWishName) "${it.icon} ${it.title} · $pct%" else "正在靠近 · $pct%")
     }
-    if (money) tiles += "预计节省" to "${formatMoney(ov.moneySaved, 0)} · 少吸 ${ov.cigarettesAvoided} 支"
+    if (money && snapshot.estimatesEnabled) tiles += "预计节省" to "${formatMoney(ov.moneySaved, 0)} · 少吸 ${ov.cigarettesAvoided} 支"
     if (totalDays) tiles += "累计无烟日" to "${ov.totalDays} 天"
     if (urge) tiles += "烟瘾抵抗" to if (known > 0) "扛过 $wins / $known 次" else "还没有带结果的记录"
     if (smallStep) tiles += "今日一小步" to step

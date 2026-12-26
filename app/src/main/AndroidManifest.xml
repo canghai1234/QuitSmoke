@@ -29,7 +29,7 @@
         <activity
             android:name=".widget.WidgetConfigActivity"
             android:exported="true"
-            android:label="小工具设置" />
+            android:label="小组件设置" />
 
         <receiver
             android:name=".system.ReminderReceiver"
@@ -50,7 +50,7 @@
         <receiver
             android:name=".widget.CompactWidgetProvider"
             android:exported="true"
-            android:label="QuitSmoke · 简约计时">
+            android:label="QuitSmoke · 专注计时">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>
@@ -62,7 +62,7 @@
         <receiver
             android:name=".widget.SummaryWidgetProvider"
             android:exported="true"
-            android:label="QuitSmoke · 戒烟概览">
+            android:label="QuitSmoke · 无烟概览">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>
@@ -74,7 +74,7 @@
         <receiver
             android:name=".widget.QuickWidgetProvider"
             android:exported="true"
-            android:label="QuitSmoke · 快捷应对">
+            android:label="QuitSmoke · 快捷行动">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>
@@ -94,7 +94,7 @@
         <receiver
             android:name=".widget.GrowthWidgetProvider"
             android:exported="true"
-            android:label="QuitSmoke · 成长激励">
+            android:label="QuitSmoke · 心愿进度">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>
@@ -106,13 +106,25 @@
         <receiver
             android:name=".widget.UrgeWidgetProvider"
             android:exported="true"
-            android:label="QuitSmoke · 烟瘾雷达">
+            android:label="QuitSmoke · 烟瘾回顾">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>
             <meta-data
                 android:name="android.appwidget.provider"
                 android:resource="@xml/widget_urge_info" />
+        </receiver>
+        <receiver android:name=".widget.BadgeWidgetProvider" android:exported="true" android:label="QuitSmoke · 徽章收藏">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_badge_info" />
+        </receiver>
+        <receiver android:name=".widget.HealthWidgetProvider" android:exported="true" android:label="QuitSmoke · 健康恢复">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_health_info" />
         </receiver>
     </application>
 </manifest>

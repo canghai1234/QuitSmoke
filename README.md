@@ -1,9 +1,20 @@
-# QuitSmoke 2.2.0 — 把戒烟支持放回「今天」
+# QuitSmoke 2.3.0 · 海岸
 
-纯离线的 Android 原生戒烟应用（Kotlin + Jetpack Compose + Material 3）。原 Qt 工程 `C:\Qt\Project\QuitSmook` 保持不变；本工作区是独立 Android 工程。软件名 **QuitSmoke**，applicationId `quitsmoke.canghai.space`，源码 namespace 与旧备份兼容标识仍为 `com.quitsmook.app` / `QuitSmook`。
+纯离线的 Android 戒烟应用，使用 Kotlin、Jetpack Compose 和本地 SQLite。支持 Android 8.0 及以上。应用 ID 为 `quitsmoke.canghai.space`，沿用原签名和原备份标识。
 
-> **当前交付：2.2.0（versionCode 22000），V4 交互与视觉重做。**
-> 规格见 [docs/V4_REDESIGN.md](docs/V4_REDESIGN.md)。上一版 V3.2 设计文档、截图与验证记录只作为历史保留，不再代表当前界面。测试过程与限制见 [docs/VERIFICATION.md](docs/VERIFICATION.md)。
+[新版功能与验收记录](docs/V6_IMPLEMENTATION.md) · [交互原型](docs/design-preview-v6/index.html) · [设计方案](docs/design-preview-v6/README.md)
+
+| 今天 | 烟瘾缓冲 | 徽章馆 | 桌面小组件 |
+| --- | --- | --- | --- |
+| ![今天](docs/screenshots-v6/today.png) | ![缓冲](docs/screenshots-v6/calm.png) | ![徽章](docs/screenshots-v6/badges.png) | ![组件](docs/screenshots-v6/widgets.png) |
+
+- 直接开始，无需账号或问卷。点“没抽”即可打卡，误触可撤销。
+- 烟瘾来时直接进入三分钟缓冲，可以读短文或做呼吸练习，随时结束。
+- 内置 60 枚徽章、16 个恢复时间节点、33 个专题、36 篇短文和 24 条反应速查。健康资料供参考，仍待医学审校。
+- 本地构建产物在 `dist/QuitSmoke-2.3.0-release.apk`。安装包和校验文件作为 Release 附件提供。
+
+<details>
+<summary>查看上一版 2.2.0 设计和测试记录</summary>
 
 ## 为什么重做
 
@@ -97,36 +108,31 @@ V4 的统一入口：**无烟计划 → 重新开始 → 选择日期/时间（�
 - 二级页（计划、提醒、备份、更多工具内页）隐藏底部 dock，只保留左上返回。
 - 文案避免羞辱、成败二元与无依据百分比；健康内容不展示未审校恢复分或百分比。
 
+
+</details>
+
 ## 技术结构与构建
 
 - Kotlin 2.0.21，Compose BOM 2024.10.01，Material 3，Navigation Compose 2.8.4，AGP 8.7.3；compile/target 35，minSdk 26。
-- V4 UI：`app/src/main/java/com/quitsmook/app/ui/v4/`（`V4Home`、`V4Journey`、`V4Me`、`V4Craving`、`V4Plan`、`V4Common`）；导航 `ui/AppNavigation.kt`。旧 `ui/v3/` 与 `ui/screens/` 保留给「更多工具」和备份兼容。
-- SQLite `quitsmook.db` 表结构未破坏；V3 额外数据仍在 `settings` 表键值中；旧备份 JSON 仍可导入。每实例小工具配置仍在 `widget_instance_config` SharedPreferences（设备本地，不随备份迁移）。
-- 数据与分析：`data/V3Models.kt`（场景、建议、健康解析等）、`data/CravingAnalytics.kt`、`data/BackupCrypto.kt`、`assets/health_recovery.json`（49 条，`1.0.0-draft`，`pending_medical_review`）。
-- 小工具：`widget/WidgetUpdater.kt` + 5 个 provider + `WidgetActionReceiver` + `WidgetConfigActivity`/`WidgetConfigStore` + `WidgetRefreshScheduler`/`WidgetMidnightReceiver`（旧功能，入口在「更多工具」）。
+- 主界面位于 `app/src/main/java/com/quitsmook/app/ui/coast/`，导航在 `ui/AppNavigation.kt`。备份、计划与部分工具沿用原有模块。
+- 记录存储在本地 SQLite。每个桌面小组件的隐私和主题设置保存在该设备的 SharedPreferences 中。
+- 离线内容包为 `app/src/main/assets/coast.json`。七种桌面小组件共用 `widget/WidgetUpdater.kt`。
+- 构建需要 Android SDK Platform 35、Build-Tools 35.0.0、JDK 17。签名发布需要本地 `signing/` 与 `keystore.properties`，二者均不随源码分发。
 
 ```powershell
-# 本机已恢复的临时工具链中：
-$env:JAVA_HOME="$PWD\.toolchain\java\jdk-17.0.21.1+2"
-$env:ANDROID_HOME="$PWD\.android-sdk"; $env:ANDROID_SDK_ROOT=$env:ANDROID_HOME
-$env:GRADLE_USER_HOME="$PWD\.gradle-home"; $env:ANDROID_USER_HOME="$PWD\.android-user"
-$env:GRADLE_USER_HOME="$PWD\.gradle-home"
-& 'C:\Users\china\Desktop\tools\AuthOne\build\tooling\gradle-8.11.1\bin\gradle.bat' --no-daemon assembleDebug assembleRelease testDebugUnitTest lintDebug
+.\gradlew.bat --no-daemon assembleDebug testDebugUnitTest lintDebug
+.\gradlew.bat --no-daemon assembleRelease
 ```
-
-- 需要 Android SDK Platform 35、Build-Tools 35.0.0、JDK 17。`gradle.properties` 已启用 AndroidX。
-- 本地 release APK：`dist/QuitSmoke-2.2.0-release.apk`（dist 不入库）；signed release 需要本地 `signing/` 与 `keystore.properties`（已 gitignore）。
 
 ## 签名与 GitHub Actions 自动 Release
 
-- 仓库：<https://github.com/canghai1234/QuitSmoke>。工作流：[.github/workflows/android-release.yml](.github/workflows/android-release.yml)。
-- 触发：push `master`/`main`、push `v*` tag、`workflow_dispatch`。每次 push 编译并自动创建一个新 Release；分支/手动构建 tag 为 `v2.2.0-build<run_number>`，tag push 用该 tag。资产：`QuitSmoke-<version>-build<run>.apk` + `SHA256SUMS.txt`。
-- 流程：JDK 17 + Android SDK Platform 35/Build-Tools 35 → 从 `QUITSMOKE_KEYSTORE_BASE64`、`QUITSMOKE_KEYSTORE_PASSWORD` 还原 keystore → `testDebugUnitTest`、`lintDebug` → `assembleRelease` → `apksigner verify` → artifact → Release。Secrets 已在仓库配置，不会进入仓库/日志。
+- [发布工作流](.github/workflows/android-release.yml)在推送到 `master`、`main`、推送 `v*` 标签或手动触发时运行。分支和手动构建使用 `v<version>-build<run_number>`，标签构建沿用推送的标签。
+- 发布仓库需配置 Actions Secrets `QUITSMOKE_KEYSTORE_BASE64` 和 `QUITSMOKE_KEYSTORE_PASSWORD`。流程执行单元测试、Lint、签名构建与签名校验，然后发布 APK 和 SHA256SUMS.txt。
 - Release 签名：`applicationId = quitsmoke.canghai.space`，keyAlias/证书 CN = `quitsmoke.canghai.space`，证书 SHA-256 `3BC3F27D4C9A9C464B55802017F1A2715819C45FFB5ADE06D8F1944C88218FAB`。keystore、口令与本地 dist 均不提交；升级必须继续使用同一把 key。
 - 启动：`adb shell am start -n quitsmoke.canghai.space/com.quitsmook.app.MainActivity`。
 - 旧应用数据不自动共享（applicationId 曾从 `com.quitsmook.app` 改为 `quitsmoke.canghai.space`）；旧版可用导出备份，在引导页或「我的 → 备份与恢复」导入。
 
-## 测试
+## 2.2.0 测试记录
 
 ```powershell
 gradle --no-daemon testDebugUnitTest lintDebug
@@ -138,9 +144,9 @@ adb shell am instrument -w -r quitsmoke.canghai.space.test/androidx.test.runner.
 
 V4 最终本地结果：JVM 单测 12/12；Lint **0 errors / 45 warnings**；仪器测试 **OK (11 tests)**（9 通过 + 2 可选跳过；其中新增 3 条重新开始回归测试）。最终 release APK 的哈希、GitHub Actions run、验收清单与限制见 [docs/VERIFICATION.md](docs/VERIFICATION.md)。
 
-GitHub Actions 已构建并发布 **v2.2.0-build3**（run 51807118869，success）：<https://github.com/canghai1234/QuitSmoke/releases/tag/v2.2.0-build3>；资产 `QuitSmoke-2.2.0-build3.apk` 与 `SHA256SUMS.txt`。本地 signed APK 仍可从 `dist/QuitSmoke-2.2.0-release.apk` 安装（不入库）。
+历史版本 **v2.2.0-build3**（run 51807118869，success）：<https://github.com/canghai1234/QuitSmoke/releases/tag/v2.2.0-build3>；资产 `QuitSmoke-2.2.0-build3.apk` 与 `SHA256SUMS.txt`。本地 signed APK 仍可从 `dist/QuitSmoke-2.2.0-release.apk` 安装（不入库）。
 
-## 隐私与边界
+## 2.2.0 隐私与边界
 
 - 不申请 `INTERNET`；无账号、云同步、广告、统计 SDK、在线内容或网络库。数据仅在本机私有目录；只有用户显式通过系统文件选择器导出的文件才离开应用；关闭系统云备份。
 - 健康恢复内容为**内部草案、待医学审校**，只是群体参考，不构成诊断、治疗、用药或筛查建议；有症状、用药、孕期或筛查问题请问医生。V4 不显示健康分或恢复百分比。

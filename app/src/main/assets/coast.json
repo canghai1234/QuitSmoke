@@ -1,0 +1,1818 @@
+{
+  "version": "6.1-draft",
+  "locale": "zh-CN",
+  "medicalReview": "pending",
+  "sources": {
+    "A": {
+      "label": "美国国家癌症研究所 NCI · Handling Nicotine Withdrawal and Triggers",
+      "url": "https://www.cancer.gov/about-cancer/causes-prevention/risk/tobacco/withdrawal-fact-sheet"
+    },
+    "B": {
+      "label": "美国疾控中心 CDC · 7 Common Withdrawal Symptoms",
+      "url": "https://www.cdc.gov/tobacco/campaign/tips/quit-smoking/7-common-withdrawal-symptoms/"
+    },
+    "F": {
+      "label": "美国疾控中心 CDC · Benefits of Quitting Smoking",
+      "url": "https://www.cdc.gov/tobacco/about/benefits-of-quitting.html"
+    },
+    "U": {
+      "label": "英国 NHS · Quit smoking",
+      "url": "https://www.nhs.uk/better-health/quit-smoking/"
+    },
+    "N": {
+      "label": "英国 NHS · What could happen when you quit smoking",
+      "url": "https://www.nhs.uk/better-health/quit-smoking/ready-to-quit-smoking/what-could-happen-when-you-quit-smoking/"
+    },
+    "Y": {
+      "label": "英国 NHS · Stopping smoking for your mental health",
+      "url": "https://www.nhs.uk/live-well/quit-smoking/stopping-smoking-mental-health-benefits/"
+    },
+    "R": {
+      "label": "英国 NHS SPS · Managing specific interactions with smoking",
+      "url": "https://www.sps.nhs.uk/articles/managing-specific-interactions-with-smoking/"
+    },
+    "Z": {
+      "label": "深圳市人民政府 · 吸烟戒断反应持续多久？",
+      "url": "https://www.sz.gov.cn/ztfw/ylws/wyw_183957/ywzsk_184570/content/mpost_9146543.html"
+    },
+    "X": {
+      "label": "英国 NHS · chest pain",
+      "url": "https://www.nhs.uk/symptoms/chest-pain/"
+    },
+    "Q": {
+      "label": "英国 NHS · coughing up blood",
+      "url": "https://www.nhs.uk/symptoms/coughing-up-blood/"
+    },
+    "S": {
+      "label": "英国 NHS · shortness of breath",
+      "url": "https://www.nhs.uk/symptoms/shortness-of-breath/"
+    },
+    "P": {
+      "label": "英国 NHS · heart palpitations",
+      "url": "https://www.nhs.uk/symptoms/heart-palpitations/"
+    },
+    "V": {
+      "label": "英国 NHS · feeling sick nausea",
+      "url": "https://www.nhs.uk/symptoms/feeling-sick-nausea/"
+    },
+    "D": {
+      "label": "英国 NHS · dizziness",
+      "url": "https://www.nhs.uk/symptoms/dizziness/"
+    },
+    "T": {
+      "label": "英国 NHS · tremor or shaking hands",
+      "url": "https://www.nhs.uk/symptoms/tremor-or-shaking-hands/"
+    },
+    "M": {
+      "label": "英国 NHS · mouth ulcers",
+      "url": "https://www.nhs.uk/conditions/mouth-ulcers/"
+    },
+    "H": {
+      "label": "英国 NHS · headaches",
+      "url": "https://www.nhs.uk/symptoms/headaches/"
+    },
+    "C": {
+      "label": "英国 NHS · constipation",
+      "url": "https://www.nhs.uk/conditions/constipation/"
+    }
+  },
+  "badges": [
+    {
+      "category": "无烟时间",
+      "key": "elapsed",
+      "threshold": 1200,
+      "id": "elapsed_1200",
+      "title": "第一步",
+      "description": "无烟时间 20分钟"
+    },
+    {
+      "category": "无烟时间",
+      "key": "elapsed",
+      "threshold": 3600,
+      "id": "elapsed_3600",
+      "title": "初心萌芽",
+      "description": "无烟时间 1小时"
+    },
+    {
+      "category": "无烟时间",
+      "key": "elapsed",
+      "threshold": 21600,
+      "id": "elapsed_21600",
+      "title": "稳稳起步",
+      "description": "无烟时间 6小时"
+    },
+    {
+      "category": "无烟时间",
+      "key": "elapsed",
+      "threshold": 43200,
+      "id": "elapsed_43200",
+      "title": "半日坚持",
+      "description": "无烟时间 12小时"
+    },
+    {
+      "category": "无烟时间",
+      "key": "elapsed",
+      "threshold": 86400,
+      "id": "elapsed_86400",
+      "title": "全新一天",
+      "description": "无烟时间 1天"
+    },
+    {
+      "category": "无烟时间",
+      "key": "elapsed",
+      "threshold": 172800,
+      "id": "elapsed_172800",
+      "title": "再进一步",
+      "description": "无烟时间 2天"
+    },
+    {
+      "category": "无烟时间",
+      "key": "elapsed",
+      "threshold": 259200,
+      "id": "elapsed_259200",
+      "title": "突破三天",
+      "description": "无烟时间 3天"
+    },
+    {
+      "category": "无烟时间",
+      "key": "elapsed",
+      "threshold": 432000,
+      "id": "elapsed_432000",
+      "title": "五日坚守",
+      "description": "无烟时间 5天"
+    },
+    {
+      "category": "无烟时间",
+      "key": "elapsed",
+      "threshold": 604800,
+      "id": "elapsed_604800",
+      "title": "无烟一周",
+      "description": "无烟时间 7天"
+    },
+    {
+      "category": "无烟时间",
+      "key": "elapsed",
+      "threshold": 864000,
+      "id": "elapsed_864000",
+      "title": "十日之约",
+      "description": "无烟时间 10天"
+    },
+    {
+      "category": "无烟时间",
+      "key": "elapsed",
+      "threshold": 1209600,
+      "id": "elapsed_1209600",
+      "title": "双周挑战",
+      "description": "无烟时间 14天"
+    },
+    {
+      "category": "无烟时间",
+      "key": "elapsed",
+      "threshold": 1814400,
+      "id": "elapsed_1814400",
+      "title": "三周同行",
+      "description": "无烟时间 21天"
+    },
+    {
+      "category": "无烟时间",
+      "key": "elapsed",
+      "threshold": 2592000,
+      "id": "elapsed_2592000",
+      "title": "满月纪念",
+      "description": "无烟时间 30天"
+    },
+    {
+      "category": "无烟时间",
+      "key": "elapsed",
+      "threshold": 5184000,
+      "id": "elapsed_5184000",
+      "title": "两月坚持",
+      "description": "无烟时间 60天"
+    },
+    {
+      "category": "无烟时间",
+      "key": "elapsed",
+      "threshold": 7776000,
+      "id": "elapsed_7776000",
+      "title": "九十日",
+      "description": "无烟时间 90天"
+    },
+    {
+      "category": "无烟时间",
+      "key": "elapsed",
+      "threshold": 8640000,
+      "id": "elapsed_8640000",
+      "title": "百日成就",
+      "description": "无烟时间 100天"
+    },
+    {
+      "category": "无烟时间",
+      "key": "elapsed",
+      "threshold": 15552000,
+      "id": "elapsed_15552000",
+      "title": "半年里程碑",
+      "description": "无烟时间 180天"
+    },
+    {
+      "category": "无烟时间",
+      "key": "elapsed",
+      "threshold": 23328000,
+      "id": "elapsed_23328000",
+      "title": "久久坚持",
+      "description": "无烟时间 270天"
+    },
+    {
+      "category": "无烟时间",
+      "key": "elapsed",
+      "threshold": 31536000,
+      "id": "elapsed_31536000",
+      "title": "一年坚守",
+      "description": "无烟时间 365天"
+    },
+    {
+      "category": "无烟时间",
+      "key": "elapsed",
+      "threshold": 43200000,
+      "id": "elapsed_43200000",
+      "title": "五百日纪念",
+      "description": "无烟时间 500天"
+    },
+    {
+      "category": "无烟时间",
+      "key": "elapsed",
+      "threshold": -2,
+      "id": "elapsed_-2",
+      "title": "双周年纪念",
+      "description": "无烟时间 2周年"
+    },
+    {
+      "category": "无烟时间",
+      "key": "elapsed",
+      "threshold": 86400000,
+      "id": "elapsed_86400000",
+      "title": "千日荣誉",
+      "description": "无烟时间 1000天"
+    },
+    {
+      "category": "无烟时间",
+      "key": "elapsed",
+      "threshold": -3,
+      "id": "elapsed_-3",
+      "title": "三年同行",
+      "description": "无烟时间 3周年"
+    },
+    {
+      "category": "无烟时间",
+      "key": "elapsed",
+      "threshold": -5,
+      "id": "elapsed_-5",
+      "title": "五年长青",
+      "description": "无烟时间 5周年"
+    },
+    {
+      "category": "抵抗烟瘾",
+      "key": "resistedCount",
+      "threshold": 1,
+      "id": "resistedCount_1",
+      "title": "第一次选择",
+      "description": "抵抗烟瘾 1次"
+    },
+    {
+      "category": "抵抗烟瘾",
+      "key": "resistedCount",
+      "threshold": 5,
+      "id": "resistedCount_5",
+      "title": "坚定五次",
+      "description": "抵抗烟瘾 5次"
+    },
+    {
+      "category": "抵抗烟瘾",
+      "key": "resistedCount",
+      "threshold": 10,
+      "id": "resistedCount_10",
+      "title": "自控新星",
+      "description": "抵抗烟瘾 10次"
+    },
+    {
+      "category": "抵抗烟瘾",
+      "key": "resistedCount",
+      "threshold": 25,
+      "id": "resistedCount_25",
+      "title": "从容应对",
+      "description": "抵抗烟瘾 25次"
+    },
+    {
+      "category": "抵抗烟瘾",
+      "key": "resistedCount",
+      "threshold": 50,
+      "id": "resistedCount_50",
+      "title": "自律达人",
+      "description": "抵抗烟瘾 50次"
+    },
+    {
+      "category": "抵抗烟瘾",
+      "key": "resistedCount",
+      "threshold": 100,
+      "id": "resistedCount_100",
+      "title": "意志大师",
+      "description": "抵抗烟瘾 100次"
+    },
+    {
+      "category": "抵抗烟瘾",
+      "key": "resistedCount",
+      "threshold": 250,
+      "id": "resistedCount_250",
+      "title": "坚定守护",
+      "description": "抵抗烟瘾 250次"
+    },
+    {
+      "category": "抵抗烟瘾",
+      "key": "resistedCount",
+      "threshold": 500,
+      "id": "resistedCount_500",
+      "title": "从容自在",
+      "description": "抵抗烟瘾 500次"
+    },
+    {
+      "category": "打卡习惯",
+      "key": "longestStreak",
+      "threshold": 1,
+      "id": "longestStreak_1",
+      "title": "写下第一天",
+      "description": "打卡习惯 1天"
+    },
+    {
+      "category": "打卡习惯",
+      "key": "longestStreak",
+      "threshold": 3,
+      "id": "longestStreak_3",
+      "title": "三日记录",
+      "description": "打卡习惯 3天"
+    },
+    {
+      "category": "打卡习惯",
+      "key": "longestStreak",
+      "threshold": 7,
+      "id": "longestStreak_7",
+      "title": "一周同行",
+      "description": "打卡习惯 7天"
+    },
+    {
+      "category": "打卡习惯",
+      "key": "longestStreak",
+      "threshold": 14,
+      "id": "longestStreak_14",
+      "title": "双周记录",
+      "description": "打卡习惯 14天"
+    },
+    {
+      "category": "打卡习惯",
+      "key": "longestStreak",
+      "threshold": 30,
+      "id": "longestStreak_30",
+      "title": "满月打卡",
+      "description": "打卡习惯 30天"
+    },
+    {
+      "category": "打卡习惯",
+      "key": "longestStreak",
+      "threshold": 60,
+      "id": "longestStreak_60",
+      "title": "习惯养成",
+      "description": "打卡习惯 60天"
+    },
+    {
+      "category": "打卡习惯",
+      "key": "longestStreak",
+      "threshold": 100,
+      "id": "longestStreak_100",
+      "title": "百日记录",
+      "description": "打卡习惯 100天"
+    },
+    {
+      "category": "打卡习惯",
+      "key": "longestStreak",
+      "threshold": 365,
+      "id": "longestStreak_365",
+      "title": "全年陪伴",
+      "description": "打卡习惯 365天"
+    },
+    {
+      "category": "节省金额",
+      "key": "moneySaved",
+      "threshold": 100,
+      "id": "moneySaved_100",
+      "title": "小小积累",
+      "description": "节省金额 100元"
+    },
+    {
+      "category": "节省金额",
+      "key": "moneySaved",
+      "threshold": 500,
+      "id": "moneySaved_500",
+      "title": "给自己的礼物",
+      "description": "节省金额 500元"
+    },
+    {
+      "category": "节省金额",
+      "key": "moneySaved",
+      "threshold": 1000,
+      "id": "moneySaved_1000",
+      "title": "千元心愿",
+      "description": "节省金额 1000元"
+    },
+    {
+      "category": "节省金额",
+      "key": "moneySaved",
+      "threshold": 3000,
+      "id": "moneySaved_3000",
+      "title": "积少成多",
+      "description": "节省金额 3000元"
+    },
+    {
+      "category": "节省金额",
+      "key": "moneySaved",
+      "threshold": 5000,
+      "id": "moneySaved_5000",
+      "title": "五千里程",
+      "description": "节省金额 5000元"
+    },
+    {
+      "category": "节省金额",
+      "key": "moneySaved",
+      "threshold": 10000,
+      "id": "moneySaved_10000",
+      "title": "万元纪念",
+      "description": "节省金额 10000元"
+    },
+    {
+      "category": "节省金额",
+      "key": "moneySaved",
+      "threshold": 20000,
+      "id": "moneySaved_20000",
+      "title": "双万成就",
+      "description": "节省金额 20000元"
+    },
+    {
+      "category": "少吸支数",
+      "key": "cigarettesAvoided",
+      "threshold": 100,
+      "id": "cigarettesAvoided_100",
+      "title": "百支起点",
+      "description": "少吸支数 100支"
+    },
+    {
+      "category": "少吸支数",
+      "key": "cigarettesAvoided",
+      "threshold": 500,
+      "id": "cigarettesAvoided_500",
+      "title": "五百支",
+      "description": "少吸支数 500支"
+    },
+    {
+      "category": "少吸支数",
+      "key": "cigarettesAvoided",
+      "threshold": 1000,
+      "id": "cigarettesAvoided_1000",
+      "title": "千支纪念",
+      "description": "少吸支数 1000支"
+    },
+    {
+      "category": "少吸支数",
+      "key": "cigarettesAvoided",
+      "threshold": 5000,
+      "id": "cigarettesAvoided_5000",
+      "title": "五千支",
+      "description": "少吸支数 5000支"
+    },
+    {
+      "category": "少吸支数",
+      "key": "cigarettesAvoided",
+      "threshold": 10000,
+      "id": "cigarettesAvoided_10000",
+      "title": "万支纪念",
+      "description": "少吸支数 10000支"
+    },
+    {
+      "category": "少吸支数",
+      "key": "cigarettesAvoided",
+      "threshold": 20000,
+      "id": "cigarettesAvoided_20000",
+      "title": "两万支",
+      "description": "少吸支数 20000支"
+    },
+    {
+      "category": "呼吸练习",
+      "key": "breathSeconds",
+      "threshold": 1,
+      "id": "breathSeconds_1",
+      "title": "第一次练习",
+      "description": "呼吸练习 完成一轮"
+    },
+    {
+      "category": "呼吸练习",
+      "key": "breathSeconds",
+      "threshold": 600,
+      "id": "breathSeconds_600",
+      "title": "十分钟",
+      "description": "呼吸练习 10分钟"
+    },
+    {
+      "category": "呼吸练习",
+      "key": "breathSeconds",
+      "threshold": 3600,
+      "id": "breathSeconds_3600",
+      "title": "一小时",
+      "description": "呼吸练习 60分钟"
+    },
+    {
+      "category": "呼吸练习",
+      "key": "breathSeconds",
+      "threshold": 18000,
+      "id": "breathSeconds_18000",
+      "title": "五小时",
+      "description": "呼吸练习 300分钟"
+    },
+    {
+      "key": "reason",
+      "id": "reason",
+      "category": "个人成长",
+      "threshold": 1,
+      "title": "不忘初心",
+      "description": "写下戒烟理由"
+    },
+    {
+      "key": "reward",
+      "id": "reward",
+      "category": "个人成长",
+      "threshold": 1,
+      "title": "心愿成真",
+      "description": "完成第一个心愿"
+    },
+    {
+      "key": "restart",
+      "id": "restart",
+      "category": "个人成长",
+      "threshold": 1,
+      "title": "重新出发",
+      "description": "重新开始后再坚持7天"
+    }
+  ],
+  "timeline": [
+    {
+      "id": "coast.time.1",
+      "when": "约 20 分钟",
+      "title": "心率开始回落",
+      "body": "停止吸烟后，心率可能在最初几十分钟就开始下降。你不一定能直接感觉到这一变化。",
+      "sourceIds": [
+        "F",
+        "U"
+      ],
+      "startSec": 1200
+    },
+    {
+      "id": "coast.time.2",
+      "when": "约 8 小时",
+      "title": "血液携氧状况开始改善",
+      "body": "血液里的一氧化碳通常已明显减少，氧水平开始回升。每个人的变化速度都不同。",
+      "sourceIds": [
+        "U"
+      ],
+      "startSec": 28800
+    },
+    {
+      "id": "coast.time.3",
+      "when": "约 24 小时",
+      "title": "血中尼古丁逐渐减少",
+      "body": "如果没有继续摄入尼古丁，血液中的尼古丁通常已降到很低。使用尼古丁替代品时不适用，也不必为赶时间而停用。",
+      "sourceIds": [
+        "F"
+      ],
+      "startSec": 86400
+    },
+    {
+      "id": "coast.time.4",
+      "when": "约 48 小时",
+      "title": "味觉和嗅觉可能变敏锐",
+      "body": "熟悉的饭菜可能更有味道。嗅觉、味觉改善的时间各有不同，暂时没感觉也不必着急。",
+      "sourceIds": [
+        "U"
+      ],
+      "startSec": 172800
+    },
+    {
+      "id": "coast.time.5",
+      "when": "约 72 小时",
+      "title": "呼吸可能轻松一些",
+      "body": "支气管开始放松，有些人活动时会觉得呼吸轻松些，精力也有变化。新发或加重的气短应就医。",
+      "sourceIds": [
+        "U"
+      ],
+      "startSec": 259200
+    },
+    {
+      "id": "coast.time.6",
+      "when": "约 2–12 周",
+      "title": "血液循环逐步改善",
+      "body": "血液更容易流向心脏和肌肉。这个跨度以周为单位，不要求你在某一天达到特定的运动表现。",
+      "sourceIds": [
+        "U"
+      ],
+      "startSec": 1209600
+    },
+    {
+      "id": "coast.time.7",
+      "when": "约 1–12 个月",
+      "title": "咳嗽和气短可能逐渐减少",
+      "body": "几个月里，许多人感觉咳嗽或气短减轻。症状反复、持续或加重需要就医，不能靠计时判断肺功能。",
+      "sourceIds": [
+        "F"
+      ],
+      "startSec": 2592000
+    },
+    {
+      "id": "coast.time.8",
+      "when": "约 1–2 年",
+      "title": "心梗风险明显下降",
+      "body": "与继续吸烟相比，戒烟后最初一两年，心脏病发作的风险下降较为明显。仍需按医嘱管理其他危险因素。",
+      "sourceIds": [
+        "F"
+      ],
+      "startSec": 31536000
+    },
+    {
+      "id": "coast.time.9",
+      "when": "约 3–6 年",
+      "title": "冠心病额外风险下降",
+      "body": "研究中，与吸烟相关的冠心病额外风险约减少一半。这里说的是增加的那部分风险，不能据此估算个人患病概率。",
+      "sourceIds": [
+        "F"
+      ],
+      "startSec": 94608000
+    },
+    {
+      "id": "coast.time.10",
+      "when": "约 5–10 年",
+      "title": "卒中风险下降",
+      "body": "持续不吸烟有助于降低卒中风险。年龄和血压等也会影响个人风险。",
+      "sourceIds": [
+        "F"
+      ],
+      "startSec": 157680000
+    },
+    {
+      "id": "coast.time.11",
+      "when": "约 5–10 年",
+      "title": "口腔、咽和喉癌风险降低",
+      "body": "人群研究观察到，吸烟带来的这些癌症的额外风险大约减少一半。",
+      "sourceIds": [
+        "F"
+      ],
+      "startSec": 157680000
+    },
+    {
+      "id": "coast.time.12",
+      "when": "约 10–15 年",
+      "title": "肺癌额外风险下降",
+      "body": "在这一时间范围，吸烟带来的肺癌额外风险约减半。仍可能高于从未吸烟者，有筛查需求请与医生讨论。",
+      "sourceIds": [
+        "F"
+      ],
+      "startSec": 315360000
+    },
+    {
+      "id": "coast.time.13",
+      "when": "约 10 年以上",
+      "title": "更多器官长期受益",
+      "body": "长期戒烟与膀胱癌、食管癌及肾癌风险下降有关。风险变化不等于免疫。",
+      "sourceIds": [
+        "F"
+      ],
+      "startSec": 315360000
+    },
+    {
+      "id": "coast.time.14",
+      "when": "约 15 年",
+      "title": "冠心病风险进一步靠近不吸烟者",
+      "body": "人群平均风险可逐渐接近不吸烟者。已有疾病仍需继续随访。",
+      "sourceIds": [
+        "F"
+      ],
+      "startSec": 473040000
+    },
+    {
+      "id": "coast.time.15",
+      "when": "约 20 年",
+      "title": "多种癌症风险继续下降",
+      "body": "口腔、咽、喉及胰腺癌风险可逐渐接近不吸烟者的水平。",
+      "sourceIds": [
+        "F"
+      ],
+      "startSec": 630720000
+    },
+    {
+      "id": "coast.time.16",
+      "when": "约 20 年",
+      "title": "宫颈癌额外风险下降",
+      "body": "在人群研究中，吸烟相关的宫颈癌额外风险约减半。仍应按个人情况接受筛查。",
+      "sourceIds": [
+        "F"
+      ],
+      "startSec": 630720000
+    }
+  ],
+  "topics": [
+    {
+      "id": "coast.topic.1",
+      "category": "心肺",
+      "title": "血管健康",
+      "body": "长期戒烟有助于降低炎症和血液过度凝固相关指标。具体变化需要检查评估。",
+      "sourceIds": [
+        "F"
+      ]
+    },
+    {
+      "id": "coast.topic.2",
+      "category": "心肺",
+      "title": "已有冠心病也能获益",
+      "body": "已有冠心病的人戒烟后，再次心梗及死亡的风险也能降低。",
+      "sourceIds": [
+        "F"
+      ]
+    },
+    {
+      "id": "coast.topic.3",
+      "category": "心肺",
+      "title": "慢阻肺",
+      "body": "戒烟有助降低慢阻肺风险。已经患病时，也有助减缓肺功能下降。",
+      "sourceIds": [
+        "F"
+      ]
+    },
+    {
+      "id": "coast.topic.4",
+      "category": "心肺",
+      "title": "呼吸道感染",
+      "body": "坚持戒烟有助降低支气管炎、肺炎等呼吸道感染风险。",
+      "sourceIds": [
+        "F"
+      ]
+    },
+    {
+      "id": "coast.topic.5",
+      "category": "心肺",
+      "title": "哮喘",
+      "body": "有些哮喘患者戒烟后，症状控制与治疗效果可能改善。继续按医嘱用药。",
+      "sourceIds": [
+        "F"
+      ]
+    },
+    {
+      "id": "coast.topic.6",
+      "category": "心肺",
+      "title": "腹主动脉",
+      "body": "长期不吸烟有助降低腹主动脉瘤风险。个体检查需求由医生评估。",
+      "sourceIds": [
+        "F"
+      ]
+    },
+    {
+      "id": "coast.topic.7",
+      "category": "心肺",
+      "title": "气道症状",
+      "body": "咳痰和喘息等症状可能随戒烟减少，新出现的异常仍需检查。",
+      "sourceIds": [
+        "F"
+      ]
+    },
+    {
+      "id": "coast.topic.8",
+      "category": "家庭",
+      "title": "备孕与孕期",
+      "body": "孕前戒烟有好处，怀孕后戒烟也能让孕妇和宝宝获益。可请产科医生一起规划。",
+      "sourceIds": [
+        "F"
+      ]
+    },
+    {
+      "id": "coast.topic.9",
+      "category": "家庭",
+      "title": "出生体重",
+      "body": "孕期戒烟有助降低宝宝出生体重过低的风险。",
+      "sourceIds": [
+        "F"
+      ]
+    },
+    {
+      "id": "coast.topic.10",
+      "category": "家庭",
+      "title": "减少二手烟",
+      "body": "保持家和车内无烟，能让身边的人少接触二手烟。",
+      "sourceIds": [
+        "F"
+      ]
+    },
+    {
+      "id": "coast.topic.11",
+      "category": "生活",
+      "title": "情绪与压力",
+      "body": "度过初期调整后，部分人的焦虑和压力会减轻。持续不适仍值得求助。",
+      "sourceIds": [
+        "Y"
+      ]
+    },
+    {
+      "id": "coast.topic.12",
+      "category": "生活",
+      "title": "享受日常味道",
+      "body": "有人会重新留意水果的香味和食物的层次。没有感觉到也不用着急。",
+      "sourceIds": [
+        "U"
+      ]
+    },
+    {
+      "id": "coast.topic.13",
+      "category": "生活",
+      "title": "生活质量",
+      "body": "戒烟对生活质量有长期益处，个人感受可以从睡眠、活动和情绪慢慢回看。",
+      "sourceIds": [
+        "F"
+      ]
+    },
+    {
+      "id": "coast.topic.14",
+      "category": "生活",
+      "title": "任何年龄都值得",
+      "body": "即便已经吸烟多年，戒烟仍能带来健康收益。",
+      "sourceIds": [
+        "F"
+      ]
+    },
+    {
+      "id": "coast.topic.15",
+      "category": "生活",
+      "title": "长期健康",
+      "body": "戒烟有助降低过早死亡的风险。群体平均数据不能预测一个人的寿命。",
+      "sourceIds": [
+        "F"
+      ]
+    },
+    {
+      "id": "coast.topic.16",
+      "category": "生活",
+      "title": "癌症治疗期间",
+      "body": "确诊后戒烟也可能改善预后。请和治疗团队一起选择合适的戒烟支持。",
+      "sourceIds": [
+        "F"
+      ]
+    },
+    {
+      "id": "coast.topic.17",
+      "category": "家庭",
+      "title": "胎儿生长",
+      "body": "孕前或孕早期戒烟有助减少吸烟对胎儿生长的不利影响。",
+      "sourceIds": [
+        "F"
+      ]
+    },
+    {
+      "id": "coast.topic.18",
+      "category": "过渡期",
+      "title": "食欲与体重",
+      "body": "食欲和体重可能发生变化，先从规律进食与适度活动做起。",
+      "sourceIds": [
+        "B"
+      ]
+    },
+    {
+      "id": "coast.topic.19",
+      "category": "过渡期",
+      "title": "戒断最明显的阶段",
+      "body": "许多人在第一周尤其前三天感受较强，之后通常逐渐缓解，每个人的节奏不同。",
+      "sourceIds": [
+        "A"
+      ]
+    },
+    {
+      "id": "coast.topic.20",
+      "category": "过渡期",
+      "title": "处方药与咖啡因",
+      "body": "停止吸烟可能改变部分药物作用。尽早向医生或药师说明情况，不自行调整剂量。咖啡因的作用也可能持续更久。",
+      "sourceIds": [
+        "R",
+        "B"
+      ]
+    },
+    {
+      "id": "coast.topic.21",
+      "category": "过渡期",
+      "title": "需要及时评估的变化",
+      "body": "新发胸痛、气短、痰中有血都需要重视。突发持续胸痛、严重呼吸困难或咯血较多，请立即联系急救。",
+      "sourceIds": [
+        "X",
+        "S",
+        "Q"
+      ]
+    },
+    {
+      "id": "coast.topic.22",
+      "category": "癌症预防",
+      "title": "肺癌",
+      "body": "长期戒烟能降低肺癌风险，仍要按个人情况讨论筛查。",
+      "sourceIds": [
+        "F"
+      ]
+    },
+    {
+      "id": "coast.topic.23",
+      "category": "癌症预防",
+      "title": "喉癌",
+      "body": "戒烟后，吸烟带来的喉癌额外风险会逐步下降。",
+      "sourceIds": [
+        "F"
+      ]
+    },
+    {
+      "id": "coast.topic.24",
+      "category": "癌症预防",
+      "title": "口腔癌与咽癌",
+      "body": "口腔和咽部也会从长期戒烟中受益。",
+      "sourceIds": [
+        "F"
+      ]
+    },
+    {
+      "id": "coast.topic.25",
+      "category": "癌症预防",
+      "title": "食管癌",
+      "body": "食管癌风险可随戒烟下降，长期保持有益。",
+      "sourceIds": [
+        "F"
+      ]
+    },
+    {
+      "id": "coast.topic.26",
+      "category": "癌症预防",
+      "title": "胰腺癌",
+      "body": "持续戒烟多年后，胰腺癌风险可逐步接近不吸烟者。",
+      "sourceIds": [
+        "F"
+      ]
+    },
+    {
+      "id": "coast.topic.27",
+      "category": "癌症预防",
+      "title": "膀胱癌",
+      "body": "吸烟对膀胱的影响也值得重视，戒烟能降低罹患膀胱癌的风险。",
+      "sourceIds": [
+        "F"
+      ]
+    },
+    {
+      "id": "coast.topic.28",
+      "category": "癌症预防",
+      "title": "胃癌",
+      "body": "与继续吸烟相比，停止吸烟有助降低胃癌风险。",
+      "sourceIds": [
+        "F"
+      ]
+    },
+    {
+      "id": "coast.topic.29",
+      "category": "癌症预防",
+      "title": "肝癌",
+      "body": "长期戒烟有助降低肝癌风险，其他风险仍需单独管理。",
+      "sourceIds": [
+        "F"
+      ]
+    },
+    {
+      "id": "coast.topic.30",
+      "category": "癌症预防",
+      "title": "结直肠癌",
+      "body": "戒烟与较低的结直肠癌风险有关，不影响筛查安排。",
+      "sourceIds": [
+        "F"
+      ]
+    },
+    {
+      "id": "coast.topic.31",
+      "category": "癌症预防",
+      "title": "肾癌",
+      "body": "肾脏同样可以受益，长期戒烟有助于降低肾癌风险。",
+      "sourceIds": [
+        "F"
+      ]
+    },
+    {
+      "id": "coast.topic.32",
+      "category": "癌症预防",
+      "title": "宫颈癌",
+      "body": "长期停止吸烟有助降低宫颈癌风险。",
+      "sourceIds": [
+        "F"
+      ]
+    },
+    {
+      "id": "coast.topic.33",
+      "category": "癌症预防",
+      "title": "急性髓系白血病（AML）",
+      "body": "戒烟带来的风险下降还包括这种血液系统恶性疾病。",
+      "sourceIds": [
+        "F"
+      ]
+    }
+  ],
+  "articles": [
+    {
+      "id": "coast.read.1",
+      "category": "此刻",
+      "title": "手已经摸到烟盒了",
+      "lead": "先把烟盒放下，空出来的那只手拿起水杯。",
+      "paragraphs": [
+        "你可以先不决定明天，也不用决定这一整晚。只把点火的动作往后放一点。喝一小口水，感觉杯子的重量，看看附近有没有一处没人吸烟的地方。",
+        "走到那里再做下一件事。哪怕烟瘾还在，你也已经把「想到」和「点燃」分开了。"
+      ]
+    },
+    {
+      "id": "coast.read.2",
+      "category": "此刻",
+      "title": "脑子里只剩「就一根」",
+      "lead": "把这句话完整说出来。「我现在很想抽一根。」",
+      "paragraphs": [
+        "给它加上「我现在很想」，听听语气有什么不同。一个念头可以很响，你仍有时间挑选动作。看看手边，选一样能做完的小事，比如把杯子洗干净。",
+        "洗好以后，问自己还需要什么。答案可以是再等一会儿，也可以是找个人聊聊。"
+      ]
+    },
+    {
+      "id": "coast.read.3",
+      "category": "此刻",
+      "title": "烟瘾一阵接一阵",
+      "lead": "这一轮先找三个看得见的东西。",
+      "paragraphs": [
+        "换个角度看周围。从近到远各挑一样，再找到一个平时没注意的细节。接着听两种声音，感觉双脚踩着地面的触感。每找到一样，就停一下。",
+        "如果下一阵又来了，不用重头评价今天。换一个感官，再把注意力带回眼前。"
+      ]
+    },
+    {
+      "id": "coast.read.4",
+      "category": "此刻",
+      "title": "嘴里空，手上也空",
+      "lead": "给嘴和手分别找一份短差事。",
+      "paragraphs": [
+        "手想摸东西，就试试转一支笔、叠一张纸。嘴里想有点味道，可以喝水或嚼无糖口香糖。只选手边现成的，别为准备替代品又走进卖烟的店。",
+        "留下那个用着最自然的办法。下回出门前，把它放到原来装烟的口袋。"
+      ]
+    },
+    {
+      "id": "coast.read.5",
+      "category": "此刻",
+      "title": "三分钟到了还想抽",
+      "lead": "计时结束时，你可以继续坐在这里。",
+      "paragraphs": [
+        "这三分钟没有及格线。刚才如果只是坐着等，这一轮可以换个动作。离开闻得到烟味的位置，或者把外套挂好，去洗把脸。",
+        "再决定要不要多留三分钟。经常难受到影响生活，可以向戒烟门诊咨询适合自己的支持。"
+      ]
+    },
+    {
+      "id": "coast.read.6",
+      "category": "此刻",
+      "title": "想找人说话，又不想解释",
+      "lead": "直接发一句「我有点想抽烟，能陪我说两句吗？」",
+      "paragraphs": [
+        "如果怕对方讲道理，可以再补一句「讲讲你今天碰到的趣事就行」。你要的帮助可以很小，甚至只是收到一张宠物照片。",
+        "没人及时回复也没关系。先把想说的话写在本地日记里，再找一件能动手的小事。"
+      ]
+    },
+    {
+      "id": "coast.read.7",
+      "category": "日常",
+      "title": "饭后那一支，换个收尾",
+      "lead": "吃完最后一口，马上把碗送到水池。",
+      "paragraphs": [
+        "过去一顿饭可能到点烟才算结束。给它换个清楚的句号。收好碗筷、漱口、走到窗边，选其中一个，每顿饭后都做。",
+        "在外面吃饭也能用这一招。别人出去抽烟时，你可以去结账，或者绕开吸烟区走两分钟。"
+      ]
+    },
+    {
+      "id": "coast.read.8",
+      "category": "日常",
+      "title": "睁眼后的第一件事",
+      "lead": "今晚就把明早要拿的东西摆好。",
+      "paragraphs": [
+        "如果平时一起床就找烟，试试在床边放一杯水，在门边放好拖鞋。醒来时先喝一口，穿鞋去洗漱，给早晨排一条短路线。",
+        "走完以后再打开计时。记住刚刚哪一步最省力，明天保留那一步就够了。"
+      ]
+    },
+    {
+      "id": "coast.read.9",
+      "category": "日常",
+      "title": "咖啡端上来，就想点烟",
+      "lead": "换个杯子，去平时不会抽烟的位置喝。",
+      "paragraphs": [
+        "有时候一只杯子、一张椅子，就足以让手伸向口袋。把熟悉的组合拆开。试试早餐后在餐桌喝，或者暂时换成不含咖啡因的饮品。",
+        "戒烟后咖啡因可能在体内停留更久。如果最近坐立不安或难入睡，可以先减少午后和晚间的咖啡。"
+      ]
+    },
+    {
+      "id": "coast.read.10",
+      "category": "日常",
+      "title": "上厕所总习惯带烟",
+      "lead": "进门前，把烟和打火机留在外面。",
+      "paragraphs": [
+        "小空间里很容易把一连串动作走完。先换掉第一步。洗手间里不放烟灰缸，用完就洗手离开，不必把原来抽一支烟的时间全部坐满。",
+        "如果你担心排便困难，可以在反应速查里看「便秘」，别靠点烟解决。"
+      ]
+    },
+    {
+      "id": "coast.read.11",
+      "category": "日常",
+      "title": "等车的五分钟",
+      "lead": "换一个等车的位置，远离烟味。",
+      "paragraphs": [
+        "站在安全区域里，找找还有几站到目的地，或者想想下车后第一件要办的事。把双手放在包带上，给它们一个自然的落点。",
+        "车来了就把这段等待留在站台。到下一站时，再决定今天想怎么奖励自己。"
+      ]
+    },
+    {
+      "id": "coast.read.12",
+      "category": "日常",
+      "title": "睡前想去阳台抽一根",
+      "lead": "把今晚最后一次去阳台改成收衣服。",
+      "paragraphs": [
+        "给这一天一个明确的结束动作。收好衣服，拉上窗帘，刷牙，把手机调到安静模式。挑两个就够了，别把睡前变成另一串任务。",
+        "如果想抽的是那几分钟独处，就为自己留一把舒服的椅子，安静坐一会儿。"
+      ]
+    },
+    {
+      "id": "coast.read.13",
+      "category": "工作",
+      "title": "卡住了，想靠烟找思路",
+      "lead": "先写下具体卡在哪一句、哪一步。",
+      "paragraphs": [
+        "拿张纸画两栏。左边写「我知道什么」，右边写「下一件能试的事」。各写一行，然后起身去接水，允许自己离开屏幕。",
+        "回来时先做右边那件小事。即使问题没解开，这次短休息也已经有了落点。"
+      ]
+    },
+    {
+      "id": "coast.read.14",
+      "category": "工作",
+      "title": "同事喊你去抽烟",
+      "lead": "试着回一句「我去接水，你回来叫我。」",
+      "paragraphs": [
+        "你可能想保留的是聊天的机会。主动约一个没有烟的地点，比如茶水间或楼下便利店外的无烟区。也可以约好午饭再聊。",
+        "先准备好最顺口的一句话，下次听到招呼，就不用当场想理由。"
+      ]
+    },
+    {
+      "id": "coast.read.15",
+      "category": "工作",
+      "title": "开会前心里发紧",
+      "lead": "把你最想说的一句话记下来。",
+      "paragraphs": [
+        "如果还有一分钟，找个安静的位置，放松肩膀，让呼吸按平常的节奏走。把第一句开场白在心里过一遍，紧张时就照着它说。",
+        "进入会议室时带上水。你可以紧张，也可以照常去完成这次会议。"
+      ]
+    },
+    {
+      "id": "coast.read.16",
+      "category": "工作",
+      "title": "下班走到买烟的店门口",
+      "lead": "在到路口之前先选好另一条路。",
+      "paragraphs": [
+        "如果每天都经过同一家店，今天试试从街的另一边走，或者直接去你要去的目的地。已经站在门口的话，先往前走到下一扇门。",
+        "到家时给明天留个提示，比如把购物清单放在钱包里。进店前就知道自己要买什么。"
+      ]
+    },
+    {
+      "id": "coast.read.17",
+      "category": "工作",
+      "title": "跑长途时总想抽烟",
+      "lead": "正在开车就先放下手机，安全停好车再读。",
+      "paragraphs": [
+        "出发前清空车里的烟盒和打火机，提前选好能停车休息的位置。等车停稳再下车活动、喝水，给原来的点烟动作换个安排。",
+        "疲劳时请先停车休息。计时、打卡和阅读都可以等到行程结束。"
+      ]
+    },
+    {
+      "id": "coast.read.18",
+      "category": "工作",
+      "title": "熬夜赶进度时的奖励",
+      "lead": "为刚完成的一小段工作画一个勾。",
+      "paragraphs": [
+        "把「做好这段就去抽烟」换成一项你真想要的休息。听一首歌，关屏坐一会儿，或者吃点已经准备好的东西。休息期间别顺手打开工作消息。",
+        "再看剩下的任务，能明天做的就写下来。结束工作也是一种选择。"
+      ]
+    },
+    {
+      "id": "coast.read.19",
+      "category": "情绪",
+      "title": "吵完架，先别去买烟",
+      "lead": "暂时中断对话，找个安静的地方。",
+      "paragraphs": [
+        "可以说「我现在很生气，晚一点再接着聊」。把这句话说完就给自己一点距离。手上想抓东西，试着拿毛巾洗把脸。",
+        "回来时只讨论一件事。即使矛盾还没解决，你也可以先把这次烟瘾处理完。"
+      ]
+    },
+    {
+      "id": "coast.read.20",
+      "category": "情绪",
+      "title": "焦虑时想找一点确定感",
+      "lead": "在心里分清两件事，什么能做，什么得等。",
+      "paragraphs": [
+        "能做的挑最小的一件，比如确认明天的时间、整理要带的东西。得等的先记在纸上，写一个再来看的时间。现在可以暂时离开它。",
+        "如果焦虑总是反复，已经影响睡眠或日常生活，找专业人员聊聊也值得。"
+      ]
+    },
+    {
+      "id": "coast.read.21",
+      "category": "情绪",
+      "title": "孤单时，想念有人陪的感觉",
+      "lead": "给一个熟人发一条没有负担的问候。",
+      "paragraphs": [
+        "想想上一次聊天时对方提过什么。可以问问那盆花长得怎么样，或者发去今天看到的一件小事。对话不一定要围绕戒烟。",
+        "今晚如果更想独处，试试在灯光舒服的地方听一段熟悉的声音，让自己慢慢安静下来。"
+      ]
+    },
+    {
+      "id": "coast.read.22",
+      "category": "情绪",
+      "title": "今天什么都不想做",
+      "lead": "把今天的要求缩到眼前这一小段。",
+      "paragraphs": [
+        "如果一长串建议也让你累，就只做一件简单的事。把烟移出视线，坐下来，给自己倒一杯水。不必立刻有精神，也不用写总结。",
+        "持续低落、很难照常生活时，尽早向医生或心理健康专业人员求助。"
+      ]
+    },
+    {
+      "id": "coast.read.23",
+      "category": "情绪",
+      "title": "越无聊越想出去点一支",
+      "lead": "找一个有明确结尾的小动作。",
+      "paragraphs": [
+        "整理一个抽屉的一个角，删掉三张重复照片，给植物擦一片叶子。选那种一两分钟就看得到结果的事情，做完允许自己停下来。",
+        "看看现在最想要什么。想活动就出去走走，想休息就安心坐着。"
+      ]
+    },
+    {
+      "id": "coast.read.24",
+      "category": "情绪",
+      "title": "高兴的时候也想庆祝一支",
+      "lead": "把好消息先讲给另一个人听。",
+      "paragraphs": [
+        "把这一刻留得久一点。拍下今天的晚餐，约一次周末见面，或者在日历里写下值得高兴的原因。庆祝可以继续，只换一个表达方式。",
+        "以后再看到这条记录，你会想起这一天具体发生了什么。"
+      ]
+    },
+    {
+      "id": "coast.read.25",
+      "category": "社交",
+      "title": "别人递烟，怎么拒绝不尴尬",
+      "lead": "一句「谢谢，我现在不抽了」就很完整。",
+      "paragraphs": [
+        "说话时手里拿着饮料，轻轻摆一下手，很自然地把话题接回去。比如「对了，你上次说的那件事后来怎么样了？」",
+        "如果对方再递一次，照原话重复就好。你不需要证明自己戒了多久。"
+      ]
+    },
+    {
+      "id": "coast.read.26",
+      "category": "社交",
+      "title": "聚餐时大家都在点烟",
+      "lead": "进门先找离吸烟区远一点的座位。",
+      "paragraphs": [
+        "提前告诉一位信任的朋友，饭后想请他陪你走一段。有人开始分烟时，你可以先去洗手或者换到无烟区域，给自己一个自然的离场理由。",
+        "如果烟味一直让你很难受，可以提前结束这次聚会。"
+      ]
+    },
+    {
+      "id": "coast.read.27",
+      "category": "社交",
+      "title": "喝酒就容易破例",
+      "lead": "聚会前决定今天第一杯喝什么。",
+      "paragraphs": [
+        "如果喝酒经常和抽烟连在一起，戒烟初期可以先选无酒精饮品。点单时直接说出饮料名字，手里有杯子也更容易拒绝递来的烟。",
+        "跟同行的人提前说好离开的时间。想抽烟的感觉变强时，照约定走就行。"
+      ]
+    },
+    {
+      "id": "coast.read.28",
+      "category": "社交",
+      "title": "家里还有人抽烟",
+      "lead": "只提出一个对方能听懂的请求。",
+      "paragraphs": [
+        "比如「能不能把客厅和车里都留成无烟区？」或者「请别把烟盒放在餐桌上」。比起要求家人立刻一起戒，这样更容易讨论具体安排。",
+        "商量好以后，先把自己常待的位置收拾出来，给今天留一个舒服的角落。"
+      ]
+    },
+    {
+      "id": "coast.read.29",
+      "category": "社交",
+      "title": "有人说你肯定坚持不住",
+      "lead": "不用当场跟他打赌。",
+      "paragraphs": [
+        "试着说「我先过好今天」。把注意力带回这次见面的目的。对方的猜测不用变成你的任务，也不需要用公开承诺来回应。",
+        "回家后看看自己的打卡。那些具体的日子，比这段争论更值得记住。"
+      ]
+    },
+    {
+      "id": "coast.read.30",
+      "category": "社交",
+      "title": "出差住进陌生酒店",
+      "lead": "入住时先选无烟房，进门后把水放到桌上。",
+      "paragraphs": [
+        "陌生地方没有熟悉的节奏，晚饭后很容易无事可做。可以提前挑一条安全的散步路线，或者约好睡前和家人通个电话。",
+        "睡前把明天第一件事准备好，让早晨有一个自然的开始。"
+      ]
+    },
+    {
+      "id": "coast.read.31",
+      "category": "坚持",
+      "title": "刚抽了一支，现在怎么办",
+      "lead": "先停在这一支，把剩下的烟收走。",
+      "paragraphs": [
+        "如果愿意，就按实际情况记下。回想点火前一分钟，自己在哪里、和谁在一起、手上在做什么。只找到一个线索就够了。",
+        "给下次留一句短计划，比如「饭后我先去洗碗」。今天剩下的时间仍然可以自己选。"
+      ]
+    },
+    {
+      "id": "coast.read.32",
+      "category": "坚持",
+      "title": "戒了几个月，怎么又想抽",
+      "lead": "看看刚才有什么熟悉的气味、场景或人。",
+      "paragraphs": [
+        "一场久违的聚会，或又一次加班，都可能让你想起以前的习惯。把上次帮到你的做法找出来，哪怕它只是走到另一条街。",
+        "你已经走过的那些日子仍然在。今天可以再用一次自己练过的办法。"
+      ]
+    },
+    {
+      "id": "coast.read.33",
+      "category": "坚持",
+      "title": "看不到变化时，翻翻这七天",
+      "lead": "先找出一件以前会点烟、这周却没点的事。",
+      "paragraphs": [
+        "可能是一顿晚饭，也可能是等公交的几分钟。回想当时做了什么，谁在身边，哪个安排让事情更容易。你发现的是下次还能用的办法。",
+        "如果这周没有记录，从今天开始也可以。空白的日子无需猜测。"
+      ]
+    },
+    {
+      "id": "coast.read.34",
+      "category": "坚持",
+      "title": "用省下的钱给自己一个约定",
+      "lead": "先想一个你真的期待的小愿望。",
+      "paragraphs": [
+        "去看一次电影，给家里添一盆植物，或者留出一顿和朋友吃饭的钱。打开节省详情核对基准，再决定是否要给心愿写个目标。",
+        "这里的金额只是估算。实际放进存钱罐的那部分，才是可以拿来花的钱。"
+      ]
+    },
+    {
+      "id": "coast.read.35",
+      "category": "坚持",
+      "title": "准备再试一次",
+      "lead": "回想上一次坚持得最顺的那一天。",
+      "paragraphs": [
+        "当时几点起床，什么时候最轻松，身边谁帮过你？挑一个可以复制的小细节。新计划开始前先把这个条件准备好，别一次改变所有习惯。",
+        "重新开始后，过去的打卡、挺过次数和徽章都会留下。你可以带着经验继续走。"
+      ]
+    },
+    {
+      "id": "coast.read.36",
+      "category": "坚持",
+      "title": "什么时候该多找一份帮助",
+      "lead": "如果反复难熬，今天可以先预约一次戒烟门诊。",
+      "paragraphs": [
+        "见面时说清最难熬的时段、平常吸烟量、试过的办法和正在使用的药物。医生或药师可以和你一起讨论行为支持与合适的治疗选择。",
+        "不必等到某一次尝试结束才去咨询。把最想问的一个问题带过去就够了。"
+      ]
+    }
+  ],
+  "reactions": [
+    {
+      "id": "coast.sym.1",
+      "title": "想抽烟",
+      "keywords": [
+        "烟瘾",
+        "烟隐",
+        "烟瘾大",
+        "嘴馋",
+        "渴求"
+      ],
+      "overview": "停用尼古丁，以及饭后、咖啡等熟悉的线索，都可能勾起烟瘾。",
+      "actions": "先换个位置，喝几口水。可以打开三分钟缓冲，随时结束。",
+      "seekHelp": "如果烟瘾反复干扰生活，可向戒烟门诊咨询。",
+      "sourceIds": [
+        "A",
+        "B"
+      ],
+      "relatedArticle": "coast.read.1"
+    },
+    {
+      "id": "coast.sym.2",
+      "title": "烦躁、容易发火",
+      "keywords": [
+        "脾气",
+        "暴躁",
+        "易怒",
+        "发脾气",
+        "生气"
+      ],
+      "overview": "小事也容易激怒你，可能和戒断有关。",
+      "actions": "先暂停对话，告诉对方你想出去走一走，等平静些再回来。",
+      "seekHelp": "如果难以控制或明显影响关系，尽早寻求专业帮助。",
+      "sourceIds": [
+        "A",
+        "B"
+      ],
+      "relatedArticle": "coast.read.19"
+    },
+    {
+      "id": "coast.sym.3",
+      "title": "焦虑、紧张",
+      "keywords": [
+        "心烦",
+        "压力",
+        "不安",
+        "焦躁"
+      ],
+      "overview": "身体适应变化时可能格外紧绷，有些人会更担心自己的状态。",
+      "actions": "先让肩膀放松，按舒适的节奏呼吸，暂时减少咖啡因。",
+      "seekHelp": "持续加重或影响生活时就医。胸痛、严重气促需及时急救。",
+      "sourceIds": [
+        "A",
+        "B"
+      ],
+      "relatedArticle": "coast.read.20"
+    },
+    {
+      "id": "coast.sym.4",
+      "title": "坐立不安",
+      "keywords": [
+        "静不下来",
+        "坐不住",
+        "躁动"
+      ],
+      "overview": "戒烟初期可能总想活动，安静坐着反而难熬。",
+      "actions": "把大段任务拆开，中间走动一会儿。减少浓茶和咖啡。",
+      "seekHelp": "反复出现且影响工作或睡眠时咨询医生。",
+      "sourceIds": [
+        "B"
+      ],
+      "relatedArticle": "coast.read.23"
+    },
+    {
+      "id": "coast.sym.5",
+      "title": "情绪低落",
+      "keywords": [
+        "抑郁",
+        "伤心",
+        "失落",
+        "难过",
+        "沮丧",
+        "不开心"
+      ],
+      "overview": "暂时提不起精神可能出现，原有情绪问题也可能需要额外支持。",
+      "actions": "找个信任的人说说，安排一次轻松的活动。",
+      "seekHelp": "低落持续、加重或影响生活应尽早就医。有伤害自己的念头时立即寻求紧急帮助，请可信的人陪伴。",
+      "sourceIds": [
+        "A",
+        "B"
+      ],
+      "relatedArticle": "coast.read.22"
+    },
+    {
+      "id": "coast.sym.6",
+      "title": "注意力不集中",
+      "keywords": [
+        "脑雾",
+        "走神",
+        "健忘",
+        "分心",
+        "记忆力"
+      ],
+      "overview": "刚戒烟时，有人很难长时间盯住同一件事。",
+      "actions": "先做一项短任务，把重要事项写下来。无法集中时避免驾驶和危险作业。",
+      "seekHelp": "如果明显加重、持续不缓解，请就医评估。",
+      "sourceIds": [
+        "A",
+        "B"
+      ],
+      "relatedArticle": "coast.read.13"
+    },
+    {
+      "id": "coast.sym.7",
+      "title": "失眠、夜醒",
+      "keywords": [
+        "睡不着",
+        "睡不好",
+        "早醒",
+        "多梦",
+        "睡眠",
+        "困"
+      ],
+      "overview": "入睡难、睡得浅可能与戒断、咖啡因或使用的产品有关。",
+      "actions": "尽量固定起床时间，下午和晚上少喝含咖啡因的饮品。",
+      "seekHelp": "白天困到影响安全时不驾车。持续睡不好或用药后出现变化，咨询医生或药师。",
+      "sourceIds": [
+        "B"
+      ],
+      "relatedArticle": "coast.read.12"
+    },
+    {
+      "id": "coast.sym.8",
+      "title": "食欲增加",
+      "keywords": [
+        "总想吃东西",
+        "饿",
+        "嘴馋",
+        "口欲"
+      ],
+      "overview": "食欲改变很常见，也可能只是想让嘴里有点东西。",
+      "actions": "试试先喝水，进食时放慢速度。真饿时安排一份正常加餐。",
+      "seekHelp": "若饮食变化令人困扰或有血糖问题，咨询专业人员。",
+      "sourceIds": [
+        "A",
+        "B"
+      ],
+      "relatedArticle": "coast.read.4"
+    },
+    {
+      "id": "coast.sym.9",
+      "title": "体重变化",
+      "keywords": [
+        "变胖",
+        "发胖",
+        "长胖",
+        "增重",
+        "体重增加"
+      ],
+      "overview": "部分人戒烟后体重会增加，幅度因人而异。",
+      "actions": "维持规律饮食，做自己能持续的活动。不必靠重新吸烟控制体重。",
+      "seekHelp": "体重无故快速变化应就医，不能简单归因于戒烟。",
+      "sourceIds": [
+        "B"
+      ],
+      "relatedArticle": "coast.read.33"
+    },
+    {
+      "id": "coast.sym.10",
+      "title": "头痛",
+      "keywords": [
+        "头疼",
+        "偏头痛"
+      ],
+      "overview": "少数人会头痛，也可能有其他原因。",
+      "actions": "休息，适量喝水，按时吃饭，先离开强光屏幕。",
+      "seekHelp": "突发剧烈头痛，尤其伴言语困难、肢体无力等，立即联系急救。反复头痛请就诊。",
+      "sourceIds": [
+        "A",
+        "H"
+      ],
+      "relatedArticle": "coast.read.22"
+    },
+    {
+      "id": "coast.sym.11",
+      "title": "疲倦、没力气",
+      "keywords": [
+        "乏力",
+        "犯困",
+        "嗜睡",
+        "很累",
+        "困倦"
+      ],
+      "overview": "少数人在适应阶段会觉得疲惫，睡眠变化也会影响白天状态。",
+      "actions": "留出休息时间，先做低负担的事。困倦时不要驾驶。",
+      "seekHelp": "明显乏力、持续不缓解或加重时请就医。",
+      "sourceIds": [
+        "A"
+      ],
+      "relatedArticle": "coast.read.22"
+    },
+    {
+      "id": "coast.sym.12",
+      "title": "头晕",
+      "keywords": [
+        "晕眩",
+        "眩晕",
+        "发晕"
+      ],
+      "overview": "有些人戒烟后会头晕，但不能仅凭时间确定原因。",
+      "actions": "先躺下或坐稳，缓解后慢慢起身。头晕时不要驾车、登高或操作机器。",
+      "seekHelp": "反复头晕请就医。若伴突然言语不清或一侧无力，立即联系急救。",
+      "sourceIds": [
+        "A",
+        "D"
+      ],
+      "relatedArticle": "coast.read.22"
+    },
+    {
+      "id": "coast.sym.13",
+      "title": "便秘",
+      "keywords": [
+        "排便困难",
+        "拉不出",
+        "大便",
+        "厕所"
+      ],
+      "overview": "排便节奏变化是较少见的戒烟后反应。",
+      "actions": "逐步增加蔬菜、全谷物等膳食纤维，适量饮水和活动，有便意及时去。",
+      "seekHelp": "持续未改善、便血、腹痛或无故消瘦要就医。",
+      "sourceIds": [
+        "A",
+        "C"
+      ],
+      "relatedArticle": "coast.read.10"
+    },
+    {
+      "id": "coast.sym.14",
+      "title": "口腔溃疡",
+      "keywords": [
+        "口疮",
+        "烂嘴",
+        "嘴疼"
+      ],
+      "overview": "少数人会出现口腔溃疡，其他原因也很常见。",
+      "actions": "选较软的食物，避开刺激伤口的酸、辣、烫食。",
+      "seekHelp": "超过三周不愈、出血或红肿疼痛加重，请看医生或牙医。",
+      "sourceIds": [
+        "A",
+        "M"
+      ],
+      "relatedArticle": "coast.read.4"
+    },
+    {
+      "id": "coast.sym.15",
+      "title": "咳嗽、痰变多",
+      "keywords": [
+        "咳痰",
+        "痰多",
+        "喉咙",
+        "咳血",
+        "咯血",
+        "痰中带血"
+      ],
+      "overview": "戒烟初期有些人咳嗽或排痰增多，也可能与感染等有关。",
+      "actions": "远离烟雾，留意持续时间、痰中有没有血及是否气短。",
+      "seekHelp": "痰中有血也需尽快就医。咯血较多或伴胸痛、呼吸困难，立即联系急救。咳嗽超过三周请就诊。",
+      "sourceIds": [
+        "N",
+        "Q",
+        "S"
+      ],
+      "relatedArticle": "coast.read.33"
+    },
+    {
+      "id": "coast.sym.16",
+      "title": "手抖",
+      "keywords": [
+        "手颤",
+        "发抖",
+        "震颤"
+      ],
+      "overview": "有些人戒烟早期会抖，紧张、咖啡因、药物或疾病也会引起。",
+      "actions": "减少咖啡因，休息一下。正在服药时不要自行停药。",
+      "seekHelp": "越来越明显或影响日常生活，联系医生评估。",
+      "sourceIds": [
+        "Z",
+        "T"
+      ],
+      "relatedArticle": "coast.read.20"
+    },
+    {
+      "id": "coast.sym.17",
+      "title": "咖啡比以前更提神",
+      "keywords": [
+        "心慌",
+        "咖啡因",
+        "茶",
+        "晚上睡不着"
+      ],
+      "overview": "戒烟后咖啡因可能在体内停留更久，原来的量也可能让人不舒服。",
+      "actions": "从减少午后咖啡、浓茶和能量饮料开始。",
+      "seekHelp": "反复心悸请就医，伴胸痛、气短、晕厥时立即联系急救。",
+      "sourceIds": [
+        "B",
+        "P"
+      ],
+      "relatedArticle": "coast.read.9"
+    },
+    {
+      "id": "coast.sym.18",
+      "title": "味觉、嗅觉变化",
+      "keywords": [
+        "味道",
+        "闻到",
+        "口味",
+        "鼻子"
+      ],
+      "overview": "停烟后有些人会更容易闻出气味、尝出食物的差别。时间因人而异。",
+      "actions": "吃饭时留意熟悉的味道，不必每天测试。",
+      "seekHelp": "新出现或持续的嗅味觉丧失、明显异常，应咨询医生。",
+      "sourceIds": [
+        "U"
+      ],
+      "relatedArticle": "coast.read.7"
+    },
+    {
+      "id": "coast.sym.19",
+      "title": "恶心、胃不舒服",
+      "keywords": [
+        "想吐",
+        "反胃",
+        "胃部不适",
+        "恶心"
+      ],
+      "overview": "恶心有很多原因，不能直接当成戒断，使用戒烟产品后也应留意。",
+      "actions": "可以先少量多次进食，避开让自己恶心的气味，必要时咨询药师。",
+      "seekHelp": "持续、反复请就医。若突然恶心伴胸部紧压感或气短，立即联系急救。",
+      "sourceIds": [
+        "V"
+      ],
+      "relatedArticle": "coast.read.22"
+    },
+    {
+      "id": "coast.sym.20",
+      "title": "戒烟后用药变化",
+      "keywords": [
+        "药物",
+        "吃药",
+        "停药",
+        "副作用",
+        "药效"
+      ],
+      "overview": "停止、减少或恢复吸烟会改变部分处方药的作用。",
+      "actions": "把吸烟变化的日期和药物清单告诉医生或药师，询问是否需要监测。",
+      "seekHelp": "请尽早联系处方医生，不要自行改剂量或停药。出现严重不适立即求助。",
+      "sourceIds": [
+        "R"
+      ],
+      "relatedArticle": "coast.read.36"
+    },
+    {
+      "id": "coast.sym.21",
+      "title": "心慌、心跳很快",
+      "keywords": [
+        "心悸",
+        "心跳加速",
+        "心脏乱跳"
+      ],
+      "overview": "心悸原因很多，需要区分咖啡因、药物影响和心脏问题等。",
+      "actions": "停下活动，在安全处坐下。反复发作、加重或持续数分钟以上应就医。",
+      "seekHelp": "心悸不缓解，或伴胸痛、气短、快要晕倒或晕厥，立即联系当地急救，不要自行驾车。",
+      "sourceIds": [
+        "P"
+      ],
+      "relatedArticle": null
+    },
+    {
+      "id": "coast.sym.22",
+      "title": "胸痛、胸口发紧",
+      "keywords": [
+        "胸闷",
+        "胸疼",
+        "压迫感",
+        "心口痛"
+      ],
+      "overview": "不要把胸部不适解释为排毒，也不要等缓冲计时结束。",
+      "actions": "新出现或反复的胸部不适应尽快就医评估。",
+      "seekHelp": "突然持续的胸痛或压迫感，或伴气短、出汗、恶心、疼痛放射至手臂或下颌，立即联系急救。",
+      "sourceIds": [
+        "X"
+      ],
+      "relatedArticle": null
+    },
+    {
+      "id": "coast.sym.23",
+      "title": "气短、呼吸困难",
+      "keywords": [
+        "喘不上气",
+        "喘不过气",
+        "憋气",
+        "胸闷",
+        "气喘"
+      ],
+      "overview": "新出现或加重的气短需要评估，不能仅按戒断处理。",
+      "actions": "停止活动，尽快就医查原因。",
+      "seekHelp": "呼吸严重困难、无法完整说话、胸部紧重或嘴唇发青时立即联系当地急救，不要自行驾车。",
+      "sourceIds": [
+        "S"
+      ],
+      "relatedArticle": null
+    },
+    {
+      "id": "coast.sym.24",
+      "title": "咯血、痰中带血",
+      "keywords": [
+        "咳血",
+        "血丝",
+        "血痰",
+        "咳出血"
+      ],
+      "overview": "即使少量血丝也需要查明原因。",
+      "actions": "尽快就医，不要等下一个健康节点或自行当成排毒。",
+      "seekHelp": "超过少量血丝，或同时有胸背痛、呼吸困难、心跳很快，立即联系急救，不要自行驾车。",
+      "sourceIds": [
+        "Q"
+      ],
+      "relatedArticle": null
+    }
+  ]
+}

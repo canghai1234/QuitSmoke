@@ -1,7 +1,8 @@
 package com.quitsmook.app.ui
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -63,10 +64,8 @@ import com.quitsmook.app.ui.v3.HealthMapV3Screen
 import com.quitsmook.app.ui.v3.V3OnboardingScreen
 import com.quitsmook.app.ui.v3.WidgetGalleryV3Screen
 import com.quitsmook.app.ui.v3.WishlistV3Screen
-import com.quitsmook.app.ui.v4.V4CravingScreen
-import com.quitsmook.app.ui.v4.V4HomeScreen
-import com.quitsmook.app.ui.v4.V4JourneyScreen
-import com.quitsmook.app.ui.v4.V4MeScreen
+import com.quitsmook.app.ui.coast.*
+import androidx.compose.material.icons.rounded.MenuBook
 import com.quitsmook.app.ui.v4.V4PlanScreen
 import kotlinx.coroutines.delay
 
@@ -75,11 +74,12 @@ private data class TabDestination(val route: String, val label: String, val icon
 private val TABS = listOf(
     TabDestination("today", "今天", Icons.Rounded.Home),
     TabDestination("journey", "经历", Icons.Rounded.Insights),
+    TabDestination("library", "陪伴", Icons.Rounded.MenuBook),
     TabDestination("me", "我的", Icons.Rounded.Person),
 )
 private val TAB_ROUTES = TABS.map { it.route }.toSet()
 
-/** Old widget/link route names keep working; grown-up tools live behind "More". */
+/** Keep existing widget and notification shortcuts working. */
 fun normalizeQuitRoute(route: String): String = when (route) {
     "home" -> "today"
     "change", "growth" -> "journey"
@@ -118,16 +118,26 @@ private fun AppNavHost(vm: AppViewModel) {
     val navController = rememberNavController()
     val backStack by navController.currentBackStackEntryAsState()
     val currentRoute = normalizeQuitRoute(backStack?.destination?.route ?: "today")
-    val showDock = currentRoute in TAB_ROUTES
+    val showDock = currentRoute in TAB_ROUTES || currentRoute == "edit_day"
 
     fun open(route: String) {
         val next = normalizeQuitRoute(route)
-        if (next == currentRoute) return
+        if (next == currentRoute || next !in TAB_ROUTES && next !in setOf("craving","edit_day","plan","badges","reactions","reminder","backup","footprints","stats","health_map","goals","widgets","display","change_legacy")) return
+        if (next == "goals" && !vm.snapshot.estimatesEnabled) {
+            navController.navigate("plan") {launchSingleTop=true}
+            return
+        }
         if (next in TAB_ROUTES) {
+            // Only restore tab content, never a detail opened through a widget.
+            while (navController.currentDestination?.route !in TAB_ROUTES &&
+                navController.previousBackStackEntry != null) {
+                if (!navController.popBackStack()) break
+            }
+            if (next == navController.currentDestination?.route) return
             navController.navigate(next) {
                 popUpTo(navController.graph.findStartDestination().id) { saveState = true }
                 launchSingleTop = true
-                restoreState = true
+                restoreState = next != "today"
             }
         } else {
             navController.navigate(next) { launchSingleTop = true }
@@ -155,7 +165,7 @@ private fun AppNavHost(vm: AppViewModel) {
         Box(
             modifier = Modifier.fillMaxSize().padding(
                 start = if (wide && showDock) 88.dp else 0.dp,
-                bottom = if (!wide && showDock) 98.dp + navBar else 0.dp,
+                bottom = if (!wide && showDock) 68.dp + navBar else 0.dp,
             ),
         ) {
             // On tablets/foldables keep a readable measure instead of letting
@@ -165,38 +175,45 @@ private fun AppNavHost(vm: AppViewModel) {
                 startDestination = "today",
                 modifier = Modifier.align(Alignment.TopCenter).fillMaxHeight().widthIn(max = 760.dp).fillMaxWidth(),
             ) {
-                composable("today") { V4HomeScreen(vm, ::open) }
-                composable("journey") { V4JourneyScreen(vm, ::open) }
-                composable("me") { V4MeScreen(vm, ::open) }
-                composable("craving") { V4CravingScreen(vm, onClose = { navController.popBackStack() }) }
+                composable("edit_day") {
+                    Today(vm, ::open, editOnStart = true)
+                }
+                composable("today") { Today(vm, ::open) }
+                composable("journey") { Journey(vm, ::open) }
+                composable("me") { Me(vm, ::open) }
+                composable("craving") { Calm(vm) { navController.popBackStack() } }
+                composable("badges") { Badges(vm, {navController.popBackStack()}, ::open) }
+                composable("library") { CompanionPage(vm, ::open) }
+                composable("reactions") { CompanionPage(vm, ::open, 1) { navController.popBackStack() } }
                 composable("plan") { V4PlanScreen(vm, onBack = { navController.popBackStack() }) }
                 composable("reminder") { ReminderScreen(vm, onBack = { navController.popBackStack() }) }
                 composable("backup") { BackupV3Screen(vm, onBack = { navController.popBackStack() }) }
 
-                // Optional deep tools, reachable from "More tools", not from the daily path.
+
                 composable("footprints") {
                     FootprintsV3Screen(
                         vm = vm,
+                        onBack = {navController.popBackStack()},
                         onOpenCraving = ::craving,
                         onOpenStats = { open("stats") },
                     )
                 }
                 composable("stats") { CravingStatsV3Screen(vm, onBack = { navController.popBackStack() }) }
-                composable("health_map") { HealthMapV3Screen(vm, onBack = { navController.popBackStack() }) }
+                composable("health_map") { Health(vm, {navController.popBackStack()}, ::open) }
                 composable("goals") { WishlistV3Screen(vm, onBack = { navController.popBackStack() }) }
-                composable("widgets") { WidgetGalleryV3Screen(vm, onBack = { navController.popBackStack() }) }
+                composable("widgets") { Widgets(vm, back = { navController.popBackStack() }) }
                 composable("display") { DisplayV3Screen(vm, onBack = { navController.popBackStack() }) }
                 composable("change_legacy") { ChangeV3Screen(vm, ::open) }
             }
         }
+        Feedback(vm, Modifier.align(Alignment.TopCenter).statusBarsPadding())
         if (showDock) {
             if (wide) {
-                V4SideRail(currentRoute, ::open, ::craving, Modifier.align(Alignment.CenterStart).width(88.dp).fillMaxHeight())
+                CoastRail(currentRoute, ::open, ::craving, Modifier.align(Alignment.CenterStart).width(88.dp).fillMaxHeight())
             } else {
-                V4BottomDock(
+                CoastDock(
                     currentRoute = currentRoute,
                     onSelect = ::open,
-                    onCraving = ::craving,
                     modifier = Modifier.align(Alignment.BottomCenter).navigationBarsPadding(),
                 )
             }
@@ -205,65 +222,37 @@ private fun AppNavHost(vm: AppViewModel) {
 }
 
 @Composable
-private fun V4BottomDock(currentRoute: String, onSelect: (String) -> Unit, onCraving: () -> Unit, modifier: Modifier = Modifier) {
-    val palette = LocalQuitPalette.current
-    Box(modifier.fillMaxWidth().padding(horizontal = 14.dp).padding(bottom = 8.dp)) {
-        Surface(
-            modifier = Modifier.fillMaxWidth().padding(top = 22.dp).height(66.dp),
-            shape = RoundedCornerShape(26.dp),
-            color = MaterialTheme.colorScheme.surface,
-            contentColor = MaterialTheme.colorScheme.onSurface,
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.8f)),
-            shadowElevation = 4.dp,
-            tonalElevation = 0.dp,
-        ) {
-            Row(Modifier.fillMaxSize().padding(horizontal = 5.dp), verticalAlignment = Alignment.CenterVertically) {
-                TabItem(TABS[0], currentRoute, onSelect, Modifier.weight(1f))
-                TabItem(TABS[1], currentRoute, onSelect, Modifier.weight(1f))
-                // A real hole for the floating action, so no tab is covered.
-                Spacer(Modifier.width(128.dp))
-                TabItem(TABS[2], currentRoute, onSelect, Modifier.weight(2f))
-            }
-        }
-        Surface(
-            modifier = Modifier.align(Alignment.TopCenter).width(120.dp).height(52.dp).clip(RoundedCornerShape(26.dp))
-                .clickable(role = Role.Button, onClick = onCraving),
-            shape = RoundedCornerShape(26.dp),
-            color = palette.accent,
-            contentColor = Color.White,
-            shadowElevation = 5.dp,
-        ) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
-                Icon(Icons.Rounded.Waves, null, tint = Color.White, modifier = Modifier.size(18.dp))
-                Spacer(Modifier.width(5.dp))
-                Text("烟瘾来了", color = Color.White, style = MaterialTheme.typography.labelLarge.copy(fontSize = 13.sp, fontWeight = FontWeight.SemiBold))
-            }
+private fun CoastDock(currentRoute: String, onSelect: (String) -> Unit, modifier: Modifier = Modifier) {
+    Surface(modifier.fillMaxWidth(), color = MaterialTheme.colorScheme.surface, shadowElevation = 4.dp) {
+        Row(Modifier.fillMaxWidth().height(68.dp).padding(horizontal = 12.dp),
+            verticalAlignment = Alignment.CenterVertically) {
+            TABS.forEach { TabItem(it, currentRoute, onSelect, Modifier.weight(1f)) }
         }
     }
 }
 
 @Composable
 private fun TabItem(tab: TabDestination, currentRoute: String, onSelect: (String) -> Unit, modifier: Modifier = Modifier) {
-    val selected = currentRoute == tab.route
+    val selected = (if (currentRoute == "edit_day") "today" else currentRoute) == tab.route
     val palette = LocalQuitPalette.current
     Column(
         modifier = modifier.height(56.dp).clip(RoundedCornerShape(18.dp))
-            .background(if (selected) palette.sage else Color.Transparent)
+
             .clickable(role = Role.Tab) { onSelect(tab.route) },
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
-        Icon(tab.icon, contentDescription = null, tint = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(21.dp))
+        Icon(tab.icon, contentDescription = null, tint = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.width(56.dp).height(32.dp).background(if(selected) palette.sage else Color.Transparent,RoundedCornerShape(22.dp)).padding(vertical=4.dp))
         Spacer(Modifier.height(1.dp))
-        Text(tab.label, style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.sp), color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant, fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal)
+        Text(tab.label, style = MaterialTheme.typography.labelSmall.copy(fontSize = 12.sp), color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant, fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal)
     }
 }
 
 @Composable
-private fun V4SideRail(currentRoute: String, onSelect: (String) -> Unit, onCraving: () -> Unit, modifier: Modifier = Modifier) {
+private fun CoastRail(currentRoute: String, onSelect: (String) -> Unit, onCraving: () -> Unit, modifier: Modifier = Modifier) {
     val palette = LocalQuitPalette.current
     Column(
-        modifier = modifier.statusBarsPadding().navigationBarsPadding().background(MaterialTheme.colorScheme.surface).padding(horizontal = 9.dp, vertical = 14.dp),
+        modifier = modifier.statusBarsPadding().navigationBarsPadding().background(MaterialTheme.colorScheme.surface).verticalScroll(rememberScrollState()).padding(horizontal = 9.dp, vertical = 14.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Surface(shape = RoundedCornerShape(16.dp), color = palette.heroTop, contentColor = palette.heroText) {

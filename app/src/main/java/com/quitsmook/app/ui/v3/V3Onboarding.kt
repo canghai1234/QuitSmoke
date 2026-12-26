@@ -68,12 +68,6 @@ fun V3OnboardingScreen(vm: AppViewModel) {
     val context = LocalContext.current
     val palette = LocalQuitPalette.current
     val scope = rememberCoroutineScope()
-    var step by rememberSaveable { mutableIntStateOf(1) }
-    var mode by rememberSaveable { mutableIntStateOf(0) } // 0 now, 1 past, 2 future
-    var startAt by rememberSaveable { mutableLongStateOf(vm.now) }
-    var daily by rememberSaveable { mutableStateOf("20") }
-    var perPack by rememberSaveable { mutableStateOf("20") }
-    var price by rememberSaveable { mutableStateOf("25.00") }
     var error by rememberSaveable { mutableStateOf<String?>(null) }
     var busy by remember { mutableStateOf(false) }
     var pendingLegacyBackup by remember { mutableStateOf<String?>(null) }
@@ -126,157 +120,10 @@ fun V3OnboardingScreen(vm: AppViewModel) {
         }
     }
 
-    fun startTime(): Long = when (mode) {
-        0 -> vm.repository.nowSec()
-        else -> startAt
-    }
-
-    fun validateProfile(): String? {
-        val d = daily.toIntOrNull()
-        val n = perPack.toIntOrNull()
-        val p = price.toDoubleOrNull()
-        if (d == null || d !in 1..500) return "每天吸烟支数应为 1–500 的整数。"
-        if (n == null || n !in 1..500) return "每包支数应为 1–500 的整数。"
-        if (p == null || !p.isFinite() || p < 0 || p > 1_000_000) return "请输入 0–100 万元之间的有效价格。"
-        return null
-    }
-
-    fun finish() {
-        val problem = validateProfile()
-        if (problem != null) { error = problem; return }
-        val start = startTime()
-        val result = vm.completeOnboarding(
-            mapOf(
-                "quitDateTime" to start,
-                "dailyCigarettes" to daily.toInt(),
-                "cigarettesPerPack" to perPack.toInt(),
-                "pricePerPack" to price.toDouble(),
-                "smokingYears" to "",
-                "personalMotivation" to "",
-                "quitReasons" to "",
-            ),
-        )
-        if (result.isFailure) error = result.exceptionOrNull()?.message ?: "未能保存计划"
-    }
-
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background)
-            .statusBarsPadding()
-            .navigationBarsPadding()
-            .imePadding()
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = 24.dp, vertical = 18.dp),
-    ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            LeafMark(Modifier.padding(2.dp))
-            Spacer(Modifier.weight(1f))
-            Text("$step / 2", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
-        Spacer(Modifier.height(18.dp))
-        if (step == 1) {
-            Text("把自由，留在每一次选择里。", style = MaterialTheme.typography.headlineLarge)
-            Spacer(Modifier.height(8.dp))
-            Text("不注册、不联网，只记录你自己。", style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Spacer(Modifier.height(28.dp))
-            Text("从哪一刻开始？", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
-            Spacer(Modifier.height(12.dp))
-            val options = listOf(
-                "现在开始" to "就从此刻出发",
-                "我已经开始了" to "选一个过去的日期和时间",
-                "先为未来做准备" to "选一个未来的出发日",
-            )
-            options.forEachIndexed { index, (title, subtitle) ->
-                val selected = mode == index
-                QuitCard(
-                    onClick = {
-                        mode = index
-                        if (index == 1 && startAt >= vm.now) startAt = vm.now - 86400
-                        if (index == 2 && startAt <= vm.now) startAt = vm.now + 86400
-                        error = null
-                    },
-                    color = if (selected) palette.sage else MaterialTheme.colorScheme.surface,
-                    contentPadding = androidx.compose.foundation.layout.PaddingValues(16.dp),
-                ) {
-                    Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium)
-                    Spacer(Modifier.height(2.dp))
-                    Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
-                Spacer(Modifier.height(10.dp))
-            }
-            if (mode != 0) {
-                val zoned = Instant.ofEpochSecond(startAt).atZone(ZoneId.systemDefault())
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    SoftButton(
-                        text = zoned.format(DateTimeFormatter.ofPattern("yyyy年M月d日", Locale.CHINA)),
-                        onClick = {
-                            showDatePicker(context, zoned.toLocalDate()) { picked: LocalDate ->
-                                val t = zoned.toLocalTime()
-                                startAt = picked.atTime(t).atZone(ZoneId.systemDefault()).toEpochSecond()
-                                error = null
-                            }
-                        },
-                        modifier = Modifier.weight(1f),
-                    )
-                    SoftButton(
-                        text = zoned.format(DateTimeFormatter.ofPattern("HH:mm", Locale.US)),
-                        onClick = {
-                            showTimePicker(context, zoned.toLocalTime()) { picked: LocalTime ->
-                                startAt = zoned.toLocalDate().atTime(picked).atZone(ZoneId.systemDefault()).toEpochSecond()
-                                error = null
-                            }
-                        },
-                        modifier = Modifier.weight(1f),
-                    )
-                }
-                Spacer(Modifier.height(6.dp))
-            }
-            error?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
-            Spacer(Modifier.height(22.dp))
-            PrimaryButton(text = "继续", onClick = {
-                if (mode == 2 && startAt <= vm.repository.nowSec()) {
-                    error = "未来的出发日需要晚于现在。"
-                } else if (mode == 1 && startAt > vm.repository.nowSec()) {
-                    error = "过去的起点不能晚于现在。"
-                } else {
-                    error = null; step = 2
-                }
-            }, modifier = Modifier.fillMaxWidth())
-            Spacer(Modifier.height(14.dp))
-            TextButton(onClick = { if (!busy) restore.launch(arrayOf("application/json", "text/plain", "*/*")) }, enabled = !busy) {
-            Text("已有旧版明文备份？从本地恢复", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelLarge)
-            }
-            Spacer(Modifier.height(4.dp))
-            Text("可以恢复 2.1 加密备份（需输入口令）或旧版明文备份（先警示）。确认后自动保存当前快照，再校验并覆盖。", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        } else {
-            Text("你的吸烟习惯", style = MaterialTheme.typography.headlineLarge)
-            Spacer(Modifier.height(8.dp))
-            Text("只是估算，不用于评判；以后可在「我的 → 计划」修改。", style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Spacer(Modifier.height(22.dp))
-            QuitTextField(value = daily, onValueChange = { daily = it.filter(Char::isDigit).take(3); error = null }, label = "每天吸几支", suffix = "支", keyboardType = KeyboardType.Number)
-            Spacer(Modifier.height(12.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                QuitTextField(value = perPack, onValueChange = { perPack = it.filter(Char::isDigit).take(3); error = null }, label = "每包几支", suffix = "支", keyboardType = KeyboardType.Number, modifier = Modifier.weight(1f))
-                QuitTextField(value = price, onValueChange = { price = it.filter { c -> c.isDigit() || c == '.' }.take(10); error = null }, label = "每包价格", suffix = "元", keyboardType = KeyboardType.Decimal, modifier = Modifier.weight(1f))
-            }
-            Spacer(Modifier.height(12.dp))
-            val dayCost = (price.toDoubleOrNull() ?: 0.0) * (daily.toIntOrNull() ?: 0) / (perPack.toIntOrNull()?.takeIf { it > 0 } ?: 20)
-            V3Banner("按这个习惯，每天约花费 ¥${String.format(Locale.US, "%.2f", dayCost)}。这个数字只帮你了解自己的习惯。")
-            Spacer(Modifier.height(18.dp))
-            if (mode == 2) {
-                Text("出发前，不必做完美准备。到那天，我们会陪你迈出第一步。", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                Spacer(Modifier.height(8.dp))
-            }
-            error?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
-            Spacer(Modifier.height(26.dp))
-            PrimaryButton(text = "进入QuitSmoke", onClick = ::finish, modifier = Modifier.fillMaxWidth(), enabled = !busy)
-            Spacer(Modifier.height(8.dp))
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Start) {
-                TextButton(onClick = { step = 1; error = null }) { Text("返回上一步", color = MaterialTheme.colorScheme.onSurfaceVariant) }
-            }
-        }
-    }
+    com.quitsmook.app.ui.coast.Welcome(vm, busy, error,
+        onError = { error = it },
+        restore = { if (!busy) restore.launch(arrayOf("application/json", "text/plain", "*/*")) },
+    )
 
     if (passwordSheet) {
         BackupPasswordSheet(

@@ -242,7 +242,7 @@ class QuitRepository(context: Context) {
                 else -> def.threshold
             }
             val actual = badgeActual(def.key, overview, prefs)
-            val reached = target > 0 && actual >= target
+            val reached = overview.start <= now && target > 0 && actual >= target
             var wasUnlocked = unlocked.containsKey(def.id)
             if (reached && !wasUnlocked) {
                 db.insertWithOnConflict(
@@ -264,6 +264,7 @@ class QuitRepository(context: Context) {
                 actual = actual,
                 unlocked = wasUnlocked,
                 progress = if (wasUnlocked) 1f else (actual / max(1.0, target.toDouble())).coerceIn(0.0, 1.0).toFloat(),
+                earnedAt = unlocked[def.id] ?: 0L,
                 unlockedAt = unlocked[def.id]?.let { dateAt(it) }.orEmpty(),
             )
             status
@@ -291,6 +292,7 @@ class QuitRepository(context: Context) {
                 arrayOf(start, if (start > now) "planned" else "active", now),
             )
             putSetting("onboardingCompleted", "1")
+            putSetting("estimateEnabled", if (data["estimateEnabled"] == false) "0" else "1")
             putSetting("quitDateTime", start.toString())
             putSetting("dailyCigarettes", daily.toString())
             putSetting("cigarettesPerPack", perPack.toString())
@@ -351,7 +353,8 @@ class QuitRepository(context: Context) {
         }
         val cents = (price * 100.0).roundToLong()
         val oldCents = ((prefs["pricePerPack"]?.toDoubleOrNull() ?: 25.0) * 100.0).roundToLong()
-        val profileChanged = daily != (prefs["dailyCigarettes"]?.toIntOrNull() ?: 20) ||
+        val firstEstimate = prefs["estimateEnabled"] == "0" && data["estimateEnabled"] == true
+        val profileChanged = firstEstimate || daily != (prefs["dailyCigarettes"]?.toIntOrNull() ?: 20) ||
             perPack != (prefs["cigarettesPerPack"]?.toIntOrNull() ?: 20) || cents != oldCents
 
         transaction {
@@ -363,12 +366,17 @@ class QuitRepository(context: Context) {
                 )
                 putSetting("quitDateTime", newStart.toString())
             }
+            if (firstEstimate) {
+                db.delete("smoking_profiles", null, null)
+                putSetting("estimateEnabled", "1")
+            }
             if (profileChanged || moved) {
                 if (oldStart > now && !moved) {
                     db.execSQL("DELETE FROM smoking_profiles WHERE effective_ts>?", arrayOf(now))
                 }
                 val earliest = db.longValue("SELECT COALESCE(MIN(effective_ts),0) FROM smoking_profiles")
                 val effective = when {
+                    firstEstimate -> db.longValue("SELECT MIN(start_ts) FROM quit_sessions")
                     newStart > now -> newStart
                     moved && earliest > 0 && newStart < earliest -> newStart
                     else -> now + 1
@@ -635,6 +643,13 @@ class QuitRepository(context: Context) {
         }
     }
 
+    fun getWinsByDay(today: LocalDate): List<Int> {
+        val from = today.minusDays(6)
+        val wins = db.rowList("SELECT local_date,COUNT(*) AS n FROM cravings WHERE resisted=1 AND local_date>=? AND local_date<=? GROUP BY local_date",
+            arrayOf(from.toString(),today.toString())) { it.text("local_date") to it.int("n") }.toMap()
+        return List(7) { wins[from.plusDays(it.toLong()).toString()] ?: 0 }
+    }
+
     fun getCravings(limit: Int = 500): List<CravingItem> {
         val extras = readCravingExtras()
         return db.rowList(
@@ -732,6 +747,82 @@ class QuitRepository(context: Context) {
         return base.copy(count = count, smoked = if (count > 0) true else base.smoked)
     }
 
+    // Keep just the affected day's editable rows. Never restore a whole database
+    // to undo one tap, and never roll a newer edit back over an older one.
+    private data class DayRows(val checkins: List<ContentValues>, val logs: List<ContentValues>)
+    private fun dayRows(date: String): DayRows {
+        fun rows(sql: String) = db.rowList(sql, arrayOf(date)) { cursor ->
+            ContentValues().also { android.database.DatabaseUtils.cursorRowToContentValues(cursor, it) }
+        }
+        return DayRows(rows("SELECT * FROM checkins WHERE date=?"),
+            rows("SELECT * FROM smoking_logs WHERE local_date=? ORDER BY id"))
+    }
+
+    data class Change(val craving: Long?, val undo: () -> Result<Unit>)
+
+    fun recordDay(date: String, count: Int?, time: Long? = null, draft: CravingDraft? = null,
+                  expected: Checkin? = getCheckin(date), note: String? = null): Result<Change> = runCatching {
+        transaction {
+            val before = dayRows(date)
+            val old = getCheckin(date)
+            if (old != expected) fail("当天记录已变化，请重新打开确认")
+            val active = db.longValue("SELECT id FROM quit_sessions WHERE end_ts IS NULL ORDER BY id DESC LIMIT 1")
+            if (date > today().toString() || date < dateAt(db.longValue("SELECT MIN(start_ts) FROM quit_sessions"))) fail("日期不在计划内")
+            if (time != null && (dateAt(time) != date || time > nowSec() || sessionFor(time) == null)) fail("请选择计划开始后、现在以前的时间")
+            val earned = db.rowList("SELECT id FROM badges") { it.text("id") }.toSet()
+            val cravingId = if (draft != null) {
+                if (dateAt(draft.ts) != date || draft.id != 0L || sessionFor(draft.ts) == null) fail("请核对记录时间")
+                if (draft.resisted == 0 && (old?.count ?: 0) + draft.count > 500) fail("当天总数超出上限")
+                val id = saveCraving(draft).getOrThrow()
+                if (draft.resisted == 0 && (old == null || old.createdAt == 0L)) {
+                    db.execSQL("INSERT OR IGNORE INTO checkins(date,session_id,smoked,created_at,updated_at) VALUES(?,?,1,?,?)",
+                        arrayOf(date, sessionFor(draft.ts), nowSec(), nowSec()))
+                }
+                id
+            } else {
+                if (count == null) deleteCheckin(date).getOrThrow()
+                else saveCheckin(date, count > 0, count, old?.mood, old?.cravingLevel, note ?: old?.note.orEmpty(), time).getOrThrow()
+                null
+            }
+            val after = dayRows(date)
+            val timestamp = nowSec()
+            val extras = readCravingExtras()
+            Change(cravingId) {
+                result {
+                    transaction {
+                        if (nowSec() !in timestamp..(timestamp + 7) || dayRows(date) != after ||
+                            db.longValue("SELECT id FROM quit_sessions WHERE end_ts IS NULL ORDER BY id DESC LIMIT 1") != active)
+                            fail("记录已变化，请在日历核对")
+                        if (cravingId != null) {
+                            if (db.longValue("SELECT updated_at FROM cravings WHERE id=?", arrayOf(cravingId)) > timestamp ||
+                                readCravingExtras().optString(cravingId.toString()) != extras.optString(cravingId.toString()))
+                                fail("烟瘾记录已更新")
+                            deleteCraving(cravingId).getOrThrow()
+                        }
+                        db.delete("checkins", "date=?", arrayOf(date))
+                        before.checkins.forEach { db.insertOrThrow("checkins", null, it) }
+                        db.delete("smoking_logs", "local_date=? AND source='checkin'", arrayOf(date))
+                        before.logs.filter { it.getAsString("source") == "checkin" }
+                            .forEach { db.insertOrThrow("smoking_logs", null, it) }
+                        val keys = if (draft != null) setOf("resistedCount", "moneySaved", "cigarettesAvoided")
+                                   else setOf("longestStreak", "moneySaved", "cigarettesAvoided", "elapsed", "restart")
+                        badgeDefs().filter { it.key in keys && it.id !in earned }.forEach {
+                            db.delete("badges", "id=? AND unlocked_at>=?", arrayOf(it.id, timestamp.toString()))
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    fun setScene(id: Long, scene: String): Result<Unit> = result {
+        transaction {
+            if (db.longValue("SELECT COUNT(*) FROM cravings WHERE id=?", arrayOf(id)) == 0L) fail("记录不存在")
+            val extras = readCravingExtras().optJSONObject(id.toString())
+            saveCravingExtras(id, scene, extras?.takeUnless { it.isNull("todayCount") }?.optInt("todayCount"))
+        }
+    }
+
     fun saveCheckin(
         date: String,
         smoked: Boolean,
@@ -739,6 +830,7 @@ class QuitRepository(context: Context) {
         mood: Int?,
         cravingLevel: Int?,
         note: String,
+        eventTime: Long? = null,
     ): Result<Unit> = result {
         val day = today()
         val localDate = try {
@@ -749,7 +841,7 @@ class QuitRepository(context: Context) {
         val todayStr = day.toString()
         if (localDate > day || date.length != 10) fail("只能记录今天或过去的日期")
         val now = nowSec()
-        val stamp = if (date == todayStr) now else endOfDay(localDate)
+        val stamp = eventTime ?: if (date == todayStr) now else endOfDay(localDate)
         val sessionId = sessionFor(stamp)
         val total = if (smoked) count else 0
         if (smoked && total !in 1..500) fail("请填写当天吸烟总支数")
@@ -761,13 +853,23 @@ class QuitRepository(context: Context) {
                 arrayOf(date),
             ).toInt()
             if (total < recorded) fail("烟瘾记录中已有 $recorded 支，请先核对烟瘾记录")
-            db.delete("smoking_logs", "local_date=? AND source='checkin'", arrayOf(date))
-            if (total > recorded) {
+            val delta = total - countLogs(date)
+            if (delta > 0) {
                 db.execSQL(
-                    "INSERT INTO smoking_logs(session_id,ts,local_date,count,source,created_at) " +
-                        "VALUES(?,?,?,?,'checkin',?)",
-                    arrayOf(sessionId, stamp, date, total - recorded, now),
+                    "INSERT INTO smoking_logs(session_id,craving_id,ts,local_date,count,source,created_at) " +
+                        "VALUES(?,NULL,?,?,?,'checkin',?)",
+                    arrayOf(sessionId, stamp, date, delta, now),
                 )
+            } else if (delta < 0) {
+                var remaining = -delta
+                val entries = db.rowList("SELECT id,count FROM smoking_logs WHERE local_date=? AND source='checkin' ORDER BY ts DESC,id DESC",
+                    arrayOf(date)) { it.long("id") to it.int("count") }
+                for ((id, amount) in entries) {
+                    if (remaining == 0) break
+                    if (amount <= remaining) db.delete("smoking_logs", "id=?", arrayOf(id.toString()))
+                    else db.execSQL("UPDATE smoking_logs SET count=count-? WHERE id=?", arrayOf(remaining, id))
+                    remaining -= minOf(remaining, amount)
+                }
             }
             val createdAt = db.rowOne("SELECT created_at FROM checkins WHERE date=?", arrayOf(date)) {
                 it.long("created_at")

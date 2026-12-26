@@ -19,7 +19,7 @@ object WidgetRefreshScheduler {
     private const val REQUEST_CODE = 0x51A7
     private const val SLACK_MILLIS = 1500L
 
-    fun schedule(context: Context) {
+    fun schedule(context: Context, anchor: Long = 0) {
         runCatching {
             val alarm = context.getSystemService(AlarmManager::class.java) ?: return
             val intent = Intent(context, WidgetMidnightReceiver::class.java).setAction(ACTION)
@@ -31,7 +31,17 @@ object WidgetRefreshScheduler {
             )
             val zone = ZoneId.systemDefault()
             val nextMidnight = LocalDate.now(zone).plusDays(1).atStartOfDay(zone).toInstant().toEpochMilli() + SLACK_MILLIS
-            alarm.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, nextMidnight, pending)
+            val now = System.currentTimeMillis()
+            val base = anchor*1000
+            val day = 86400000L
+            val nextDay = when {
+                anchor <= 0L -> nextMidnight
+                base > now -> now + ((base-now-1)%day)+1
+                else -> now + day - (now-base)%day
+            }
+            val milestone = com.quitsmook.app.data.CoastContent.get(context).timeline
+                .firstOrNull { base + it.start*1000 > now }?.let { base + it.start*1000 } ?: nextMidnight
+            alarm.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, minOf(nextMidnight,nextDay+SLACK_MILLIS,milestone+SLACK_MILLIS),pending)
         }
     }
 }
@@ -40,6 +50,5 @@ class WidgetMidnightReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent?) {
         if (intent?.action != WidgetRefreshScheduler.ACTION) return
         WidgetUpdater.updateAll(context)
-        WidgetRefreshScheduler.schedule(context)
     }
 }

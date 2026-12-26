@@ -49,7 +49,7 @@ object WidgetConfigStore {
     fun isLight(context: Context, widgetId: Int, snapshot: AppSnapshot): Boolean = when (effectiveTheme(context, widgetId, snapshot)) {
         "light" -> true
         "dark" -> false
-        else -> (context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
+        else -> (context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) != Configuration.UI_MODE_NIGHT_YES
     }
 
     private fun key(widgetId: Int): String = "widget_$widgetId"

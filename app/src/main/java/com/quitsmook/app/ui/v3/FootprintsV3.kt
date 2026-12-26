@@ -68,21 +68,25 @@ import java.util.Locale
 import kotlin.math.ceil
 
 @Composable
-fun FootprintsV3Screen(vm: AppViewModel, onOpenCraving: () -> Unit, onOpenStats: () -> Unit) {
+fun FootprintsV3Screen(vm: AppViewModel, onBack: () -> Unit, onOpenCraving: () -> Unit, onOpenStats: () -> Unit) {
     val today = vm.repository.today(vm.now)
     val todayStr = today.toString()
     var tab by rememberSaveable { mutableIntStateOf(0) }
-    var monthText by rememberSaveable { mutableStateOf(YearMonth.from(today).toString()) }
-    var selectedDate by rememberSaveable { mutableStateOf(todayStr) }
+    var selectedDate by rememberSaveable { mutableStateOf(vm.selectedDate ?: todayStr) }
+    androidx.compose.runtime.LaunchedEffect(Unit) { vm.selectedDate = null }
+    var monthText by rememberSaveable { mutableStateOf(selectedDate.take(7)) }
     val month = runCatching { YearMonth.parse(monthText) }.getOrDefault(YearMonth.from(today))
     var query by rememberSaveable { mutableStateOf("") }
     var filter by rememberSaveable { mutableStateOf("全部") }
-    var editingCheckin by remember { mutableStateOf(false) }
+    val firstDate = remember(vm.dataRevision) {
+        vm.repository.getQuitSessions().minOfOrNull { vm.repository.dateAt(it.startTs) } ?: todayStr
+    }
+    var editingCheckin by rememberSaveable { mutableStateOf(false) }
     var editingCraving by remember { mutableStateOf<CravingItem?>(null) }
     val wide = LocalConfiguration.current.screenWidthDp >= 840
 
     Column(modifier = Modifier.fillMaxSize().statusBarsPadding().padding(horizontal = 20.dp)) {
-        V3TopBar(title = "足迹", subtitle = "记过的，都算数。")
+        com.quitsmook.app.ui.v4.V4TopBar("全部记录", onBack = onBack)
         Spacer(Modifier.height(4.dp))
         SegmentedControl(options = listOf("日历", "日记", "烟瘾"), selectedIndex = tab, onSelected = { tab = it })
         Spacer(Modifier.height(10.dp))
@@ -94,7 +98,10 @@ fun FootprintsV3Screen(vm: AppViewModel, onOpenCraving: () -> Unit, onOpenStats:
                 selectedDate = selectedDate,
                 onSelectDate = { selectedDate = it },
                 onMoveMonth = { monthText = it.toString() },
-                onEdit = { editingCheckin = true },
+                onEdit = {
+                    if (selectedDate in firstDate..todayStr) editingCheckin = true
+                    else vm.notifyUser("只能记录计划开始到今天之间的日期")
+                },
                 wide = wide,
             )
             1 -> DiaryTab(vm = vm, query = query, onQuery = { query = it }, onOpenDay = { date ->
@@ -113,8 +120,7 @@ fun FootprintsV3Screen(vm: AppViewModel, onOpenCraving: () -> Unit, onOpenStats:
         }
     }
     if (tab == 0 && editingCheckin) {
-        val existing = vm.repository.getCheckin(selectedDate)
-        V3QuickCheckinSheet(vm, selectedDate, existing, onDismiss = { editingCheckin = false }, onSaved = { editingCheckin = false })
+        com.quitsmook.app.ui.coast.CountSheet(vm, selectedDate, false, { editingCheckin = false })
     }
     editingCraving?.let { item ->
         CravingSheet(

@@ -29,6 +29,30 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
 
     var badgeToast by mutableStateOf<BadgeStatus?>(null)
 
+    val content by lazy { com.quitsmook.app.data.CoastContent.get(getApplication<Application>()) }
+    var selectedDate: String? = null
+    var notice by mutableStateOf<Notice?>(null)
+    data class Notice(val text: String, val change: QuitRepository.Change? = null, val ends: Long)
+
+    fun notifyUser(message: String, change: QuitRepository.Change? = null) {
+        notice = Notice(message, change, android.os.SystemClock.elapsedRealtime() + if (change == null) 3500 else 7000)
+    }
+
+    fun finishDay(result: Result<QuitRepository.Change>, message: (AppSnapshot) -> String): Boolean {
+        val change = result.getOrElse { notifyUser(it.message ?: "记录未保存"); return false }
+        refresh()
+        val award = badgeToast
+        badgeToast = null
+        notifyUser(award?.let { "获得徽章 · " + it.def.title } ?: message(snapshot), change)
+        return true
+    }
+
+    fun toggleFavorite(id: String) {
+        val ids = snapshot["coastFavorites"].split(',').filter(String::isNotBlank).toMutableSet()
+        if (!ids.add(id)) ids.remove(id)
+        putExtra("coastFavorites", ids.joinToString(","))
+    }
+
     var pendingRoute by mutableStateOf<String?>(null)
 
     var growthPeakDays by mutableIntStateOf(0)
@@ -50,7 +74,8 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         val old = snapshot.updatedAt
         val anchorNowReached = snapshot.overview.anchor > old && current >= snapshot.overview.anchor
         val dateChanged = repository.today(current) != repository.today(old)
-        if (current - old >= 20L || anchorNowReached || dateChanged) refresh()
+        val crossed = snapshot.badges.any { it.def.key == "elapsed" && !it.unlocked && current - snapshot.overview.anchor >= it.target }
+        if (crossed || current < old || current - old >= 60L || anchorNowReached || dateChanged) refresh()
     }
 
     fun refresh(showBadgeToast: Boolean = true) {
@@ -58,6 +83,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         val previous = snapshot
         runCatching { growthPeakDays = repository.updateGrowthPeak(now) }
         val next = repository.loadSnapshot(now)
+        if (!next.ready) { badgeToast = null; notice = null }
         if (showBadgeToast && previous.ready && next.ready && next.freshBadges.isNotEmpty()) {
             badgeToast = next.freshBadges.first()
         }

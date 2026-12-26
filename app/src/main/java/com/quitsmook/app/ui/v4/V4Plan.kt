@@ -97,9 +97,9 @@ fun V4PlanScreen(vm: AppViewModel, onBack: () -> Unit) {
         )
 
         Spacer(Modifier.height(26.dp))
-        V4SectionLabel("估算基准")
+        V4SectionLabel(if (snapshot.estimatesEnabled) "估算基准" else "开启估算（可选）")
         Spacer(Modifier.height(5.dp))
-        Text("只用来估算少吸支数和省下的钱，不会改写已经发生的记录。", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(if (snapshot.estimatesEnabled) "新基准从现在起生效，不改写之前的估算。" else "以下为示例值。确认后才从计划开始估算少吸和节省。", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Spacer(Modifier.height(11.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             QuitTextField(daily, { daily = it.filter(Char::isDigit).take(3); error = null }, label = "每天抽", suffix = "支", keyboardType = KeyboardType.Number, modifier = Modifier.weight(1f))
@@ -108,7 +108,6 @@ fun V4PlanScreen(vm: AppViewModel, onBack: () -> Unit) {
         Spacer(Modifier.height(9.dp))
         QuitTextField(price, { price = it.filter { c -> c.isDigit() || c == '.' }.take(9); error = null }, label = "每包价格", suffix = "元", keyboardType = KeyboardType.Decimal)
         Spacer(Modifier.height(9.dp))
-        QuitTextField(motivation, { if (it.length <= 120) motivation = it }, label = "写给想抽烟时的自己（可选）", singleLine = false, minLines = 2)
         error?.let { Spacer(Modifier.height(8.dp)); Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
         Spacer(Modifier.height(12.dp))
         Button(
@@ -118,10 +117,10 @@ fun V4PlanScreen(vm: AppViewModel, onBack: () -> Unit) {
                 else {
                     val result = vm.saveSettings(
                         mapOf(
+                            "estimateEnabled" to true,
                             "dailyCigarettes" to d,
                             "cigarettesPerPack" to n,
                             "pricePerPack" to p,
-                            "personalMotivation" to motivation.trim(),
                         ),
                     )
                     if (result.isSuccess) { error = null; note = "计划基准已保存。"; Toast.makeText(context, "已保存", Toast.LENGTH_SHORT).show() }
@@ -130,7 +129,20 @@ fun V4PlanScreen(vm: AppViewModel, onBack: () -> Unit) {
             },
             modifier = Modifier.fillMaxWidth().height(52.dp),
             shape = RoundedCornerShape(18.dp),
-        ) { Text("保存基准", fontWeight = FontWeight.SemiBold) }
+        ) { Text(if (snapshot.estimatesEnabled) "保存基准" else "确认并开启估算", fontWeight = FontWeight.SemiBold) }
+
+        Spacer(Modifier.height(24.dp))
+        QuitTextField(motivation, { if (it.length <= 120) motivation = it }, label = "写给想抽烟时的自己（可选）", singleLine = false, minLines = 2)
+        Spacer(Modifier.height(10.dp))
+        OutlinedButton(
+            onClick = {
+                vm.saveSettings(mapOf("personalMotivation" to motivation.trim()))
+                    .onSuccess { vm.notifyUser(if (motivation.isBlank()) "已清除给自己的话" else "已保存给自己的话") }
+                    .onFailure { vm.notifyUser(it.message ?: "请再试一次") }
+            },
+            enabled = motivation.trim() != snapshot.personalMotivation,
+            modifier = Modifier.fillMaxWidth().height(48.dp)
+        ) { Text("保存给自己的话") }
 
         Spacer(Modifier.height(28.dp))
         Surface(shape = RoundedCornerShape(24.dp), color = palette.accentContainer, contentColor = palette.onAccentContainer, modifier = Modifier.fillMaxWidth()) {

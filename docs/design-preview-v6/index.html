@@ -1,0 +1,829 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; connect-src 'none'">
+<title>QuitSmoke · 海岸｜离线交互原型</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{font:15px/1.5 "Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;color:#143740;--ink:#113743;--sub:#58737b;--teal:#007d73;--pale:#e0f5ef;--card:#fff;--base:#f3f7f7;--soft:#edf3f4;--line:#e5edee;--warm:#b85025;--gold:#ffae41;--shade:0 3px 12px #16374308,0 1px 2px #16374305}
+body{margin:0;background:radial-gradient(ellipse at 65% 46%,#f7f9f6 0%,#ecf3f3 55%,#dfeced);min-height:100dvh}
+button,input,select,textarea{font:inherit;color:inherit;border:0;min-width:0}
+button,select{cursor:pointer;background:none;padding:0;touch-action:manipulation}
+button{display:inline-flex;align-items:center;justify-content:center;gap:7px;font-weight:600;transition:transform .15s,filter .15s}
+button:active{transform:scale(.97)}button:disabled{opacity:.45;cursor:default}
+@media(hover:hover){button:hover,select:hover{filter:brightness(.96)}}
+:focus-visible{outline:3px solid #039ffe;outline-offset:-3px}
+h1,h2,h3,p{margin:0}h1{font-size:27px;letter-spacing:-1px}h2{font-size:19px}h3{font-size:16px}small,.small{font-size:12px;color:var(--sub);font-weight:400}p{color:var(--sub);font-size:14px;line-height:1.7}
+svg{display:block;flex-shrink:0} .ico{vertical-align:middle;display:inline-block}
+.row,.line,.actions,.seg{display:flex;align-items:center;gap:9px}.line{justify-content:space-between}.fill,.actions>*{flex:1;min-width:0}.left{text-align:left}.center{text-align:center}.mt{margin-top:14px}.space{margin-top:24px}.stack{display:grid;gap:12px}.stack>*{min-width:0}
+.num,.big,.wbig,.counter,.countdown{font-family:"Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.04em;font-weight:650}
+.muted{color:var(--sub)}.accent{color:var(--teal)}.warm{color:var(--warm)}
+header{padding:0 4vw;height:74px;max-width:1550px;margin:auto;position:relative;z-index:2}
+.brand{font:700 21px "Segoe UI",sans-serif;letter-spacing:-.9px;gap:10px}.brand span{font:600 11px "Segoe UI";letter-spacing:.4px;padding:3px 7px;border:1px solid #aac2c5;color:#517079;border-radius:7px}
+.tool,select,.round{border-radius:14px;background:#ffffffb8;padding:0 14px;height:40px;box-shadow:0 1px 4px #25474408;font-size:14px}
+select{font-weight:600;padding-right:8px} .tool.dark{background:#173f49;color:#fff}
+.round{width:40px;padding:0;border-radius:50%;flex-shrink:0}.desk{height:calc(100dvh - 74px);min-height:630px;display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative}
+#stage{display:flex;align-items:center;gap:108px;width:872px;height:840px;flex:none;transform:scale(var(--scale,1));transform-origin:center;margin-bottom:20px}
+#device{height:824px;width:406px;background:#16282e;border:2px solid #45565b;padding:6px;border-radius:49px;box-shadow:inset 0 0 0 1px #0c2028,0 34px 60px -18px #10384247,0 8px 18px #13363b16;position:relative;flex:none}
+#phone{background:var(--base);border-radius:41px;height:100%;overflow:hidden;position:relative;color:var(--ink);isolation:isolate;container-type:size}
+.night{color-scheme:dark;--ink:#f2faf9;--sub:#adc2c6;--teal:#64e1c9;--base:#10252d;--card:#1c3640;--soft:#28454e;--pale:#1c484a;--line:#2c4750;--warm:#ffac80;--shade:none}
+#status{position:absolute;top:0;left:0;right:0;height:36px;padding:3px 25px 0;z-index:6;pointer-events:none;font:600 14px "Segoe UI";background:var(--base)}
+#status.clear{background:none}#status:after{content:"";background:#11232c;border-radius:50%;width:12px;height:12px;position:absolute;left:calc(50% - 6px);top:14px}
+#view{position:absolute;inset:36px 0 0;overflow:auto;scrollbar-width:none;overscroll-behavior:contain}
+#view.home,#view.full{top:0}#view.home{overflow:hidden}
+#nav{position:absolute;bottom:0;width:100%;background:var(--card);border-top:1px solid var(--line);height:83px;display:flex;padding:4px 12px 16px;z-index:2}
+#nav:empty{display:none}#nav button{flex:1;flex-flow:column;gap:2px;color:var(--sub);font-size:12px}
+#nav .active{color:var(--teal);font-weight:700}#nav span{height:31px;width:56px;display:grid;place-items:center;border-radius:30px}#nav .active span{background:var(--pale)}
+#gesture{position:absolute;width:108px;height:4px;border-radius:10px;background:currentColor;opacity:.75;bottom:7px;left:calc(50% - 54px);z-index:9;pointer-events:none}
+.pad{padding:10px 18px 34px}.tabs{padding-bottom:106px}
+.card{overflow-wrap:anywhere;display:block;background:var(--card);width:100%;padding:17px;border-radius:22px;box-shadow:var(--shade);text-align:left}
+.card.flush{padding:0 16px}.card>*+*{margin-top:10px}.card.flush>*+*{margin:0;border-top:1px solid var(--line)}
+.primary,.secondary,.ghost,.help{border-radius:16px;min-height:50px;padding:10px 14px;font-size:16px;font-weight:650}
+.primary{color:white;background:#008477}.secondary{background:var(--soft);color:var(--ink)}.ghost{color:var(--teal);font-size:14px;min-height:44px;padding:6px}
+.wide{width:100%}.help{background:linear-gradient(110deg,#ff9856,#ff7950);color:#412119;box-shadow:0 6px 15px #f6885129;font-size:18px;gap:10px}
+.hero{position:relative;isolation:isolate;height:44%;min-height:288px;padding:45px 22px 0;overflow:hidden;background:#bbeaf5;color:#103d50}
+.art{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+.night .art,.night.art{filter:brightness(.54) saturate(.9) hue-rotate(22deg)}.night .hero,.night .scenic{color:#fff}
+.hero h1{font-size:26px}.date{font-size:14px;font-weight:500;margin-left:3px;opacity:.82}
+.hero .round{background:#ffffff92;color:#164558}
+.hero-label{font-size:15px;font-weight:600;margin-top:clamp(14px,3.2cqh,32px);gap:6px}
+.counter{display:flex;align-items:baseline;gap:6px;line-height:1.14;margin-top:3px;white-space:nowrap}
+.big{font-size:clamp(63px,19cqw,80px);font-weight:640;line-height:1.08;letter-spacing:-.065em;margin-left:-3px}
+.clock{font-size:27px;letter-spacing:-.035em;font-weight:600}.unit{font-size:18px;font-weight:600;margin-right:5px;letter-spacing:0}
+.target{font-size:13px;gap:5px;margin-top:8px;color:#16485b;background:#ffffffb0;padding:6px 10px;border-radius:30px}
+.homepage{height:100%;padding-bottom:83px;display:flex;flex-direction:column}
+.hero{flex:1;height:auto}.homebody{padding:0 16px 17px;margin-top:-34px;position:relative;gap:14px;display:grid}
+.stats{display:flex;align-items:center;padding:17px 0;box-shadow:0 6px 20px #102d4310}
+.stats>*{flex:1;display:block;margin:0;text-align:center}.stats>*+*{border-left:1px solid var(--line)}
+.stats .row{font-size:13px;justify-content:center;gap:5px;font-weight:500;color:var(--sub)}
+.stats strong{font-size:26px;display:block;margin-top:5px;line-height:1.2}.stats small{font:500 13px "Microsoft YaHei";color:var(--ink);margin-left:4px;letter-spacing:0}
+.daily{padding:16px 17px 17px}.daily h2{font-size:18px}.daily .line>button,.link{color:var(--teal);gap:2px;font-size:13px;min-height:28px}
+.week{display:grid;grid-template-columns:repeat(7,1fr);margin:12px -4px 16px}
+.week button{flex-direction:column;gap:6px;font-weight:400}
+.dot{border-radius:50%;width:30px;height:30px;background:var(--soft);display:inline-grid;place-items:center;color:var(--sub);font:600 13px "Segoe UI"}
+.dot.yes{background:var(--pale);color:var(--teal)}.dot.smoke{color:var(--warm);background:#ff975020}.dot.now{outline:1.6px dashed var(--teal);outline-offset:-1px;color:var(--teal);background:transparent}
+.dot.now.yes{background:#008477;color:white;outline:none}.dot.now.smoke{outline:1px solid var(--warm);color:var(--warm)}
+.daily .actions>*:first-child{flex:1.35}.homebody .help{height:62px;position:relative;border-radius:20px}.homebody .help .arrow{position:absolute;right:20px}
+@container (height < 758px){
+ .hero{padding-top:38px;min-height:242px}.hero-label{margin-top:9px}.big{font-size:58px}.target{margin-top:2px}.homebody{gap:10px;padding-bottom:12px}.stats{padding:12px 0}.daily{padding:12px 15px}.week{margin:7px -4px 11px}.homebody .help{height:54px}.homepage{padding-bottom:74px}#nav{height:74px}
+}
+@container (height < 656px){#view.home{overflow:auto}.homepage{min-height:651px}#status.clear{background:var(--base)}}
+@container (width < 360px){.hero{padding-left:16px;padding-right:16px}.clock{font-size:23px}.homebody{padding-inline:10px}.stats strong{font-size:22px}.big{font-size:54px}.daily h2{font-size:16px}}
+
+/* Desktop and home screen widgets */
+aside{width:358px;color:#153943;flex:none}aside h2{font-size:22px;letter-spacing:-.5px}aside .round{width:36px;height:36px}
+.on{background:#163f49;color:#fff}
+#widgets,.samples{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 18px;margin-top:22px}
+.span{grid-column:1/-1}.caption{display:flex;align-items:center;justify-content:center;font-size:13px;gap:9px;color:#4a6870;margin-top:10px;font-weight:500}.caption span{font:500 12px "Segoe UI";color:#668288}
+.widget{isolation:isolate;display:block;overflow:hidden;position:relative;width:100%;height:170px;text-align:left;border-radius:27px;padding:17px;background:var(--card);color:var(--ink);box-shadow:0 9px 21px -6px #1536451a,0 1px 2px #15364509;container-type:inline-size}
+.scenic{color:#0e3e52;background:#bce7f5}.wtitle{font-size:14px;gap:6px;display:flex;align-items:center;font-weight:600}
+.wbig{font-size:42px;line-height:1.15;display:block;margin:6px 0 0}.wbig small{font:600 14px "Microsoft YaHei";color:inherit;letter-spacing:0;margin-left:5px}
+.widget .num{font-size:17px}.radar{background:linear-gradient(125deg,#145760,#083440);color:white}.night .radar{background:#0e2732}
+.bars{display:flex;align-items:flex-end;gap:7px;height:54px;margin-top:8px}.bars i{border-radius:5px;flex:1;background:#64dec0;min-height:4px}
+.radar .wtitle{color:#bef4e7}.widget.summary{padding:19px 20px;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:7px}.summary strong{font-size:31px;line-height:1.1}.summary .num{font-size:21px}
+.wfoot{display:flex;align-items:center;position:absolute;bottom:13px;left:14px;right:14px;gap:12px;font-size:13px;font-weight:600;border-radius:15px;background:var(--card);color:var(--ink);padding:10px 13px;justify-content:space-between}
+.quick{display:flex;align-items:center;gap:10px;padding:12px;height:80px}.quick>*{font-size:15px;padding:8px;min-height:54px;box-shadow:none;border-radius:18px;flex:1;white-space:nowrap}
+aside .foot{font-size:13px;justify-content:center;margin-top:28px;color:#547078}.samples{gap:14px;margin-top:10px}.samples .widget{border:1px solid var(--line)}
+/* Secondary screens */
+.back{position:sticky;top:0;z-index:1;display:grid;grid-template-columns:42px auto 42px;align-items:center;text-align:center;background:var(--base);padding:4px 10px 8px}.back button,.plain{width:42px;height:42px;border-radius:50%}.back h2{font-size:18px}
+.item{display:flex;width:100%;justify-content:flex-start;gap:12px;min-height:61px;padding:11px 0;text-align:left;font-weight:600}.item small{display:block;font-size:13px}.item>.ico:last-child,.arrow{opacity:.65}
+.iconbox{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:12px;background:var(--pale);color:var(--teal);flex-shrink:0}
+.section{margin:20px 0 9px 3px;font-size:14px;color:var(--sub)}
+.progress{height:7px;border-radius:8px;overflow:hidden;background:var(--soft)}.progress b{height:100%;border-radius:9px;display:block;background:#13ae98}
+.switch{position:relative;width:44px;height:26px;border-radius:20px;background:#92a6a9;flex:none}.switch:after{content:"";background:#fff;border-radius:20px;width:20px;height:20px;position:absolute;left:3px;top:3px}.switch.checked{background:#008477}.checked:after{left:21px}
+.seg{padding:4px;background:var(--soft);border-radius:14px;gap:2px}.seg button{flex:1;min-height:38px;font-size:14px}.seg .sel{background:var(--card);border-radius:11px;box-shadow:var(--shade);color:var(--teal)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chips button{padding:9px 14px;border-radius:30px;background:var(--soft);font-size:14px}.chips button.sel{background:var(--pale);color:var(--teal);box-shadow:inset 0 0 0 1px currentColor}
+input,textarea{font-size:16px;border-radius:12px;padding:11px;width:100%;background:var(--soft)}label{display:block;color:var(--sub);font-size:14px}label input,label textarea{margin-top:6px;color:var(--ink)}textarea{resize:vertical}
+.grid7{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;row-gap:5px}.grid7 button{height:38px}.chosen .dot{outline:2px solid var(--teal);outline-offset:2px}
+.prizes{display:grid;grid-template-columns:repeat(3,1fr);gap:14px 4px}.prizes button{flex-direction:column;font-size:13px}.medal{display:grid;place-items:center;width:66px;height:70px;color:#975620;background:linear-gradient(140deg,#ffebaa,#ffae51);clip-path:polygon(50% 0,95% 23%,95% 77%,50% 100%,5% 77%,5% 23%)}.locked{color:var(--sub);background:var(--soft)}
+#veil{position:absolute;inset:0;background:#08242f66;z-index:7;display:flex;align-items:flex-end}#veil:empty,#toast:empty{display:none}
+.sheet{border-radius:28px 28px 0 0;background:var(--card);padding:12px 20px 30px;width:100%;max-height:93%;overflow:auto;scrollbar-width:none;animation:up .2s ease-out}
+.sheet .stack{gap:15px}.sheet .stack+.primary{margin-top:18px}
+#toast{position:absolute;z-index:10;left:14px;right:14px;bottom:92px;border-radius:17px;padding:9px 14px;background:#113b43;color:#fff;box-shadow:0 8px 18px #0b34332b;font-size:14px;animation:up .2s ease-out;min-height:53px}#toast button{color:#88f6de;min-height:36px;white-space:nowrap}
+@keyframes up{from{transform:translateY(18px);opacity:.2}}
+.calm{min-height:100%;position:relative;isolation:isolate;background:linear-gradient(#103447,#08625f);color:#fff;padding:42px 22px 32px;display:flex;flex-direction:column;text-align:center;justify-content:space-between;gap:15px}
+.calm p{overflow-wrap:anywhere}.calm p,.calm small{color:#c0dfdd}.calm .primary{background:#b1f5de;color:#0a4346}.calm .secondary{background:#ffffff1a;color:#fff}.calm .ghost{color:#fff}
+.orb{width:min(54cqw,28cqh);aspect-ratio:1;display:grid;place-items:center;align-content:center;margin:25px auto;position:relative;border-radius:50%;background:#82f1db10}
+.orb:before,.orb:after{content:"";position:absolute;inset:-9%;border-radius:50%;border:1px solid #96e8ce55;animation:wave 7s infinite ease-in-out}.orb:after{inset:-16%;animation-delay:1.1s;opacity:.6}
+.orb svg{position:absolute;inset:0;transform:rotate(-90deg)}.countdown{font-size:48px}
+@keyframes wave{50%{transform:scale(.88);opacity:.4}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+dialog{color:#143740;background:#f7faf9;border:0;padding:0;border-radius:25px;width:min(740px,95vw);max-height:90dvh;overscroll-behavior:contain}dialog::backdrop{background:#102d3980;backdrop-filter:blur(6px)}dialog .line{background:#f7faf9;position:sticky;top:0;padding:17px 24px;border-bottom:1px solid #dae7e6}article{padding:0 24px 28px}article{overflow-wrap:anywhere}article p+p{margin-top:10px}article h3{margin:22px 0 6px;color:#007568}article p{color:#35545c;line-height:1.9}
+@media(max-width:760px){
+ header,aside,#gesture,#status{display:none!important}.desk,#stage,#device,#phone{height:100dvh;width:100%;min-height:0;transform:none;margin:0;padding:0;border:0;border-radius:0}
+ #view{top:env(safe-area-inset-top)}.hero{padding-top:max(18px,env(safe-area-inset-top))}.calm{padding-top:max(16px,env(safe-area-inset-top))}#nav{padding-bottom:max(8px,env(safe-area-inset-bottom))}
+}
+
+/* Feedback is placed over the panorama, clear of both daily actions. */
+#view.home~#toast{top:auto;bottom:var(--signal,490px);left:16px;right:16px;padding:10px 13px;background:#0d3742f5}
+
+@container (height < 656px){#view.home~#toast{top:12px;bottom:auto}}
+@keyframes confirm{0%{transform:scale(.75)}40%{transform:scale(1.12);box-shadow:0 0 0 7px #35c7aa26}100%{transform:scale(1)}}
+@keyframes brighten{25%{transform:translateY(-4px) scale(1.13);color:var(--teal)}}
+.affirm .now.yes,.affirm .now.smoke{animation:confirm .55s ease-out}
+.affirm .stats button:last-child strong{animation:brighten .8s ease-out}
+.widget.scenic:not(.summary){display:flex;align-items:flex-start;justify-content:flex-start;flex-direction:column;gap:0;padding:14px 15px}
+.widget.scenic:not(.summary) .wbig{line-height:1.06;margin:6px 0 2px}
+.widget.scenic:not(.summary) .num{font-size:15px}
+.widget.scenic:before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 5% 24%,#e6f8ff99,transparent 68%);z-index:-1}
+.night .widget.scenic:before,.night.widget.scenic:before{background:linear-gradient(120deg,#032437db,transparent)}.widget.scenic.night{color:white}.widget .wbig{white-space:nowrap}.widget.scenic .wtitle{white-space:nowrap}
+.widget.scenic:not(.night){--ink:#113743;--card:#fff;--teal:#007d73;color:#113743}
+.widget:not(.night) .art{filter:none}
+.widget.quick:not(.night),.widget.goal:not(.night){--ink:#113743;--sub:#58737b;--card:#fff;--soft:#edf3f4}
+.night .hero:after{content:"";position:absolute;inset:0;background:linear-gradient(125deg,#072139a6,transparent 80%);z-index:-1}
+@container (width < 360px){.samples .widget{padding:12px}.samples .widget.quick{padding:9px;gap:5px}.samples .quick>*{font-size:13px}.wfoot{font-size:12px;gap:3px;padding:10px}.wfoot .row{gap:0}}
+@container (width > 455px){.homepage,.pad,.back,.sheet,.calm{max-width:480px;margin-inline:auto}.hero{background:var(--base)}.hero .art{background:#bce7f5}}
+#view.home .hero-label{margin-top:clamp(12px,2.1cqh,22px)}
+@container (height < 758px){#view.home .hero-label{margin-top:9px}}
+#view.home .target{margin-top:5px}
+#toast button{padding-inline:2px}
+@media(max-width:760px) and (max-height:655px){.homepage{min-height:634px}.homebody{padding-bottom:8px}}
+@media(max-width:760px) and (min-height:880px){.hero{padding-top:5vh}#view.home .hero-label{margin-top:4vh}}
+
+/* Two progress entries stay in thumb reach without displacing the help action. */
+.gains{border-radius:22px;background:var(--card);box-shadow:var(--shade)}
+.gains .stats{padding:12px 0;box-shadow:none}
+.pair{display:grid;grid-template-columns:1fr 1fr;margin:0 10px;padding:9px 0;gap:8px;border-top:1px solid var(--line)}
+.pair button{border-radius:14px;height:54px;gap:7px;padding:0 8px;background:#fff5df;color:#784519;font-size:13px;line-height:1.5;text-align:left}
+.pair button:last-child{background:#e4f6f1;color:#085f5c}
+.pair small{display:block;color:inherit;font-weight:400;opacity:.88;font-size:11px}
+.pair button>.ico{margin-left:auto;width:13px}.healthicon{display:grid;place-items:center;background:#118982;color:white;border-radius:50%;width:32px;height:32px}
+.night .pair button:first-child{background:#4b3930;color:#ffe0ab}.night .pair button:last-child{background:#164745;color:#a7f6de}
+.coin{display:inline-grid;place-items:center;position:relative;width:var(--m);height:var(--m);color:white;flex:none;border-radius:50%;background:linear-gradient(140deg,#fff9 0%,transparent 48%,#0001 49%,transparent 100%),var(--tone);border:2px solid color-mix(in srgb,var(--tone),white 36%);box-shadow:inset 0 0 0 2px #ffffff66,0 3px 0 color-mix(in srgb,var(--tone),black 18%)}
+.coin b{position:absolute;right:-3px;top:-6px;font-size:calc(var(--m)*.33);color:#ffcb54;text-shadow:0 0 2px #fff}
+.notyet{color:var(--sub);background:var(--soft);border-color:var(--line);box-shadow:inset 0 0 0 3px var(--card)}.notyet b{display:none}
+.prizes{row-gap:20px}.prizes button{gap:3px}.prizes .coin{margin:4px 0 15px}.coin em{position:absolute;top:85%;border-radius:5px;min-width:82%;padding:1px 5px;font:600 10px/1.6 "Segoe UI","Microsoft YaHei";background:color-mix(in srgb,var(--tone),black 25%);color:#fff;white-space:nowrap}.notyet em{color:var(--sub);background:var(--soft)}.coin.rank1{border-radius:38%}.coin.rank2{border-radius:50% 50% 40% 40%}.coin.rank3{border-radius:30%}.coin.rank3:not(.notyet){outline:2px solid #ebbe66;outline-offset:2px}
+ .pair button>span:not(.coin){white-space:nowrap}.pair button{gap:6px}.pair small{font-size:11.5px}.pair button>.ico{width:12px}
+ @container (width < 382px){.pair button>.ico{display:none}.pair button{justify-content:flex-start;padding-inline:7px}.pair small{font-size:11px}}
+ @container (width < 340px){.pair button{gap:4px}.pair button>span.coin,.pair .healthicon{transform:scale(.85)}.pair button{padding:0 3px}.pair small{font-size:10.5px}}
+ .morning{display:flex;flex-direction:column;gap:10px;text-align:left;align-items:flex-start;justify-content:center}.morning h3{font-size:16px}.morning p{font-size:13px}.morning:not(.night){color:#12473f;background:linear-gradient(155deg,#feffff,#d0f4ec);--sub:#416761}.morning.night{background:#103c3c}.morning .wtitle{font-size:13px}.morning .iconbox{width:38px;height:38px}
+ .calm .readingLink{min-height:38px}
+.sash{background:linear-gradient(112deg,#1b4146,#136357);color:#fff;padding:17px 20px;border-radius:21px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.sash h1{font-size:38px}.sash h1 span,.sash small{color:#c7ede1}.sash h1 span{font-size:18px}
+.sea{background:linear-gradient(115deg,#116456,#177a88);min-height:104px}.sea h2{margin:5px 0}
+.filters{display:flex;flex-wrap:wrap;gap:7px;margin:14px 0}.filters button{padding:7px 11px;font-size:13px;border-radius:20px;background:var(--card);color:var(--sub)}.filters button.picked{color:white;background:#00786e}
+.fine{font-size:13px;margin:10px 0 14px}.track{background:var(--soft);color:var(--sub);width:32px;height:32px;display:grid;place-items:center;border-radius:50%}.track.lit{background:#008477;color:white}
+.reading p{font-size:16px;line-height:1.9;margin:10px 0 12px;color:var(--ink)}
+.reading h2{font-size:22px}.reading .intro,.alert{padding:13px 15px;border-radius:16px;background:var(--pale);color:var(--teal)}
+.alert{background:#ff8d4617;color:var(--warm)}.alert p{color:var(--ink);margin-top:4px}
+.refs{overflow-wrap:anywhere;font-size:13px;color:var(--sub)}.refs summary{cursor:pointer;padding:8px 0}.refs p{margin-top:5px}
+#matches input,#query{background:var(--card)}.item span{overflow-wrap:anywhere}
+.homebody{gap:11px;padding-bottom:14px}.homepage .hero{padding-top:37px;min-height:235px}
+#view.home .hero-label{margin-top:9px}.homepage .big{font-size:62px}.homepage .target{padding:4px 9px}.daily .week{margin:7px -4px 12px}.daily{padding:12px 16px 14px}
+.calm .orb{width:min(46cqw,23cqh);margin:14px auto}.calm .readingLink{color:#c6ffee;font-size:14px}
+@container (height < 758px){.pair{padding:7px 0}.pair button{height:49px}.homepage .big{font-size:52px}.homepage .hero{padding-top:16px}.homebody{gap:8px;padding-bottom:10px}.daily{padding:10px 13px}.daily .week{margin:6px -4px 9px}.gains .stats{padding:10px 0}}
+@container (height < 680px){.homepage{min-height:631px}#view.home{overflow:auto}.homepage .hero{padding-top:10px;min-height:199px}.homepage .big{font-size:46px}.homepage .hero-label{margin-top:4px!important}.daily .week button{gap:3px}.daily .week .dot{width:25px;height:25px}.pair button{height:45px}.gains .stats strong{font-size:21px}.gains .stats{padding:7px 0}.gains .pair{padding:6px 0}.daily .actions button{min-height:44px}.daily{padding-block:8px}.homepage .target{font-size:12px}}
+@container (width < 355px){.pair button{padding:0 5px;font-size:12px;gap:5px}.pair>.ico:last-child{display:none}.pair{margin:0 6px}.gains .stats .row{font-size:12px}.calm .countdown{font-size:39px}}
+@media(max-width:760px) and (min-height:758px){.homepage .hero{padding-top:max(20px,env(safe-area-inset-top))}}
+.widget.medalwidget:not(.night){background:linear-gradient(140deg,#fff8e4,#ffe3ad);color:#713e12;--sub:#854e1b}.widget.medalwidget.night{background:#493323;color:#fff4d8;--sub:#ffdfa8}
+.widget.morning{position:relative;isolation:isolate}.widget.morning:after{content:"";position:absolute;z-index:-1;bottom:-56px;right:-52px;width:130px;height:130px;border:1px solid currentColor;opacity:.1;box-shadow:0 0 0 10px transparent,0 0 0 11px currentColor,0 0 0 22px transparent,0 0 0 23px currentColor;border-radius:50%}
+@container (width < 355px){.samples .morning{padding:10px}.morning h3{font-size:14px}.morning p{font-size:12px}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="defs"></defs></svg>
+<header class="line">
+ <div class="row brand"><svg viewBox="0 0 40 40" width="38" height="38"><rect width="40" height="40" rx="13" fill="#057f78"/><path fill="white" d="M21 6 9 24q6-2 12 0M23 12v12h8M6 28q4-3 13-1t15-1q-3 8-13 5T6 28"/></svg>QuitSmoke <span>V6</span></div>
+ <div class="row"><select aria-label="切换演示场景" id="scenes"><option value="normal">日常体验</option><option value="first">首次使用</option><option value="plan">准备出发</option><option value="slip">刚抽了一支</option><option value="end">缓冲结束</option><option value="long">长期坚持</option></select>
+ <button class="tool" data-a="reset">重置场景</button><button class="tool dark" data-a="guide">设计方案 ↗</button></div>
+</header>
+<main class="desk"><div id="stage">
+<section id="device" aria-label="应用模拟器"><div id="phone">
+<div id="status" class="line"></div><div id="view"></div><nav id="nav"></nav><div id="gesture"></div>
+<div id="veil"></div><div id="toast" class="line" role="status"></div>
+</div></section>
+<aside><div class="line"><h2>桌面小组件</h2><div class="row" id="controls"></div></div><div id="widgets"></div><div class="row foot" id="foot"></div></aside>
+</div></main>
+<dialog id="guide"><div class="line"><h2>海岸 · 设计与交互说明</h2><button class="round" data-a="closeguide">✕</button></div><article id="spec"><p>面向现有 Android 2.2.0 的交互提案。先用同目录 index.html 离线体验。桌面右上角可以切换六种场景，右侧的切换图标可轮换预览烟瘾回顾、心愿、徽章和健康。手机窄屏从「我的 → 桌面小组件」体验，从「我的 → 原型工具」切换场景。每个场景单独保存，重置只还原当前演示。浏览器禁用本地存储时仅在本次打开有效。演示数据只用于体验，请勿录入真实隐私。</p>
+<h3>01　先看这三次操作</h3>
+<p>打开「日常体验」，点桌面「今天没抽」。手机上今天的圆点点亮，累计无烟从 11 天变成 12 天，已走过的 12 天 8 小时继续走。若刚好达到新条件，会出现带撤销的徽章反馈。点「撤销」，观察两处一起恢复。漏记不会被当作吸烟，也不会自动填成无烟。</p>
+<p>点「烟瘾来了」，不选强度和诱因，直接进入 3 分钟缓冲。试着立刻点「缓过来了，没抽」。本次演示的累计次数从 16 变成 17，桌面近七日从 9 变成 10。愿意的话再补一个场景。也可以切换到「缓冲结束」体验续时。</p>
+<p>先点「没抽」，再从缓冲页点「还是抽了」，确认 1 支。今日变为吸烟日，计时从这支烟开始，过往无烟日、挺过次数和历史里程碑保留。7 秒内可撤销。超过时间可从日历核对来源。</p>
+<h3>02　首页只回答三件事</h3>
+<p>我走了多久。首屏上方用实时时长说明连续无烟，未满一天只放时分秒。下方只给一个最近目标。计时下方并列徽章馆和健康恢复，分别展示已获数量与最近一枚、当前阶段的参考变化。灯塔、帆船和海平线是辨认应用的固定视觉线索，吸烟后仍保留明亮画面。</p>
+<p>有什么变化。三个可点的数字分别通往估算口径、心愿、烟瘾分布。未授权使用估算基准时替换成累计无烟、开启估算、挺过次数。用户可以一直只用计时和记录。七天轨迹与今天的回答放在一起，点任一天直接定位日历。</p>
+<p>现在能做什么。下方固定为每日记录和暖橙色「烟瘾来了」。橙色只用于即时帮助。底部四个入口对应今天、经历、陪伴、我的。应用内其他主页面点「今天」再点一次就能开始缓冲，桌面快捷组件始终一步到达。</p>
+<h3>03　从第一次打开到一整年</h3>
+<p>首次使用只问开始时间。「现在开始」一按即走，另可选择过去时间或未来出发。不开通知授权弹窗，不要求个人理由、价格、日均量或账号。先恢复备份的入口保留。第一次开启估算才显示习惯选项，三项都有可改的建议值，确认前不显示金额。</p>
+<p>准备期显示出发倒计时，可提前出发、设置提醒、练习缓冲。练习不记入正式结果。到点自动变为进行中，提醒和所有桌面实例同步切换。已有计划的用户升级后直接进今天。</p>
+<p>当天没抽一按完成，当天晚些时候可以改。每日「抽了」默认 1 支，确认即可，必要时才修改支数和最后一支时间。已记录时只显示状态和「修改今天」。改的是当日合计，不能低于已关联的烟瘾吸烟数。低于时给出直达原记录的入口，不能静默扣减。</p>
+<p>缓冲内记录的是这一次新增支数，确认前显示今天合计。关闭面板不写入。结束、退出、锁屏、切后台都不能被自动算成挺过或吸烟。3 分钟是一段可提前退出的陪伴时间，不承诺症状何时消失。再来一轮仍算同一次，只有明确结果才计数。</p>
+<p>长期使用保留近 7 天行为回顾。即使第 100 天再次想抽烟，也能直接开始缓冲。连续时长与累计成绩分开，下一站按 20 分钟、1、6、12、24 小时以及 3、7、14、21、30、60、90、100、180、365 天等推进。大于一年继续给出长期目标，四位天数优先保天数，再收起秒。</p>
+<h3>04　反馈如何产生</h3>
+<p>点击当下，按键立即有按压态。写入成功后才点亮圆点和变更数字，示意动效约 0.5 秒。原生端只在用户主动确认后给予一次轻触感，尊重系统设置。撤销条停留 7 秒，避开打卡和缓冲按钮。写入失败保持原状态和输入，原位给出重试。</p>
+<p>一次记录最多一条反馈。优先顺序为数据出错、撤销、刚达到的里程碑、普通回顾。达到节点只在首次越过时提示，后台错过多个只展示最近一个。新打卡显示累计无烟日，缓过来显示累计次数，抽过则显示今日总数和保留的无烟日。没有历史时显示「从这里继续」。不弹全屏庆祝，不以连续签到作为奖励前提。</p>
+<p>每天，桌面与今天同步七日状态。每周，出现至少 3 次的同一场景才形成一句带次数的事实和一个可选动作。分布页按本地早中晚时段计数，结果少于 3 条不显示百分比。只描述用户记录，不推断因果。无场景不打扰，不用空白图表催人填写。</p>
+<p>本机提醒默认关闭。用户主动开启后再申请权限，每天最多一条，已录当天跳过普通提醒。默认隐藏敏感内容，事件和普通提醒合并。免打扰、星期和事件类型折叠到高级设置，保留原生已有偏好。提醒被系统延迟不改打卡状态。</p>
+<h3>05　七种小组件</h3>
+<p>专注计时 2×2。标题、完整天数、时分秒分行，天空是文字区，灯塔留在右侧。点整块回今天。最小宽度优先去秒，再去插画，保留时长及单位。准备期改为出发倒计时，未建计划显示「开始」。</p>
+<p>无烟概览 4×2。上半部计时，下半部并列少吸、节省和当天状态，点开经历。无基准时改为累计无烟日。隐私模式用「专注时间」和「累计打卡」，金额与支数完全移出布局及朗读内容。空间紧张时先隐藏尾部提示。</p>
+<p>快捷行动 4×1。左侧一键无烟，已记录后改为进入今天的编辑入口。右侧直接进入缓冲。两个命中区独立，桌面没有一碰就记吸烟的按钮。准备期左侧查看计划。真正的桌面上不依赖应用内提示条，打卡后左侧优先短时显示「撤销」，过期变为「已记录」，再次点击可核对。</p>
+<p>心愿进度 2×2。用下一站或当前心愿百分比替代旧成长树缩略图，保留旧 4×2 尺寸作为展开版。没有基准时不报金额。隐私开启只保留进度，始终隐藏心愿名称和个人理由。点开进入心愿。原型右上方切换图标可在心愿与回顾间切换。</p>
+<p>烟瘾回顾 2×2。数字显示近 7 天实际挺过次数，柱从左到右对应六天前到今天，零值画短底线。点开分布。不同于首页的累计次数。原生朗读补齐每天日期与次数，隐私时省去场景和烟瘾字样。</p>
+<p>徽章收藏和健康恢复各占 2×2。前者显示最近徽章与收藏数量，后者只放一条当前阶段的参考变化与时间范围，点开看完整依据。隐私时都改为中性标题，健康摘要只保留入口。组件切换只属于演示台，正式版通过桌面选择器独立添加。</p>
+<p>桌面选择器预览不包含个人内容。浅深色、跟随系统、隐私按实例设置。演示中为了并排检验，控制区统一切换整组。保存、撤销、跨日、开机、改时区、恢复备份和尺寸变化时重绘。秒数交给系统计时控件，不每秒启动后台任务。</p>
+<h3>06　经历和我的</h3>
+<p>经历按累计无烟、近七天烟瘾、里程碑、心愿、身体感受排序。日历、日记、烟瘾共用一个「全部记录」页。月历可补记，点烟瘾可补标签和纠错。健康页提供 16 个时间节点、33 个专题与个人感受，具体时间指人群研究中的大致阶段。每条均可查看来源，不显示个人恢复百分比。</p>
+<p>我的放无烟计划、组件、全屏计时、提醒、外观、备份与恢复。取消「更多工具」杂项层。原有 60 枚徽章按 7 类展示，优先看已得和快达成的。原有成长记录保留在历史，心愿保留多目标数据，只露当前目标。详细热力图和旧记录高级字段放在统计及编辑详情里。原呼吸练习保留为缓冲中的可选动作。</p>
+<p>原生重启计划保留按时间重分配、历史尝试与确认逻辑。清空数据与重启计划分离，清空前说明范围并二次确认。保留加密文件导出、导入前摘要和自动快照，错误不覆盖当前数据库。提醒与备份不要求网络。</p>
+<h3>07　视觉和无障碍</h3>
+<p>浅色底 #F3F7F7，正文 #113743，说明 #58737B，主行动 #008477，缓冲按钮 #FF9856 至 #FF7950 配深色文字。深色底 #10252D，卡片 #1C3640，正文 #F2FAF9。插画从 HTML 的 coast 矢量图复用，Android 端分别裁切首页、方形和横版背景，文字与按钮保持原生，避免在背景图上固化任何数字。</p>
+<p>Android 以 360 × 800 dp 校准。页面边距 16–20 dp，模块间距 12–16 dp，卡片圆角 22 dp，操作圆角 16 dp。标题 26 sp，正文 16 sp，辅助文字 13–14 sp，天数 58–74 sp，等宽数字。主操作至少 50 dp，触控目标至少 48 dp。七天在窄屏拆成可横滑的日期条，保留每个目标的可点面积。</p>
+<p>大字优先换行，页面可滚动，底部动作不遮字。宽屏主内容限制行宽，沿用侧栏，右侧放当前日期明细或统计。用对勾、数字、空心圈和文字共同区分状态。读屏合并朗读一个计时值，不每秒播报。弹层关闭归还焦点，减少动态效果时只改变状态。</p>
+<h3>08　Android 数据与代码改造</h3>
+<p>第一步先固定统计定义。复用 app/src/main/java/com/quitsmook/app/data 下的 StatsEngine.overview 和 savings。计时起点取本次开始与本次最后吸烟时间较晚者，连续天按满 24 小时计算。累计无烟日按本地日期去重，只计明确无烟打卡。今天先打卡又抽了，移除今天贡献的 1 天。未记不补值。按日历日的连续打卡不能替代实时时长。</p>
+<p>QuitRepository.completeOnboarding 目前会补默认吸烟参数并写 smoking_profiles。引入 estimateEnabled 偏好，老库有真实基准且缺此键时默认开启。新用户跳过时关闭，首选不写虚构基准，读路径与旧备份兼容性先补测试。如果旧格式要求一行，则只保留兼容占位，统一阻断金额、少吸、心愿、徽章、提醒和组件的相关计算。首次确认用计划起点替换占位，后续修改从当前时刻生效。切换准备计划时同步首个基准时间。</p>
+<p>按基准生效区间与计划区间求交，每段原本支数等于覆盖秒数乘日均量再除以 86400，减去段内吸烟记录得到净支数。金额按各段净支数乘每包价格除以每包支数后相加，显示下限为 0。支数显示取整，金额不使用已取整支数。首页显示约数，详情保留两位。金额用现有分单位存储。更新今日备注不能把上次吸烟时间改成当前时间。</p>
+<p>数据写入集中在 QuitRepository。没抽复用 quickCheckin。当天合计沿用 saveCheckin 的来源锁定规则，为可选时间增加参数，保留旧调用默认值。旧方法会删除并重建 checkin 来源的日志，落地时应改为差额更新，减少支数从最近的可编辑记录扣起，不碰烟瘾来源。缓冲结果沿用 saveCraving 同一事务写烟瘾、吸烟事件与当日状态。退出不生成虚假结果。旧待定记录保留，比例分母只用已知结果。</p>
+<p>AppViewModel 持有当前缓冲开始、截止与唯一操作标识。倒计时由截止时间推导，恢复前台时重算，不依赖页面刷新次数。重复点击和重复广播用同一操作标识去重。原生撤销只回滚该事务涉及的日期、事件、结果和新增奖励，校验版本以免覆盖较新的修改。提交后统一刷新 AppSnapshot 和 WidgetUpdater，失败不提前点亮。</p>
+<p>UI 从 ui/v4/V4Home、V4Craving、V4Journey、V4Me、V4Plan 分步替换，保留现有 today、journey、me、craving 及旧通知路由映射。先抽出计时区、收益栏、七天轨迹、记录面板、反馈条五个共用组件，再统一旧页面的排版。正式版不带场景切换、重置演示等原型工具。</p>
+<p>组件复用 widget/WidgetUpdater、WidgetActionReceiver、WidgetConfigStore 和现有五个 Provider，保留组件标识和实例偏好。新增徽章与健康各一个 Provider，接入同一个刷新列表。调整 res/layout/widget_* 的紧凑版与展开版，Growth 的 res/xml/widget_growth_info.xml 需允许 2×2。现有 Chronometer 使用总经过时间，分行呈现时要按满天取余并在满 24 小时边界重算天数，不能把总小时数重复叠加到天数。刷新不可靠的紧凑布局可直接显示总时长。桌面撤销需额外做带版本校验的本地动作，过期只进详情。</p>
+<h3>09　实施顺序与验收</h3>
+<p>第一批交付引导、今天、缓冲、今日纠错、撤销、快捷组件。验收标准是新用户一按开始，没抽一按记下，记录一支两按，缓冲一步开始，所有主路径无需键盘。离线冷启动、进程重建、午夜切换、未来到点、连续双击都要验收。</p>
+<p>第二批交付全部组件、经历、日历、分布、里程碑和心愿。固定时钟建立用例，核对 0 次、1 次、3 次结果，0 天、1 天、365 天和四位天数，少量记录无趋势，跨日、多基准、修改历史和撤销后手机桌面一致。准备期、无数据、极长数字、隐私、深浅主题与多实例并存须逐一截图检查。</p>
+<p>第三批统一提醒、备份、全屏、历史工具和旧版迁移。使用旧数据库及备份回归已有 QuitRepositoryInstrumentedTest，补齐时间边界、备份导入失败、重复广播与撤销冲突。至少覆盖 320、360、412 dp、宽屏和大字体。飞行模式下跑完整主流程，检查无新增网络权限、无远程字体及分析服务。</p>
+<h3>10　原型范围</h3>
+<p>HTML 可实际操作计时、日常记录、缓冲、部分历史纠错、估算、心愿、个人感受、场景切换、主题、桌面联动和浏览器快照。所有样本由本机时间生成。关闭并重开同一文件时，是否保留数据取决于浏览器对本地文件存储的支持。快照仅用于演示，没有加密。</p>
+<p>原型使用项目 60 枚徽章的 ID、名称及门槛，演示 1 个心愿、4 个时段和全组共享的组件开关。原生端的多心愿分配、按实例配置、系统通知、加密文件、震动、计时常亮与旧数据迁移仍需原生实现或回归。本次没有修改 Android 应用，也没有生成安装包。</p>
+<h3>11　离线陪伴与长期反馈</h3>
+<p>打开「陪伴」可按场景读 36 篇原创短文。首屏给出一句可执行的建议，阅读完成不加积分。推荐顺序为当天刚抽过、近七天记录至少三次的常见场景、当前无烟阶段。首页、桌面、短文都能进入同一个缓冲计时。缓冲中点「读篇短文」，计时继续，关闭时回到原来一轮。读过与收藏分开保存，不要求做笔记。</p>
+<p>反应速查按烟瘾与情绪、睡眠与精力、胃口与消化、其他变化、及时就医组织共 24 条。搜关键词时跨短文与反应匹配，支持口语别名。详情依次展示何时求助、可能原因、当下做法和来源。胸痛、气短、咯血等高风险查询先显示急救提示。不能把所有不适都解释成戒断。这里只参考同类产品按情境查找的思路，未使用「戒烟军团」的私有目录或原文。</p>
+<p>健康时间线从计时起点定位最近的参考阶段。时间到只改变高亮，不能显示「肺已经恢复」或把迟迟未见改善称作失败。专题包括心肺、家庭、生活、过渡期和癌症预防。原项目健康库是草案，本版选取经公开资料核对的主题重新编写，未逐字迁移，不能按数组下标覆盖旧版节点。公开资料核对不等于专业医学审校，正式发布前逐条复核标题、风险口径、参考时间、就医提示和药物相关内容。</p>
+<p>徽章由真实操作与计时触发。已获得记录按原有 badge ID 持久保存，吸烟后只重算当前计时。撤销该次操作可撤回对应新章。准备期不能获得正式成绩。练习至少 10 秒才可主动完成一轮，计时未结束可先返回。建议用「首次使用 → 现在开始 → 没抽」体验首枚打卡徽章，再试一次撤销。</p>
+<p>同目录 content.zh-CN.json 是原生接入用内容包，含 36 篇短文、24 个反应条目、49 条健康资料、来源及 60 枚徽章的原始定义。HTML 内置相同正文，双击即可用，不依赖读取相邻文件。迁移时用稳定内容 ID 保存收藏与阅读状态，保留旧版用户数据并按版本增量导入。应用只显示来源文本，不自动打开链接，不发送检索词或个人记录。</p></article></dialog>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+function fit(){$('stage').style.setProperty('--scale',Math.min(1.09,(innerWidth-56)/872,(Math.max(630,innerHeight-74)-26)/840))}
+onresize=fit;fit();
+
+const paths={
+ home:'M3 10 12 3l9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1Z',
+ user:'M16 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0M4 21a8 7 0 0 1 16 0',
+ chart:'M4 19V12M12 19V5M20 19V9',wind:'M3 8h9a3 3 0 1 0-3-3M2 12h17a2.5 2.5 0 1 0-2.5-2.5M4 16h9a2.5 2.5 0 1 1-2.5 2.5',
+ right:'m9 5 7 7-7 7',left:'m15 5-7 7 7 7',up:'M5 12h14M12 5v14',minus:'M5 12h14',
+ check:'m4 12 5 5L20 6',x:'m6 6 12 12M18 6 6 18',calendar:'M5 5h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V7q0-2 2-2ZM8 3v4m8-4v4M3 10h18M8 14h1m3 0h1M8 17h1',
+ shield:'M12 2 3 6v5q0 7 9 11 9-4 9-11V6ZM8 12l3 3 5-6',
+ flag:'M5 22V4q4-3 8-1t7 0v11q-3 2-7 0t-8 1',no:'M3 3l18 18M5 14H2v4h12m6 0h2v-4h-4M5 14h5m-4 0v4M13 3q0 4 3 4t3 4m-1-9q0 2 2 3t2 5',
+ coin:'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0M8 7l4 5 4-5m-8 5h8m-8 3h8m-4-3v6',
+ moon:'M20.8 14.2A9.4 9.4 0 0 1 9.8 3.2 9.5 9.5 0 1 0 20.8 14.2Z',
+ sun:'M17 12a5 5 0 1 0-10 0 5 5 0 1 0 10 0M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5',
+ eye:'M2 12Q12-4 22 12 12 28 2 12M15 12a3 3 0 1 0-6 0 3 3 0 1 0 6 0',
+ hide:'M3 3l18 18M6 7l-4 5q5 8 13 7M10 5q7-1 12 7l-3 4',
+ grid:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
+ medal:'M19 9A7 7 0 1 1 5 9a7 7 0 0 1 14 0M7 14 5 22l7-3 7 3-2-8M10 9l2 2 3-4',
+ bell:'M4 17h16q-2-3-2-8a6 6 0 1 0-12 0q0 5-2 8M10 20q2 3 4 0',
+ heart:'M12 21 3 12C-2 3 8 0 12 7c4-7 14-4 9 5Z',
+ lock:'M5 10h14v11H5zM8 10V7a4 4 0 1 1 8 0v3m-4 5v2',
+ refresh:'M3 12a9 9 0 1 1 2 6M3 5v7h7',
+ book:'M5 3h14v18H5q-2 0-2-2V5q0-2 2-2Zm0 14h14M8 8h6',
+ monitor:'M3 4h18v14H3zM8 21h8m-4-3v3',
+ leaf:'M4 20 16 9M5 18C1 4 13 7 20 3q2 18-15 15Z',
+ spark:'m12 2 3 7 7 3-7 3-3 7-3-7-7-3 7-3Z'
+}
+const ic=(k,n=20,c='currentColor')=>`<svg class="ico" aria-hidden="true" width="${n}" height="${n}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="${k==='check'||k==='chart'?2.4:1.85}" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[k]}"/></svg>`;
+const btn=(a,txt,c='',title='')=>`<button type="button" data-a="${a}" class="${c}" ${title?'title="'+title+'" aria-label="'+title+'"':''}>${txt}</button>`;
+const icon=(a,k,title,c='round')=>btn(a,ic(k),c,title);
+const arr=ic('right',16),esc=v=>String(v??'').replace(/[&<>"']/g,k=>'&#'+k.charCodeAt(0)+';');
+/* Original vector panorama. Fixed seed keeps the coastline identical across sizes. */
+let seed=527;function rand(){seed=(seed*16807)%2147483647;return seed/2147483647}
+const times=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('');
+const pine=(x,y,h,c)=>`<path transform="translate(${x} ${y}) scale(${h/30})" fill="${c}" d="M-1 0v-5l-6 1 4-7-3 1 4-8h-2l4-12 4 12H2l4 8-3-1 4 7-6-1v5Z"/>`;
+$('defs').innerHTML=`
+<linearGradient id="sky" x2="0" y2="1"><stop stop-color="#8cd8f1"/><stop offset=".39" stop-color="#c0edf5"/><stop offset=".67" stop-color="#fff1ce"/></linearGradient>
+<linearGradient id="sea" x2=".1" y2="1"><stop stop-color="#64d4db"/><stop offset=".45" stop-color="#31bfc6"/><stop offset="1" stop-color="#087e94"/></linearGradient>
+<radialGradient id="halo"><stop stop-color="#fff5b8"/><stop offset="1" stop-color="#ffeeb9" stop-opacity="0"/></radialGradient>
+<linearGradient id="wall"><stop stop-color="#fff8de"/><stop offset=".55" stop-color="#fffef4"/><stop offset=".56" stop-color="#bbd0d0"/><stop offset="1" stop-color="#a5bdc7"/></linearGradient>
+<symbol id="coast" viewBox="0 0 400 360" preserveAspectRatio="none">
+<path fill="url(#sky)" d="M0 0h400v360H0z"/>
+<circle cx="282" cy="186" r="88" fill="url(#halo)"/><circle cx="282" cy="186" r="29" fill="#ffcb70"/>
+<g fill="#fff" opacity=".63"><path d="M400 70q-16-6-25 5-16-4-21 10-10-1-15 8l-48 5h109M-2 142q10-7 28 4 15-1 20 9l39 4H0M403 138q-22-8-33 8l-48 4h81"/><path d="M214 196q34-3 47-9 14-4 22 2l30 3zM70 208q65-3 83-9t38 2l42 4Z"/></g>
+<g fill="none" stroke="#2a5460" stroke-linecap="round"><path stroke-width="1.7" d="M260 120q6-1 10 5 2-8 11-10M295 108q4-1 7 3 2-5 7-6"/><path stroke-width="1.3" d="M237 143q4-1 7 3 2-5 6-6M315 132q4-1 6 3l6-6"/></g>
+<path fill="#a3d1d2" d="M0 218 68 212l12-5 18 5 27 1 40 13 16-5 20 2 24-11 24-6 31 10 17-7 30 9 73-14v56H0Z"/>
+<path fill="#6fb9c5" d="M0 194 32 201l20 10 14 1 28 13 42 5 48 14 49-11 27 1 53-19 45-10 42 2v52H0Z"/>
+<path fill="#4197ac" d="M0 210 21 215l22 11 25 4 12 6 34 6 13 8H0ZM400 185l-23 9-17 14-42 10-20 11-35 8-17 9h154Z"/>
+<path fill="url(#sea)" d="M0 245h400v115H0Z"/>
+${times(165,i=>`<rect x="${rand()*410-15}" y="${245+rand()*115}" width="${rand()*30+3}" height="${.35+rand()*1.2}" rx="2" fill="${i%5?'#e8ffff':'#007889'}" opacity="${rand()*.6}"/>`)}
+${times(60,i=>`<rect x="${264+(rand()-.5)*(38+i)}" y="${246+i*1.4}" width="${rand()*17+4}" height="1.3" rx="1" fill="#fff5c1" opacity="${1-i*.014}"/>`)}
+<path fill="#175b73" d="M0 222 34 236l5 5 21 2 11 8 23 3 6 5H0Z"/>
+${times(44,()=>{let x=rand()*74;return pine(x,231+x*.34,6+rand()*22,'#1f6c78')})}
+<path d="M0 232q33 3 41 14l25 8H0" fill="#368a83"/>
+<path d="m0 260 92-1 12-1-8 3H0" fill="#fff8e4"/>
+<g transform="translate(334 209)">
+<path d="M-15 7-9-56H9L16 7" fill="url(#wall)"/>
+<path d="M-10-46H10l2 15h-24ZM-13-18H13L15-4H-15" fill="#ef6949"/>
+<path d="M2-46h8l2 15H2ZM2-18h11L15-4H2" fill="#c54d3b"/>
+<path d="M-13-59h26v5h-26zM-9-59v-14H9v14M-12-73 0-83l12 10Z" fill="#184453"/>
+<path d="m-12-73 12-10 7 10Z" fill="#f87548"/><path d="M-6-69H5v8H-6Z" fill="#ffda79"/>
+<path stroke="#214959" stroke-width="1.2" fill="none" d="M0-81v-8m-13 29v-5h26v5m-12-10v10"/>
+<path fill="#184453" d="M-5-52h3v5h-3Zm0 25h3v6h-3ZM-19 5v-16h-17V5Z"/><path fill="#ffeed3" d="M-38-12h18V3h-18Z"/><path fill="#d4563a" d="m-41-11 6-8h13l6 8Z"/><path fill="#184453" d="M-32-7h5V3h-5Z"/>
+</g>
+${times(36,()=>{let x=rand()*55;return pine(352+x,211-x*.22,11+rand()*41,'#145963')})}
+<path fill="#164d5b" d="m400 193-29 8-25 6-26-1-28 6-4 10-19 7-6 19-19 4-7 11-19 4-2 6h184Z"/>
+<path fill="#2c7680" d="m400 216-32 6-8 15-27 7-18 23-21-3 7-13-22-4-16 9 5-22 26-6 16 5 44-19Z"/>
+<path fill="#7cb86d" d="m400 189-37 10-11 7-27-3-36 8-10 13-16 7 20-2 23-9 39-1 28-11 27-4Z"/>
+<path fill="#bad377" d="m278 225 13-15 32-6 24 2-37 4-13 8Z"/>
+<path fill="#0d4751" d="m400 213-26 12-8 14-23 2-24 17-5 10-38-4-27 8-30 1 87 3 94 4Z"/>
+<path fill="#f4fffa" d="m206 275 19-5-3 3 32-1 32 3 38-1 7 2 42-3 24 6-69-1-34 1-38-4Z"/>
+<g transform="translate(135 277)"><path d="M-19-2h36l-6 6h-24Z" fill="#184251"/><path fill="#fffef2" d="M2-43v38h-20ZM5-35 17-6H5Z"/><path fill="#ffc16c" d="M2-43v38h-4Z"/><path d="M-22 6h43m-28 3H7" stroke="#ffffe9" stroke-width="1.4"/></g>
+<path fill="#124d59" d="m0 274 32 16 15 17 20 3 29 20 50 30H0Zm400 12-37 20-31 5-45 49H400Z"/>
+${times(62,i=>{let x=rand()*98;return pine(i%2?x:400-x,300+x*.56,10+rand()*47,i%3?'#165d63':'#287a72')})}
+<path fill="#0b4852" d="m0 293 36 21 60 15 60 31H0Zm400 6-45 20-62 14-41 27h148Z"/>
+</symbol>`;
+const art=(box="0 0 400 360")=>`<svg class="art" viewBox="${box}" preserveAspectRatio="none" aria-hidden="true"><use href="#coast" width="400" height="360"/></svg>`;
+
+const D=86400000,now=()=>Date.now(),z=n=>('0'+n).slice(-2);
+function key(t=now()){const d=new Date(t);return [d.getFullYear(),z(d.getMonth()+1),z(d.getDate())].join('-')}
+const at=k=>+new Date(k+'T00:00:00'),shift=(i,k=key())=>{let d=new Date(at(k));d.setDate(d.getDate()+i);return key(d)};
+const fmt=t=>{let d=new Date(t);return (d.getMonth()+1)+' 月 '+d.getDate()+' 日'};
+const hm=t=>z(new Date(t).getHours())+':'+z(new Date(t).getMinutes()),weekname=k=>'日一二三四五六'[new Date(at(k)).getDay()];
+function dur(ms){const t=Math.max(0,Math.floor(ms/1000));return {d:Math.floor(t/86400),time:[Math.floor(t/3600)%24,Math.floor(t/60)%60,t%60].map(z).join(':'),h:Math.floor(t/3600)}}
+const compact=n=>n>=10000?(n/10000).toFixed(1)+'万':Math.floor(n).toLocaleString('en-US');
+const prefix='qs-coast-v6.2.',read=k=>{try{return JSON.parse(localStorage.getItem(prefix+k))}catch{return null}};
+let ephemeral=false;function write(k,v){try{localStorage.setItem(prefix+k,JSON.stringify(v))}catch{ephemeral=true}}
+function demo(mode){
+ const t=now(),first=mode==='first',prep=mode==='plan',long=mode==='long',start=first?0:prep?at(shift(1))+8*3600000:t-(long?365:12)*D-30968000;
+ const b={start,origin:start,days:{},urges:[],profiles:[],theme:'system',private:false,wdark:false,goal:null,time:'21:00',attempts:[],focus:0};
+ if(first||prep)return b;
+ b.profiles=[{t:start,n:16,p:30,size:20}];b.goal={title:'周末短途旅行',amount:600};
+ for(let i=1;i<=(long?365:12);i++)if(i!==9)b.days[shift(-i)]={n:0};
+ b.days[shift(-2)].note='晚饭后在楼下走了两圈。';
+ [1,2,2,3,4,4,4,6,6,7,8,9,10,11,11,12].forEach((i,j)=>b.urges.push({t:at(shift(-i))+(i===12?23:19-j%3*3)*3600000+(j%7)*60000,ok:true,tag:['饭后','压力','饭后','工作间隙','社交'][j%5]}));
+ if(mode==='slip')b.days[key()]={n:1,t,times:[t]};
+ if(mode==='end')b.focus=t-1;
+ return b;
+}
+let mode=read('mode')||'normal',s=read(mode)||demo(mode),page='today',trail=[],sel=key(),tab=0,widgetPage=0,undo=null,toastTimer,lastDay=key(),lastMinute='',sheet='',beforeFocus,clockEnd=false;
+const persist=()=>{write('mode',mode);write(mode,s)};
+function get(){
+ const t=now(),entries=Object.values(s.days),total=entries.filter(x=>x.n===0).length,anchor=Math.max(s.start,...entries.filter(x=>x.n).map(x=>x.t)),prep=s.start>t,span=dur(prep?s.start-t:t-anchor);
+ let money=0,count=0;
+ s.profiles.forEach(({n,p,size,t:a},i)=>{
+ const b=s.profiles[i+1]?.t??(t+1),delta=(b-a)*n/D-entries.reduce((s,x)=>s+(x.n?(x.times||Array(x.n).fill(x.t)).filter(t=>t>=a&&t<b).length:0),0);
+ money+=delta*p/size;count+=delta});
+ const wins=s.urges.filter(x=>x.ok).length,week=Array.from({length:7},(_,i)=>shift(i-6)),recent=s.urges.filter(x=>x.t>=at(week[0])),win7=recent.filter(x=>x.ok).length;
+ let previous=s.origin,peak=0;
+ [...s.attempts,s.start,...entries.flatMap(x=>x.times||[]),t].sort((a,b)=>a-b).forEach(stamp=>{peak=Math.max(peak,stamp-previous);previous=stamp});
+ const next=[1,3,7,14,21,30,60,90,100,180,365,500,730,1000].find(x=>x>span.d)||Math.ceil((span.d+1)/365)*365;
+ return {age:t-anchor,peak:Math.floor(peak/D),total,anchor,prep,...span,wins,week,recent,win7,next,record:s.days[key()],base:s.profiles.at(-1),saved:Math.max(0,money),less:Math.max(0,Math.floor(count))};
+}
+let g=get();
+const row=(a,k,label,detail='',right=arr)=>btn(a,`<span class="iconbox">${ic(k,19)}</span><span class="fill">${label}${detail?'<small>'+detail+'</small>':''}</span>${right}`,'item');
+const group=(...items)=>'<div class="card flush">'+items.join('')+'</div>';
+const toggle=(a,k,title,val,detail)=>row(a,k,title,detail,`<span role="switch" aria-checked="${!!val}" class="switch ${val?'checked':''}"></span>`);
+const progress=(v)=>`<div class="progress"><b style="width:${Math.max(0,Math.min(100,v*100))}%"></b></div>`;
+const section=t=>'<h3 class="section">'+t+'</h3>';
+const title=(t,a='')=>'<div class="line"><h1>'+t+'</h1>'+a+'</div>';
+const header=t=>'<div class="back">'+icon('back','left','返回','plain')+'<h2>'+t+'</h2></div>';
+const segment=(opts,i,a)=>'<div class="seg">'+opts.map((o,j)=>btn(a+':'+j,o,j===i?'sel':'')).join('')+'</div>';
+const actions=(...txt)=>'<div class="actions">'+txt.join('')+'</div>';
+const primary=(a,t)=>btn(a,t,'primary wide'),secondary=(a,t)=>btn(a,t,'secondary wide');
+const help=()=>btn('help',ic('wind',26)+'烟瘾来了<span class="arrow">'+arr+'</span>','help wide');
+const rule=()=>!s.start?'还未开始':g.prep?'距离出发':g.record?.n?'距上次吸烟':'连续无烟';
+const timeText=()=>'<span data-time>'+g.time+'</span>';
+const counter=()=>`<div class="counter">${g.d?`<span class="big" ${g.d>99?'style="font-size:48px"':''}>${g.d}</span><span class="unit">天</span><span class="clock">${timeText()}</span>`:`<span class="big" style="font-size:clamp(39px,12cqw,50px)">${timeText()}</span>`}</div>`;
+function stats(){
+ const cell=(a,k,c,label,val,u)=>btn(a,`<span class="row">${ic(k,17,c)}${label}</span><strong class="num">${val}<small>${u}</small></strong>`);
+ return '<div class="card stats">'+(g.base?cell('estimate','no','var(--teal)','少吸约',compact(g.less),'支')+cell('go:goals','coin','#e39a2a','省下约',compact(g.saved),'元'):cell('calendar','leaf','var(--teal)','无烟打卡',g.total,'天')+cell('profile','coin','#e39a2a','估算节省','<span style="font-size:16px">开启</span>',''))+cell('go:trends','shield','#528fde','挺过烟瘾',g.wins,'次')+'</div>'
+}
+function dot(k,cal=false){
+ const r=s.days[k],today=k===key(),type=r==null?'':r.n?'smoke':'yes';
+ return `<span class="dot ${type} ${today?'now':''}">${cal?Number(k.slice(-2)):r==null?(today?'今':'·'):r.n?r.n:ic('check',17)}</span>`;
+}
+const strip=()=>'<div class="week">'+g.week.map(k=>btn('day:'+k,`<small>${k===key()?'今天':'周'+weekname(k)}</small>`+dot(k), '', k+' '+(s.days[k]==null?'未记录':s.days[k].n?s.days[k].n+' 支':'无烟'))).join('')+'</div>';
+function daily(){
+ const r=g.record;
+ return `<div class="card daily"><div class="line"><h2>${!r?'今天抽烟了吗？':r.n?'今天记了 '+r.n+' 支':'今天无烟，已记下'}</h2>${btn('calendar','近 7 天'+arr)}</div>${strip()}${!r?actions(btn('yes',ic('check')+'没抽','primary'),btn('smoke','抽了','secondary')):`<div class="line" style="height:50px"><div class="row accent">${ic('leaf')} 累计无烟 ${g.total} 天</div>${btn('edit','修改今天'+arr,'secondary')}</div>`}</div>`;
+}
+function nextGoal(){return g.h<1?1:g.h<6?6:g.h<12?12:g.next*24}
+function today(){
+ const target=g.prep?fmt(s.start)+' '+hm(s.start)+' 出发':g.age<1200000?'下一站 · 满 20 分钟':g.d<1?'下一站 · 满 '+nextGoal()+' 小时':'下一站 · '+g.next+' 天';
+ return `<div class="homepage"><div class="hero">${art()}<div class="line"><div class="row"><h1>今天</h1><span class="date">${fmt(now())} · 周${weekname(key())}</span></div>${icon('calendar','calendar','全部记录')}</div>
+ <div class="row hero-label">${ic(g.prep?'flag':'wind',19)}${rule()}</div>${counter()}${btn(g.prep?'go:plan':'milestone',ic('flag',15)+target+ic('right',13),'target')}</div>
+ <div class="homebody">${g.prep?`<div class="card"><h2>出发前，先试一次</h2><p>想抽烟时，点下方按钮。可以随时离开，无需填写任何内容。</p>${primary('restart','现在就开始')}${btn('go:remind','设置出发提醒','ghost wide')}</div>`:'<div class="gains">'+stats()+feedback()+'</div>'+daily()}${help()}</div></div>`;
+}
+function widget(k){
+ const priv=s.private,active=s.start&&!g.prep,head=priv?'专注时间':rule(),val=!s.start?'开始':g.d?g.d+'<small>天</small>':timeText(),count=g.d&&s.start?timeText():'',check=g.record,style='widget '+(s.wdark?'night ':'');
+ const scenic=(a,body,cl='')=>btn(a,body,style+'scenic '+cl);
+ const cap=(i,t)=>'<span class="wtitle">'+ic(i,17)+t+'</span>';
+ if(k===5){
+ const j=phase(),earned=collected(),b=earned[0]||awardsState()[0];
+ return btn('go:badges',cap('medal',priv?'收藏':'我的徽章')+'<div class="row">'+medal(b,38)+'<strong style="font-size:24px">'+earned.length+'<small> / 60</small></strong></div><p>'+(priv?'查看进度':(earned.length?'已获 · ':'下一枚 · ')+b.title)+'</p>',style+'morning medalwidget')
+ }
+ if(k===6){
+ const j=phase();
+ return btn('go:health',cap('heart',priv?'今日一读':'健康恢复')+'<h3>'+(priv?'看看身体的变化':j<0?'了解起步阶段':shortBenefit[j])+'</h3><p>'+(priv?'查看内容':(j<0?'约 20 分钟':milestones[j][0])+' · 群体参考')+'</p>',style+'morning')
+ }
+ if(k===0)return scenic('go:today',art('94 0 306 360')+cap('wind',head)+'<span class="wbig" style="font-size:'+(g.d?'36':'23')+'px">'+val+'</span><span class="num">'+count+'</span>');
+ if(k===1){
+ const values=g.week.map(d=>g.recent.filter(x=>key(x.t)===d&&x.ok).length);
+ return btn('go:trends',cap('shield',priv?'近 7 天':'近 7 天挺过')+'<span class="wbig">'+g.win7+'<small>次</small></span><span class="bars">'+values.map(n=>'<i style="height:'+n/Math.max(1,...values)*100+'%;opacity:'+(n?1:.22)+'"></i>').join('')+'</span>',style+'radar')}
+ if(k===2)return scenic('go:journey',art('0 86 400 245')+cap('wind',head)+'<strong class="wbig">'+val+' <span class="num">'+count+'</span></strong><span class="wfoot">'+(!active?'打开计划':priv||!g.base?'累计打卡 '+g.total+' 天':'少吸约 '+compact(g.less)+' 支　省下约 ¥'+compact(g.saved))+'<span class="row accent">'+(check?'已记录':'看进度')+arr+'</span></span>','summary');
+ if(k===3)return '<div class="'+style+'quick">'+btn(active?(check?'edit':'yes'):'go:today',ic(check?'calendar':'check')+(!active?'查看计划':check?'已记录':priv?'打卡':'今天没抽'),'secondary')+btn('help',ic('wind',21)+(priv?'缓一缓':'烟瘾来了'),'help')+'</div>';
+ const v=!active?0:s.goal&&g.base?g.saved/s.goal.amount:g.d/g.next;
+ return btn('go:goals',cap('flag',s.goal&&g.base?'心愿进度':'下一站')+'<span class="wbig">'+Math.min(100,Math.floor(v*100))+'%</span><div class="mt">'+progress(v)+'</div><p class="mt">'+(priv||!s.goal||!g.base?'查看进度': '预计还差 ¥'+Math.ceil(Math.max(0,s.goal.amount-g.saved)))+'</p>',style+'goal');
+}
+function widgets(all=false){
+ return (all?[0,1,2,3,5,6,4]:widgetPage===2?[5,6,2,3]:[0,widgetPage?4:1,2,3]).map(i=>`<div class="${[2,3].includes(i)?'span':''}">${widget(i)}<div class="caption" style="color:var(--sub)">${['专注计时','烟瘾回顾','无烟概览','快捷行动','心愿进度','徽章收藏','健康恢复'][i]} <span>${['2 × 2','2 × 2','4 × 2','4 × 1','2 × 2','2 × 2','2 × 2'][i]}</span></div></div>`).join('');
+}
+function drawWidgets(){
+ $('widgets').innerHTML=widgets();
+ $('controls').innerHTML=[['variant','refresh','切换回顾、心愿、徽章和健康',widgetPage],['private',s.private?'hide':'eye','隐私模式',s.private],['wdark',s.wdark?'sun':'moon','小组件深色',s.wdark]].map(([a,k,t,v])=>icon(a,k,t,'round '+(v?'on':''))).join('');
+ $('foot').innerHTML=ic('shield',16)+(s.private?'隐私模式已开启 · 点击眼睛恢复':'点击切换图标，查看心愿、徽章和健康组件');
+}
+
+function startScreen(){return `<div style="min-height:100%;display:flex;flex-direction:column"><div class="hero" style="min-height:380px;flex:1;padding-top:78px">${art()}<h1>从这一刻开始</h1><div class="mt">记住每一次没点燃的烟。</div></div><div class="pad stack center" style="padding-top:26px">${primary('start','现在开始')}${secondary('past','已经开始了，选个时间')}${btn('future','选一个未来的出发日','ghost')}${btn('go:backup','从备份恢复 '+arr,'link')}<p>${ic('lock',14)} 无需注册 · 记录仅保存在本机</p>${btn('switchdemo','返回日常演示','link')}</div></div>`}
+function journey(){
+ const days=g.week.filter(k=>s.days[k]?.n===0).length,sm=g.week.filter(k=>s.days[k]?.n).length;
+ return title('经历',icon('calendar','calendar','全部记录','plain'))+`
+ <div class="card mt"><div class="line"><h3>累计无烟</h3>${btn('calendar','全部记录'+arr,'link')}</div>
+ <div class="accent"><span class="num" style="font-size:42px">${g.total}</span> 天</div>
+ ${strip()}<p>近 7 天 · 无烟 ${days} 天，抽过 ${sm} 天，未记 ${7-days-sm} 天</p></div>
+ <div class="card mt"><div class="line"><h3>近 7 天的烟瘾</h3>${btn('go:trends','看分布'+arr,'link')}</div>
+ <h2 class="accent">${g.recent.length?'挺过了 '+g.win7+' 次':'还没有记录'}</h2><p>${insight()}</p></div>
+ <div class="card mt"><div class="line"><h3>我的徽章</h3>${btn('go:badges','全部'+arr,'link')}</div>${awards((collected().length?collected():awardsState()).slice(0,3))}</div>
+ <div class="mt">${group(row('go:goals','flag','心愿',s.goal?esc(s.goal.title):'给省下的钱找个去处'),row('go:health','heart','健康恢复','时间线、长期获益与身体感受'))}</div>`;
+}
+function tags(list){const m={};for(const x of list)if(x.tag)m[x.tag]=(m[x.tag]||0)+1;return Object.entries(m).sort((a,b)=>b[1]-a[1])}
+function insight(){const [k,n]=tags(g.recent)[0]||[];return n>=3?'近 7 天有 '+n+' 次出现在「'+esc(k)+'」。下次可以提前换个地方，给自己留几分钟。':g.recent.length?'只统计你主动记下的结果。相同场景记满 3 次后，这里会显示规律。':'下次想抽烟，点「烟瘾来了」就能直接开始。'}
+
+const {catalog,milestones,topics,symptoms,stories,citations}={"catalog":[["elapsed",1200,"第一步","无烟时间 20分钟","无烟时间","elapsed_1200"],["elapsed",3600,"初心萌芽","无烟时间 1小时","无烟时间","elapsed_3600"],["elapsed",21600,"稳稳起步","无烟时间 6小时","无烟时间","elapsed_21600"],["elapsed",43200,"半日坚持","无烟时间 12小时","无烟时间","elapsed_43200"],["elapsed",86400,"全新一天","无烟时间 1天","无烟时间","elapsed_86400"],["elapsed",172800,"再进一步","无烟时间 2天","无烟时间","elapsed_172800"],["elapsed",259200,"突破三天","无烟时间 3天","无烟时间","elapsed_259200"],["elapsed",432000,"五日坚守","无烟时间 5天","无烟时间","elapsed_432000"],["elapsed",604800,"无烟一周","无烟时间 7天","无烟时间","elapsed_604800"],["elapsed",864000,"十日之约","无烟时间 10天","无烟时间","elapsed_864000"],["elapsed",1209600,"双周挑战","无烟时间 14天","无烟时间","elapsed_1209600"],["elapsed",1814400,"三周同行","无烟时间 21天","无烟时间","elapsed_1814400"],["elapsed",2592000,"满月纪念","无烟时间 30天","无烟时间","elapsed_2592000"],["elapsed",5184000,"两月坚持","无烟时间 60天","无烟时间","elapsed_5184000"],["elapsed",7776000,"九十日","无烟时间 90天","无烟时间","elapsed_7776000"],["elapsed",8640000,"百日成就","无烟时间 100天","无烟时间","elapsed_8640000"],["elapsed",15552000,"半年里程碑","无烟时间 180天","无烟时间","elapsed_15552000"],["elapsed",23328000,"久久坚持","无烟时间 270天","无烟时间","elapsed_23328000"],["elapsed",31536000,"一年坚守","无烟时间 365天","无烟时间","elapsed_31536000"],["elapsed",43200000,"五百日纪念","无烟时间 500天","无烟时间","elapsed_43200000"],["elapsed",-2,"双周年纪念","无烟时间 2周年","无烟时间","elapsed_-2"],["elapsed",86400000,"千日荣誉","无烟时间 1000天","无烟时间","elapsed_86400000"],["elapsed",-3,"三年同行","无烟时间 3周年","无烟时间","elapsed_-3"],["elapsed",-5,"五年长青","无烟时间 5周年","无烟时间","elapsed_-5"],["resistedCount",1,"第一次选择","抵抗烟瘾 1次","抵抗烟瘾","resistedCount_1"],["resistedCount",5,"坚定五次","抵抗烟瘾 5次","抵抗烟瘾","resistedCount_5"],["resistedCount",10,"自控新星","抵抗烟瘾 10次","抵抗烟瘾","resistedCount_10"],["resistedCount",25,"从容应对","抵抗烟瘾 25次","抵抗烟瘾","resistedCount_25"],["resistedCount",50,"自律达人","抵抗烟瘾 50次","抵抗烟瘾","resistedCount_50"],["resistedCount",100,"意志大师","抵抗烟瘾 100次","抵抗烟瘾","resistedCount_100"],["resistedCount",250,"坚定守护","抵抗烟瘾 250次","抵抗烟瘾","resistedCount_250"],["resistedCount",500,"从容自在","抵抗烟瘾 500次","抵抗烟瘾","resistedCount_500"],["longestStreak",1,"写下第一天","打卡习惯 1天","打卡习惯","longestStreak_1"],["longestStreak",3,"三日记录","打卡习惯 3天","打卡习惯","longestStreak_3"],["longestStreak",7,"一周同行","打卡习惯 7天","打卡习惯","longestStreak_7"],["longestStreak",14,"双周记录","打卡习惯 14天","打卡习惯","longestStreak_14"],["longestStreak",30,"满月打卡","打卡习惯 30天","打卡习惯","longestStreak_30"],["longestStreak",60,"习惯养成","打卡习惯 60天","打卡习惯","longestStreak_60"],["longestStreak",100,"百日记录","打卡习惯 100天","打卡习惯","longestStreak_100"],["longestStreak",365,"全年陪伴","打卡习惯 365天","打卡习惯","longestStreak_365"],["moneySaved",100,"小小积累","节省金额 100元","节省金额","moneySaved_100"],["moneySaved",500,"给自己的礼物","节省金额 500元","节省金额","moneySaved_500"],["moneySaved",1000,"千元心愿","节省金额 1000元","节省金额","moneySaved_1000"],["moneySaved",3000,"积少成多","节省金额 3000元","节省金额","moneySaved_3000"],["moneySaved",5000,"五千里程","节省金额 5000元","节省金额","moneySaved_5000"],["moneySaved",10000,"万元纪念","节省金额 10000元","节省金额","moneySaved_10000"],["moneySaved",20000,"双万成就","节省金额 20000元","节省金额","moneySaved_20000"],["cigarettesAvoided",100,"百支起点","少吸支数 100支","少吸支数","cigarettesAvoided_100"],["cigarettesAvoided",500,"五百支","少吸支数 500支","少吸支数","cigarettesAvoided_500"],["cigarettesAvoided",1000,"千支纪念","少吸支数 1000支","少吸支数","cigarettesAvoided_1000"],["cigarettesAvoided",5000,"五千支","少吸支数 5000支","少吸支数","cigarettesAvoided_5000"],["cigarettesAvoided",10000,"万支纪念","少吸支数 10000支","少吸支数","cigarettesAvoided_10000"],["cigarettesAvoided",20000,"两万支","少吸支数 20000支","少吸支数","cigarettesAvoided_20000"],["breathSeconds",1,"第一次练习","呼吸练习 完成一轮","呼吸练习","breathSeconds_1"],["breathSeconds",600,"十分钟","呼吸练习 10分钟","呼吸练习","breathSeconds_600"],["breathSeconds",3600,"一小时","呼吸练习 60分钟","呼吸练习","breathSeconds_3600"],["breathSeconds",18000,"五小时","呼吸练习 300分钟","呼吸练习","breathSeconds_18000"],["reason",1,"不忘初心","写下戒烟理由","个人成长","reason"],["reward",1,"心愿成真","完成第一个心愿","个人成长","reward"],["restart",1,"重新出发","重新开始后再坚持7天","个人成长","restart"]],"milestones":[["约 20 分钟","心率开始回落","停止吸烟后，心率可能在最初几十分钟就开始下降。你不一定能直接感觉到这一变化。","FU",1200],["约 8 小时","血液携氧状况开始改善","血液里的一氧化碳通常已明显减少，氧水平开始回升。每个人的变化速度都不同。","U",28800],["约 24 小时","血中尼古丁逐渐减少","如果没有继续摄入尼古丁，血液中的尼古丁通常已降到很低。使用尼古丁替代品时不适用，也不必为赶时间而停用。","F",86400],["约 48 小时","味觉和嗅觉可能变敏锐","熟悉的饭菜可能更有味道。嗅觉、味觉改善的时间各有不同，暂时没感觉也不必着急。","U",172800],["约 72 小时","呼吸可能轻松一些","支气管开始放松，有些人活动时会觉得呼吸轻松些，精力也有变化。新发或加重的气短应就医。","U",259200],["约 2–12 周","血液循环逐步改善","血液更容易流向心脏和肌肉。这个跨度以周为单位，不要求你在某一天达到特定的运动表现。","U",1209600],["约 1–12 个月","咳嗽和气短可能逐渐减少","几个月里，许多人感觉咳嗽或气短减轻。症状反复、持续或加重需要就医，不能靠计时判断肺功能。","F",2592000],["约 1–2 年","心梗风险明显下降","与继续吸烟相比，戒烟后最初一两年，心脏病发作的风险下降较为明显。仍需按医嘱管理其他危险因素。","F",31536000],["约 3–6 年","冠心病额外风险下降","研究中，与吸烟相关的冠心病额外风险约减少一半。这里说的是增加的那部分风险，不能据此估算个人患病概率。","F",94608000],["约 5–10 年","卒中风险下降","持续不吸烟有助于降低卒中风险。年龄和血压等也会影响个人风险。","F",157680000],["约 5–10 年","口腔、咽和喉癌风险降低","人群研究观察到，吸烟带来的这些癌症的额外风险大约减少一半。","F",157680000],["约 10–15 年","肺癌额外风险下降","在这一时间范围，吸烟带来的肺癌额外风险约减半。仍可能高于从未吸烟者，有筛查需求请与医生讨论。","F",315360000],["约 10 年以上","更多器官长期受益","长期戒烟与膀胱癌、食管癌及肾癌风险下降有关。风险变化不等于免疫。","F",315360000],["约 15 年","冠心病风险进一步靠近不吸烟者","人群平均风险可逐渐接近不吸烟者。已有疾病仍需继续随访。","F",473040000],["约 20 年","多种癌症风险继续下降","口腔、咽、喉及胰腺癌风险可逐渐接近不吸烟者的水平。","F",630720000],["约 20 年","宫颈癌额外风险下降","在人群研究中，吸烟相关的宫颈癌额外风险约减半。仍应按个人情况接受筛查。","F",630720000]],"topics":[["心肺","血管健康","长期戒烟有助于降低炎症和血液过度凝固相关指标。具体变化需要检查评估。","F"],["心肺","已有冠心病也能获益","已有冠心病的人戒烟后，再次心梗及死亡的风险也能降低。","F"],["心肺","慢阻肺","戒烟有助降低慢阻肺风险。已经患病时，也有助减缓肺功能下降。","F"],["心肺","呼吸道感染","坚持戒烟有助降低支气管炎、肺炎等呼吸道感染风险。","F"],["心肺","哮喘","有些哮喘患者戒烟后，症状控制与治疗效果可能改善。继续按医嘱用药。","F"],["心肺","腹主动脉","长期不吸烟有助降低腹主动脉瘤风险。个体检查需求由医生评估。","F"],["心肺","气道症状","咳痰和喘息等症状可能随戒烟减少，新出现的异常仍需检查。","F"],["家庭","备孕与孕期","孕前戒烟有好处，怀孕后戒烟也能让孕妇和宝宝获益。可请产科医生一起规划。","F"],["家庭","出生体重","孕期戒烟有助降低宝宝出生体重过低的风险。","F"],["家庭","减少二手烟","保持家和车内无烟，能让身边的人少接触二手烟。","F"],["生活","情绪与压力","度过初期调整后，部分人的焦虑和压力会减轻。持续不适仍值得求助。","Y"],["生活","享受日常味道","有人会重新留意水果的香味和食物的层次。没有感觉到也不用着急。","U"],["生活","生活质量","戒烟对生活质量有长期益处，个人感受可以从睡眠、活动和情绪慢慢回看。","F"],["生活","任何年龄都值得","即便已经吸烟多年，戒烟仍能带来健康收益。","F"],["生活","长期健康","戒烟有助降低过早死亡的风险。群体平均数据不能预测一个人的寿命。","F"],["生活","癌症治疗期间","确诊后戒烟也可能改善预后。请和治疗团队一起选择合适的戒烟支持。","F"],["家庭","胎儿生长","孕前或孕早期戒烟有助减少吸烟对胎儿生长的不利影响。","F"],["过渡期","食欲与体重","食欲和体重可能发生变化，先从规律进食与适度活动做起。","B"],["过渡期","戒断最明显的阶段","许多人在第一周尤其前三天感受较强，之后通常逐渐缓解，每个人的节奏不同。","A"],["过渡期","处方药与咖啡因","停止吸烟可能改变部分药物作用。尽早向医生或药师说明情况，不自行调整剂量。咖啡因的作用也可能持续更久。","RB"],["过渡期","需要及时评估的变化","新发胸痛、气短、痰中有血都需要重视。突发持续胸痛、严重呼吸困难或咯血较多，请立即联系急救。","XSQ"],["癌症预防","肺癌","长期戒烟能降低肺癌风险，仍要按个人情况讨论筛查。","F"],["癌症预防","喉癌","戒烟后，吸烟带来的喉癌额外风险会逐步下降。","F"],["癌症预防","口腔癌与咽癌","口腔和咽部也会从长期戒烟中受益。","F"],["癌症预防","食管癌","食管癌风险可随戒烟下降，长期保持有益。","F"],["癌症预防","胰腺癌","持续戒烟多年后，胰腺癌风险可逐步接近不吸烟者。","F"],["癌症预防","膀胱癌","吸烟对膀胱的影响也值得重视，戒烟能降低罹患膀胱癌的风险。","F"],["癌症预防","胃癌","与继续吸烟相比，停止吸烟有助降低胃癌风险。","F"],["癌症预防","肝癌","长期戒烟有助降低肝癌风险，其他风险仍需单独管理。","F"],["癌症预防","结直肠癌","戒烟与较低的结直肠癌风险有关，不影响筛查安排。","F"],["癌症预防","肾癌","肾脏同样可以受益，长期戒烟有助于降低肾癌风险。","F"],["癌症预防","宫颈癌","长期停止吸烟有助降低宫颈癌风险。","F"],["癌症预防","急性髓系白血病（AML）","戒烟带来的风险下降还包括这种血液系统恶性疾病。","F"]],"symptoms":[["想抽烟","烟瘾 烟隐 烟瘾大 嘴馋 渴求","停用尼古丁，以及饭后、咖啡等熟悉的线索，都可能勾起烟瘾。","先换个位置，喝几口水。可以打开三分钟缓冲，随时结束。","如果烟瘾反复干扰生活，可向戒烟门诊咨询。","AB","0"],["烦躁、容易发火","脾气 暴躁 易怒 发脾气 生气","小事也容易激怒你，可能和戒断有关。","先暂停对话，告诉对方你想出去走一走，等平静些再回来。","如果难以控制或明显影响关系，尽早寻求专业帮助。","AB","18"],["焦虑、紧张","心烦 压力 不安 焦躁","身体适应变化时可能格外紧绷，有些人会更担心自己的状态。","先让肩膀放松，按舒适的节奏呼吸，暂时减少咖啡因。","持续加重或影响生活时就医。胸痛、严重气促需及时急救。","AB","19"],["坐立不安","静不下来 坐不住 躁动","戒烟初期可能总想活动，安静坐着反而难熬。","把大段任务拆开，中间走动一会儿。减少浓茶和咖啡。","反复出现且影响工作或睡眠时咨询医生。","B","22"],["情绪低落","抑郁 伤心 失落 难过 沮丧 不开心","暂时提不起精神可能出现，原有情绪问题也可能需要额外支持。","找个信任的人说说，安排一次轻松的活动。","低落持续、加重或影响生活应尽早就医。有伤害自己的念头时立即寻求紧急帮助，请可信的人陪伴。","AB","21"],["注意力不集中","脑雾 走神 健忘 分心 记忆力","刚戒烟时，有人很难长时间盯住同一件事。","先做一项短任务，把重要事项写下来。无法集中时避免驾驶和危险作业。","如果明显加重、持续不缓解，请就医评估。","AB","12"],["失眠、夜醒","睡不着 睡不好 早醒 多梦 睡眠 困","入睡难、睡得浅可能与戒断、咖啡因或使用的产品有关。","尽量固定起床时间，下午和晚上少喝含咖啡因的饮品。","白天困到影响安全时不驾车。持续睡不好或用药后出现变化，咨询医生或药师。","B","11"],["食欲增加","总想吃东西 饿 嘴馋 口欲","食欲改变很常见，也可能只是想让嘴里有点东西。","试试先喝水，进食时放慢速度。真饿时安排一份正常加餐。","若饮食变化令人困扰或有血糖问题，咨询专业人员。","AB","3"],["体重变化","变胖 发胖 长胖 增重 体重增加","部分人戒烟后体重会增加，幅度因人而异。","维持规律饮食，做自己能持续的活动。不必靠重新吸烟控制体重。","体重无故快速变化应就医，不能简单归因于戒烟。","B","32"],["头痛","头疼 偏头痛","少数人会头痛，也可能有其他原因。","休息，适量喝水，按时吃饭，先离开强光屏幕。","突发剧烈头痛，尤其伴言语困难、肢体无力等，立即联系急救。反复头痛请就诊。","AH","21"],["疲倦、没力气","乏力 犯困 嗜睡 很累 困倦","少数人在适应阶段会觉得疲惫，睡眠变化也会影响白天状态。","留出休息时间，先做低负担的事。困倦时不要驾驶。","明显乏力、持续不缓解或加重时请就医。","A","21"],["头晕","晕眩 眩晕 发晕","有些人戒烟后会头晕，但不能仅凭时间确定原因。","先躺下或坐稳，缓解后慢慢起身。头晕时不要驾车、登高或操作机器。","反复头晕请就医。若伴突然言语不清或一侧无力，立即联系急救。","AD","21"],["便秘","排便困难 拉不出 大便 厕所","排便节奏变化是较少见的戒烟后反应。","逐步增加蔬菜、全谷物等膳食纤维，适量饮水和活动，有便意及时去。","持续未改善、便血、腹痛或无故消瘦要就医。","AC","9"],["口腔溃疡","口疮 烂嘴 嘴疼","少数人会出现口腔溃疡，其他原因也很常见。","选较软的食物，避开刺激伤口的酸、辣、烫食。","超过三周不愈、出血或红肿疼痛加重，请看医生或牙医。","AM","3"],["咳嗽、痰变多","咳痰 痰多 喉咙 咳血 咯血 痰中带血","戒烟初期有些人咳嗽或排痰增多，也可能与感染等有关。","远离烟雾，留意持续时间、痰中有没有血及是否气短。","痰中有血也需尽快就医。咯血较多或伴胸痛、呼吸困难，立即联系急救。咳嗽超过三周请就诊。","NQS","32"],["手抖","手颤 发抖 震颤","有些人戒烟早期会抖，紧张、咖啡因、药物或疾病也会引起。","减少咖啡因，休息一下。正在服药时不要自行停药。","越来越明显或影响日常生活，联系医生评估。","ZT","19"],["咖啡比以前更提神","心慌 咖啡因 茶 晚上睡不着","戒烟后咖啡因可能在体内停留更久，原来的量也可能让人不舒服。","从减少午后咖啡、浓茶和能量饮料开始。","反复心悸请就医，伴胸痛、气短、晕厥时立即联系急救。","BP","8"],["味觉、嗅觉变化","味道 闻到 口味 鼻子","停烟后有些人会更容易闻出气味、尝出食物的差别。时间因人而异。","吃饭时留意熟悉的味道，不必每天测试。","新出现或持续的嗅味觉丧失、明显异常，应咨询医生。","U","6"],["恶心、胃不舒服","想吐 反胃 胃部不适 恶心","恶心有很多原因，不能直接当成戒断，使用戒烟产品后也应留意。","可以先少量多次进食，避开让自己恶心的气味，必要时咨询药师。","持续、反复请就医。若突然恶心伴胸部紧压感或气短，立即联系急救。","V","21"],["戒烟后用药变化","药物 吃药 停药 副作用 药效","停止、减少或恢复吸烟会改变部分处方药的作用。","把吸烟变化的日期和药物清单告诉医生或药师，询问是否需要监测。","请尽早联系处方医生，不要自行改剂量或停药。出现严重不适立即求助。","R","35"],["心慌、心跳很快","心悸 心跳加速 心脏乱跳","心悸原因很多，需要区分咖啡因、药物影响和心脏问题等。","停下活动，在安全处坐下。反复发作、加重或持续数分钟以上应就医。","心悸不缓解，或伴胸痛、气短、快要晕倒或晕厥，立即联系当地急救，不要自行驾车。","P","-1"],["胸痛、胸口发紧","胸闷 胸疼 压迫感 心口痛","不要把胸部不适解释为排毒，也不要等缓冲计时结束。","新出现或反复的胸部不适应尽快就医评估。","突然持续的胸痛或压迫感，或伴气短、出汗、恶心、疼痛放射至手臂或下颌，立即联系急救。","X","-1"],["气短、呼吸困难","喘不上气 喘不过气 憋气 胸闷 气喘","新出现或加重的气短需要评估，不能仅按戒断处理。","停止活动，尽快就医查原因。","呼吸严重困难、无法完整说话、胸部紧重或嘴唇发青时立即联系当地急救，不要自行驾车。","S","-1"],["咯血、痰中带血","咳血 血丝 血痰 咳出血","即使少量血丝也需要查明原因。","尽快就医，不要等下一个健康节点或自行当成排毒。","超过少量血丝，或同时有胸背痛、呼吸困难、心跳很快，立即联系急救，不要自行驾车。","Q","-1"]],"stories":[["此刻","手已经摸到烟盒了","先把烟盒放下，空出来的那只手拿起水杯。","你可以先不决定明天，也不用决定这一整晚。只把点火的动作往后放一点。喝一小口水，感觉杯子的重量，看看附近有没有一处没人吸烟的地方。","走到那里再做下一件事。哪怕烟瘾还在，你也已经把「想到」和「点燃」分开了。"],["此刻","脑子里只剩「就一根」","把这句话完整说出来。「我现在很想抽一根。」","给它加上「我现在很想」，听听语气有什么不同。一个念头可以很响，你仍有时间挑选动作。看看手边，选一样能做完的小事，比如把杯子洗干净。","洗好以后，问自己还需要什么。答案可以是再等一会儿，也可以是找个人聊聊。"],["此刻","烟瘾一阵接一阵","这一轮先找三个看得见的东西。","换个角度看周围。从近到远各挑一样，再找到一个平时没注意的细节。接着听两种声音，感觉双脚踩着地面的触感。每找到一样，就停一下。","如果下一阵又来了，不用重头评价今天。换一个感官，再把注意力带回眼前。"],["此刻","嘴里空，手上也空","给嘴和手分别找一份短差事。","手想摸东西，就试试转一支笔、叠一张纸。嘴里想有点味道，可以喝水或嚼无糖口香糖。只选手边现成的，别为准备替代品又走进卖烟的店。","留下那个用着最自然的办法。下回出门前，把它放到原来装烟的口袋。"],["此刻","三分钟到了还想抽","计时结束时，你可以继续坐在这里。","这三分钟没有及格线。刚才如果只是坐着等，这一轮可以换个动作。离开闻得到烟味的位置，或者把外套挂好，去洗把脸。","再决定要不要多留三分钟。经常难受到影响生活，可以向戒烟门诊咨询适合自己的支持。"],["此刻","想找人说话，又不想解释","直接发一句「我有点想抽烟，能陪我说两句吗？」","如果怕对方讲道理，可以再补一句「讲讲你今天碰到的趣事就行」。你要的帮助可以很小，甚至只是收到一张宠物照片。","没人及时回复也没关系。先把想说的话写在本地日记里，再找一件能动手的小事。"],["日常","饭后那一支，换个收尾","吃完最后一口，马上把碗送到水池。","过去一顿饭可能到点烟才算结束。给它换个清楚的句号。收好碗筷、漱口、走到窗边，选其中一个，每顿饭后都做。","在外面吃饭也能用这一招。别人出去抽烟时，你可以去结账，或者绕开吸烟区走两分钟。"],["日常","睁眼后的第一件事","今晚就把明早要拿的东西摆好。","如果平时一起床就找烟，试试在床边放一杯水，在门边放好拖鞋。醒来时先喝一口，穿鞋去洗漱，给早晨排一条短路线。","走完以后再打开计时。记住刚刚哪一步最省力，明天保留那一步就够了。"],["日常","咖啡端上来，就想点烟","换个杯子，去平时不会抽烟的位置喝。","有时候一只杯子、一张椅子，就足以让手伸向口袋。把熟悉的组合拆开。试试早餐后在餐桌喝，或者暂时换成不含咖啡因的饮品。","戒烟后咖啡因可能在体内停留更久。如果最近坐立不安或难入睡，可以先减少午后和晚间的咖啡。"],["日常","上厕所总习惯带烟","进门前，把烟和打火机留在外面。","小空间里很容易把一连串动作走完。先换掉第一步。洗手间里不放烟灰缸，用完就洗手离开，不必把原来抽一支烟的时间全部坐满。","如果你担心排便困难，可以在反应速查里看「便秘」，别靠点烟解决。"],["日常","等车的五分钟","换一个等车的位置，远离烟味。","站在安全区域里，找找还有几站到目的地，或者想想下车后第一件要办的事。把双手放在包带上，给它们一个自然的落点。","车来了就把这段等待留在站台。到下一站时，再决定今天想怎么奖励自己。"],["日常","睡前想去阳台抽一根","把今晚最后一次去阳台改成收衣服。","给这一天一个明确的结束动作。收好衣服，拉上窗帘，刷牙，把手机调到安静模式。挑两个就够了，别把睡前变成另一串任务。","如果想抽的是那几分钟独处，就为自己留一把舒服的椅子，安静坐一会儿。"],["工作","卡住了，想靠烟找思路","先写下具体卡在哪一句、哪一步。","拿张纸画两栏。左边写「我知道什么」，右边写「下一件能试的事」。各写一行，然后起身去接水，允许自己离开屏幕。","回来时先做右边那件小事。即使问题没解开，这次短休息也已经有了落点。"],["工作","同事喊你去抽烟","试着回一句「我去接水，你回来叫我。」","你可能想保留的是聊天的机会。主动约一个没有烟的地点，比如茶水间或楼下便利店外的无烟区。也可以约好午饭再聊。","先准备好最顺口的一句话，下次听到招呼，就不用当场想理由。"],["工作","开会前心里发紧","把你最想说的一句话记下来。","如果还有一分钟，找个安静的位置，放松肩膀，让呼吸按平常的节奏走。把第一句开场白在心里过一遍，紧张时就照着它说。","进入会议室时带上水。你可以紧张，也可以照常去完成这次会议。"],["工作","下班走到买烟的店门口","在到路口之前先选好另一条路。","如果每天都经过同一家店，今天试试从街的另一边走，或者直接去你要去的目的地。已经站在门口的话，先往前走到下一扇门。","到家时给明天留个提示，比如把购物清单放在钱包里。进店前就知道自己要买什么。"],["工作","跑长途时总想抽烟","正在开车就先放下手机，安全停好车再读。","出发前清空车里的烟盒和打火机，提前选好能停车休息的位置。等车停稳再下车活动、喝水，给原来的点烟动作换个安排。","疲劳时请先停车休息。计时、打卡和阅读都可以等到行程结束。"],["工作","熬夜赶进度时的奖励","为刚完成的一小段工作画一个勾。","把「做好这段就去抽烟」换成一项你真想要的休息。听一首歌，关屏坐一会儿，或者吃点已经准备好的东西。休息期间别顺手打开工作消息。","再看剩下的任务，能明天做的就写下来。结束工作也是一种选择。"],["情绪","吵完架，先别去买烟","暂时中断对话，找个安静的地方。","可以说「我现在很生气，晚一点再接着聊」。把这句话说完就给自己一点距离。手上想抓东西，试着拿毛巾洗把脸。","回来时只讨论一件事。即使矛盾还没解决，你也可以先把这次烟瘾处理完。"],["情绪","焦虑时想找一点确定感","在心里分清两件事，什么能做，什么得等。","能做的挑最小的一件，比如确认明天的时间、整理要带的东西。得等的先记在纸上，写一个再来看的时间。现在可以暂时离开它。","如果焦虑总是反复，已经影响睡眠或日常生活，找专业人员聊聊也值得。"],["情绪","孤单时，想念有人陪的感觉","给一个熟人发一条没有负担的问候。","想想上一次聊天时对方提过什么。可以问问那盆花长得怎么样，或者发去今天看到的一件小事。对话不一定要围绕戒烟。","今晚如果更想独处，试试在灯光舒服的地方听一段熟悉的声音，让自己慢慢安静下来。"],["情绪","今天什么都不想做","把今天的要求缩到眼前这一小段。","如果一长串建议也让你累，就只做一件简单的事。把烟移出视线，坐下来，给自己倒一杯水。不必立刻有精神，也不用写总结。","持续低落、很难照常生活时，尽早向医生或心理健康专业人员求助。"],["情绪","越无聊越想出去点一支","找一个有明确结尾的小动作。","整理一个抽屉的一个角，删掉三张重复照片，给植物擦一片叶子。选那种一两分钟就看得到结果的事情，做完允许自己停下来。","看看现在最想要什么。想活动就出去走走，想休息就安心坐着。"],["情绪","高兴的时候也想庆祝一支","把好消息先讲给另一个人听。","把这一刻留得久一点。拍下今天的晚餐，约一次周末见面，或者在日历里写下值得高兴的原因。庆祝可以继续，只换一个表达方式。","以后再看到这条记录，你会想起这一天具体发生了什么。"],["社交","别人递烟，怎么拒绝不尴尬","一句「谢谢，我现在不抽了」就很完整。","说话时手里拿着饮料，轻轻摆一下手，很自然地把话题接回去。比如「对了，你上次说的那件事后来怎么样了？」","如果对方再递一次，照原话重复就好。你不需要证明自己戒了多久。"],["社交","聚餐时大家都在点烟","进门先找离吸烟区远一点的座位。","提前告诉一位信任的朋友，饭后想请他陪你走一段。有人开始分烟时，你可以先去洗手或者换到无烟区域，给自己一个自然的离场理由。","如果烟味一直让你很难受，可以提前结束这次聚会。"],["社交","喝酒就容易破例","聚会前决定今天第一杯喝什么。","如果喝酒经常和抽烟连在一起，戒烟初期可以先选无酒精饮品。点单时直接说出饮料名字，手里有杯子也更容易拒绝递来的烟。","跟同行的人提前说好离开的时间。想抽烟的感觉变强时，照约定走就行。"],["社交","家里还有人抽烟","只提出一个对方能听懂的请求。","比如「能不能把客厅和车里都留成无烟区？」或者「请别把烟盒放在餐桌上」。比起要求家人立刻一起戒，这样更容易讨论具体安排。","商量好以后，先把自己常待的位置收拾出来，给今天留一个舒服的角落。"],["社交","有人说你肯定坚持不住","不用当场跟他打赌。","试着说「我先过好今天」。把注意力带回这次见面的目的。对方的猜测不用变成你的任务，也不需要用公开承诺来回应。","回家后看看自己的打卡。那些具体的日子，比这段争论更值得记住。"],["社交","出差住进陌生酒店","入住时先选无烟房，进门后把水放到桌上。","陌生地方没有熟悉的节奏，晚饭后很容易无事可做。可以提前挑一条安全的散步路线，或者约好睡前和家人通个电话。","睡前把明天第一件事准备好，让早晨有一个自然的开始。"],["坚持","刚抽了一支，现在怎么办","先停在这一支，把剩下的烟收走。","如果愿意，就按实际情况记下。回想点火前一分钟，自己在哪里、和谁在一起、手上在做什么。只找到一个线索就够了。","给下次留一句短计划，比如「饭后我先去洗碗」。今天剩下的时间仍然可以自己选。"],["坚持","戒了几个月，怎么又想抽","看看刚才有什么熟悉的气味、场景或人。","一场久违的聚会，或又一次加班，都可能让你想起以前的习惯。把上次帮到你的做法找出来，哪怕它只是走到另一条街。","你已经走过的那些日子仍然在。今天可以再用一次自己练过的办法。"],["坚持","看不到变化时，翻翻这七天","先找出一件以前会点烟、这周却没点的事。","可能是一顿晚饭，也可能是等公交的几分钟。回想当时做了什么，谁在身边，哪个安排让事情更容易。你发现的是下次还能用的办法。","如果这周没有记录，从今天开始也可以。空白的日子无需猜测。"],["坚持","用省下的钱给自己一个约定","先想一个你真的期待的小愿望。","去看一次电影，给家里添一盆植物，或者留出一顿和朋友吃饭的钱。打开节省详情核对基准，再决定是否要给心愿写个目标。","这里的金额只是估算。实际放进存钱罐的那部分，才是可以拿来花的钱。"],["坚持","准备再试一次","回想上一次坚持得最顺的那一天。","当时几点起床，什么时候最轻松，身边谁帮过你？挑一个可以复制的小细节。新计划开始前先把这个条件准备好，别一次改变所有习惯。","重新开始后，过去的打卡、挺过次数和徽章都会留下。你可以带着经验继续走。"],["坚持","什么时候该多找一份帮助","如果反复难熬，今天可以先预约一次戒烟门诊。","见面时说清最难熬的时段、平常吸烟量、试过的办法和正在使用的药物。医生或药师可以和你一起讨论行为支持与合适的治疗选择。","不必等到某一次尝试结束才去咨询。把最想问的一个问题带过去就够了。"]],"citations":{"A":"美国国家癌症研究所 NCI · Handling Nicotine Withdrawal and Triggers|https://www.cancer.gov/about-cancer/causes-prevention/risk/tobacco/withdrawal-fact-sheet","B":"美国疾控中心 CDC · 7 Common Withdrawal Symptoms|https://www.cdc.gov/tobacco/campaign/tips/quit-smoking/7-common-withdrawal-symptoms/","F":"美国疾控中心 CDC · Benefits of Quitting Smoking|https://www.cdc.gov/tobacco/about/benefits-of-quitting.html","U":"英国 NHS · Quit smoking|https://www.nhs.uk/better-health/quit-smoking/","N":"英国 NHS · What could happen when you quit smoking|https://www.nhs.uk/better-health/quit-smoking/ready-to-quit-smoking/what-could-happen-when-you-quit-smoking/","Y":"英国 NHS · Stopping smoking for your mental health|https://www.nhs.uk/live-well/quit-smoking/stopping-smoking-mental-health-benefits/","R":"英国 NHS SPS · Managing specific interactions with smoking|https://www.sps.nhs.uk/articles/managing-specific-interactions-with-smoking/","Z":"深圳市人民政府 · 吸烟戒断反应持续多久？|https://www.sz.gov.cn/ztfw/ylws/wyw_183957/ywzsk_184570/content/mpost_9146543.html","X":"英国 NHS · chest pain|https://www.nhs.uk/symptoms/chest-pain/","Q":"英国 NHS · coughing up blood|https://www.nhs.uk/symptoms/coughing-up-blood/","S":"英国 NHS · shortness of breath|https://www.nhs.uk/symptoms/shortness-of-breath/","P":"英国 NHS · heart palpitations|https://www.nhs.uk/symptoms/heart-palpitations/","V":"英国 NHS · feeling sick nausea|https://www.nhs.uk/symptoms/feeling-sick-nausea/","D":"英国 NHS · dizziness|https://www.nhs.uk/symptoms/dizziness/","T":"英国 NHS · tremor or shaking hands|https://www.nhs.uk/symptoms/tremor-or-shaking-hands/","M":"英国 NHS · mouth ulcers|https://www.nhs.uk/conditions/mouth-ulcers/","H":"英国 NHS · headaches|https://www.nhs.uk/symptoms/headaches/","C":"英国 NHS · constipation|https://www.nhs.uk/conditions/constipation/"}};
+let badgeFilter=0,healthTab=0,topicFilter=0,shelf=0,category=0,searchText='',reading=0,breathing=0;
+const sections=rows=>[...new Set(rows.map(r=>r[0]))];
+const filters=(items,sel,act)=>'<div class="filters">'+items.map((t,i)=>btn(act+':'+i,t,i===sel?'picked':'')).join('')+'</div>';
+function refs(codes){return '<details class="refs"><summary>资料来源 · 离线可查</summary>'+[...codes].map(c=>{const [t,u]=citations[c].split('|');return '<p>'+t+'</p><small>'+u+'</small>'}).join('')+'</details>'}
+const warning='群体时间仅供参考，个人变化因人而异。不能代替检查或诊疗。';
+const phase=()=>!s.start||g.prep?-1:milestones.findLastIndex(m=>now()-g.anchor>=m[4]*1000);
+const labels=['全部','已获得','快达成',...new Set(catalog.map(b=>b[4]))];
+const shortBenefit=['心率逐渐回落','携氧逐步改善','停烟首日参考','味觉可能变敏锐','呼吸可能更顺','循环逐步改善','咳喘可能减少','心梗风险降低','冠心病风险降低','卒中风险降低','口咽癌风险降低','肺癌风险降低','多种器官受益','心血管长期获益','长期防癌获益','长期防癌获益'];
+const symbols=['sun','shield','calendar','coin','leaf','wind','spark'];
+function awardsState(){
+ let streak=0,prev,record=0;
+ for(const k of Object.keys(s.days).sort()){
+  if(s.days[k].n)continue;
+  streak=prev&&shift(1,prev)===k?streak+1:1;prev=k;record=Math.max(record,streak)
+ }
+ const starts=[...s.attempts,s.start,...Object.values(s.days).flatMap(x=>x.times||[])].sort((a,b)=>a-b);
+ const best=starts.reduce((v,start,i)=>Math.max(v,((starts[i+1]||now())-start)/1000),0);
+ const values={elapsed:best,resistedCount:g.wins,longestStreak:record,moneySaved:g.saved,cigarettesAvoided:g.less,breathSeconds:s.breath||0,reason:+!!s.reason,reward:+!!s.reward,restart:+(!!s.attempts.length&&g.d>=7)};
+ return catalog.map(([k,v,title,desc,cat,id],i)=>{
+ const kind=labels.indexOf(cat)-3,val=values[k];let threshold=v;
+ if(v<0){
+ const anniversary=a=>{const d=new Date(a),m=d.getMonth();d.setFullYear(d.getFullYear()-v);if(d.getMonth()!==m)d.setDate(0);return +d};
+ threshold=(anniversary(g.anchor)-g.anchor)/1000;
+ if(starts.some((a,j)=>anniversary(a)<=(starts[j+1]||now())))threshold=Math.min(best,threshold);
+ }
+ const won=(s.earned||{})[id]||val>=threshold;
+ return {id,i,k,title,desc,cat,kind,val,threshold,won:!!won,ratio:won?1:Math.min(.999,val/threshold)}
+ })
+}
+function collect(){
+ const all=awardsState(),fresh=all.filter(b=>b.won&&!s.earned?.[b.id]);
+ if(fresh.length){s.earned??={};for(let b of fresh)s.earned[b.id]=now();persist()}
+ return fresh
+}
+const collected=()=>awardsState().filter(b=>b.won).sort((a,b)=>(s.earned?.[b.id]||0)-(s.earned?.[a.id]||0)||b.i-a.i);
+function medal(b,size=58){
+ const color=(b.kind===0?['#159d91','#4ca06d','#568bc2','#706cc4','#e8992c','#de7850','#1688a7','#588251','#cb733b','#8552ab'][b.i%10]:['#e49021','#128e8a','#577fc7','#d8901e','#429359','#6685c7','#ac69aa'][b.kind]);
+ const sign=b.kind===0?['flag','leaf','wind','moon','sun','heart','spark','shield','medal','flag','calendar','leaf','moon','shield','sun','medal','heart','spark','flag','leaf','wind','shield','sun','medal'][b.i]:symbols[b.kind];
+ const tier=b.kind===0?Math.floor(b.i/6):b.i%4;
+ const tag=b.desc.split(' ').at(-1);
+ const ribbon=size>=48&&b.kind!==6&&b.i!==53?'<em>'+tag+'</em>':'';
+ return `<span class="coin rank${tier} ${b.won?'':'notyet'}" style="--tone:${color};--m:${size}px">${ic(sign,size*.45)}${ribbon}<b>${b.won?'✦':'·'}</b></span>`
+}
+function awards(list){return '<div class="prizes">'+list.map(b=>btn('award:'+b.i,medal(b)+'<span>'+b.title+'</span><small>'+(b.won?'已获得':Math.floor(b.ratio*100)+'%')+'</small>')).join('')+'</div>'}
+function badges(){
+ let a=awardsState(),num=a.filter(b=>b.won).length;
+ const shown=badgeFilter===1?collected():badgeFilter===2?a.filter(b=>!b.won).sort((a,b)=>b.ratio-a.ratio).slice(0,6):a.filter(b=>!badgeFilter||b.cat===labels[badgeFilter]);
+ return `<div class="sash"><div><small>已收藏的徽章</small><h1>${num} <span>/ 60</span></h1></div>${medal(collected()[0]||a[0],72)}</div>
+ ${filters(labels,badgeFilter,'badgefilter')}
+ ${shown.length?'<div class="card">'+awards(shown)+'</div>':'<div class="card">这里暂时没有徽章。先看看其他分类吧。</div>'}
+ <p class="mt">普通吸烟记录不会收回已获得的徽章。撤销操作会同时撤回本次获得的徽章。</p>`
+}
+function badgeInfo(b){
+ const task={reason:['reason','写给自己'],breathSeconds:['help','进入缓冲练习'],reward:['go:goals','查看心愿'],moneySaved:['profile','估算基准'],cigarettesAvoided:['profile','估算基准']}[b.k];
+ const unit={resistedCount:'次',longestStreak:'天',moneySaved:'元',cigarettesAvoided:'支',breathSeconds:'秒'}[b.k];
+ const hint=b.won?'已经收藏':b.k==='elapsed'?'最长无烟 '+Math.floor(b.val/86400)+' 天 '+Math.floor(b.val/3600%24)+' 小时':unit?'还差 '+Math.ceil(b.threshold-b.val)+' '+unit:'等待达成';
+ popup(b.title,'<div class="center">'+medal(b,82)+'</div><h3 class="center">'+b.desc+'</h3>'+progress(b.ratio)+'<p class="center">'+b.cat+' · '+hint+'</p>'+(!b.won&&task?primary(...task):secondary('close','知道了')))
+}
+function feedback(){
+ const earned=collected(),b=earned[0]||awardsState()[0],j=phase(),m=milestones[Math.max(0,j)];
+ return '<div class="pair">'+btn('go:badges',medal(b,32)+'<span>徽章馆 · '+earned.length+'/60<small>'+(earned.length?'':'下一枚 ')+b.title+'</small></span>'+arr)+btn('go:health','<span class="healthicon">'+ic('heart',19)+'</span><span>健康恢复<small>'+(j<0?'约 20 分钟起':shortBenefit[j])+'</small></span>'+arr)+'</div>'
+}
+function health(){
+ const j=phase(),m=milestones[Math.max(0,j)];
+ const top=`<div class="sash sea"><div><small>${j<0?'首个参考阶段':'最近参考阶段'} · ${m[0]}</small><h2>${m[1]}</h2></div>${ic('heart',34)}</div><p class="fine">${warning}</p>${segment(['时间线 16','长期与过渡 33','我的感受'],healthTab,'healthtab')}`;
+ if(healthTab===2)return top+'<div class="mt">'+feelings()+'</div>';
+ if(healthTab===1){
+ const names=['全部',...sections(topics)];
+ return top+filters(names,topicFilter,'topicfilter')+group(...topics.map(([cat,t],i)=>topicFilter&&cat!==names[topicFilter]?'':row('topic:'+i,'leaf',t,cat)).filter(Boolean));
+ }
+ const line=(m,i)=>btn('node:'+i,'<span class="track '+(i<=j?'lit':'')+'">'+ic(i===j?'heart':i<j?'leaf':'flag',17)+'</span><span class="fill"><small>'+m[0]+(i===j?' · 当前参考':'')+'</small>'+m[1]+'</span>'+arr,'item');
+ return top+'<div class="mt">'+group(...milestones.map(line))+'</div>'+btn('go:library','查戒烟后的反应 '+arr,'ghost wide')
+}
+const reactionCategories=['全部','烟瘾与情绪','睡眠与精力','胃口与消化','其他变化','及时就医'];
+const reactionGroup=[1,1,1,1,1,2,2,3,3,2,2,2,3,4,4,4,4,4,3,4,5,5,5,5];
+let reactionFilter=0;
+const emergency='<div class="alert"><b>先排除紧急情况</b><p>突发持续胸痛、严重呼吸困难或较多咯血，请立即联系当地急救。痰里只有少量血丝也需尽快就医。</p></div>';
+function library(){
+ return title('陪伴',btn('help',ic('wind',16)+' 缓一缓','link'))+
+ '<p class="fine">36 篇短文 · 24 条反应速查 · 全部可离线阅读</p>'+
+ segment(['挺过烟瘾','反应速查','我的收藏'],shelf,'shelf')+
+ '<input type="search" id="query" aria-label="搜索短文和反应" class="mt" placeholder="搜饭后、失眠、咳嗽…" value="'+esc(searchText)+'"><div id="matches">'+results()+'</div>'
+}
+const textMatches=arr=>arr.join(' ').includes(searchText.trim());
+function results(){
+ const q=searchText.trim(),cats=['全部',...sections(stories)],star=s.saved||[];
+ let logs=symptoms.map(([t,alias],i)=>(q?textMatches([t,alias]):shelf===1&&(!reactionFilter||reactionGroup[i]===reactionFilter)||shelf===2&&star.includes('sym:'+i))?row('sym:'+i,i>=20?'shield':'heart',t,i>=20?'何时需要尽快就医':''):'').filter(Boolean);
+ let list=stories.map(([cat,t,a,b,c],i)=>(q?textMatches([cat,t,a,b,c]):shelf===2?star.includes('read:'+i):shelf===0&&(!category||cat===cats[category]))?row('read:'+i,'book',t,cat+' · '+(s.opened?.includes(i)?'读过':'约 30 秒')):'').filter(Boolean);
+ let lead=q?(/胸|心悸|咳血|咯血|血痰|血丝|喘|气短|呼吸困难|带血/.test(q)?'<div class="mt">'+emergency+'</div>':''):shelf===1?'<div class="mt">'+emergency+'<p class="fine">许多人在第一周、尤其最初几天更难受。反应因人而异，下面也包含需要排除其他原因的症状。</p></div>'+filters(reactionCategories,reactionFilter,'reactionfilter'):shelf===0?filters(cats,category,'category'):'';
+ if(!q&&!category&&!shelf){const b=suggest();lead+=btn('read:'+b,'<span><small>此刻推荐 · '+stories[b][0]+'</small><h2>'+stories[b][1]+'</h2><small>'+stories[b][2]+'</small></span>'+ic('book',28),'sash sea wide left')}
+ return lead+(logs.length?section('戒烟后反应 · '+logs.length)+group(...logs):'')+(list.length?section('离线短文 · '+list.length)+group(...list):'')+(!logs.length&&!list.length?'<p class="space">'+(q?'没有匹配内容。换个说法试试，身体不适请咨询医生。':'阅读时点「收藏」，下次就能在这里找到。')+'</p>':'')
+}
+function suggest(){
+ const top=tags(g.recent).find(x=>x[1]>=3);
+ const pick=top?({'饭后':6,'压力':19,'社交':24,'工作间隙':12,'睡前':11,'无聊':22,'咖啡':8})[top[0]]:undefined;
+ return g.record?.n?30:pick??(g.d>60?31:!g.d?0:g.d%stories.length)
+}
+const bookmark=(type,i)=>btn('favorite:'+type+','+i,(s.saved||[]).includes(type+':'+i)?'已收藏':'收藏','ghost');
+function story(i){
+ reading=i;const [cat,t,a,b,c]=stories[i];
+ s.opened=[...new Set([...(s.opened||[]),i])];persist();
+ popup('离线短文 · '+cat,`<div class="reading"><h2>${t}</h2><p class="intro">${a}</p><p>${b}</p><p>${c}</p></div>
+ ${page==='calm'?primary('close','返回缓冲 · <span data-left></span>'):primary('help',ic('wind')+' 陪我三分钟')}
+ <div class="line">${bookmark('read',i)}${btn('read:'+((i+1)%stories.length),'下一篇'+arr,'ghost')}</div>`,'reading');tick(true)
+}
+function symptom(i){
+ const [t,,why,doNow,when,ref,id]=symptoms[i];reading=i;
+ popup(t,`<div class="alert"><b>何时求助</b><p>${when}</p></div><div class="reading"><h3>可能的原因</h3><p>${why}</p><h3>现在可以做什么</h3><p>${doNow}</p></div>${refs(ref)}
+ <div class="line">${bookmark('sym',i)}${id>=0?btn('read:'+id,'读一篇相关短文'+arr,'link'):''}</div>`,'symptom')
+}
+function activity(code,a,v){
+ if(a==='award'){badgeInfo(awardsState()[+v]);return true}
+ if(a==='node'||a==='topic'){
+ const [when,t,d,c]=(a==='node'?milestones:topics)[+v];popup(when,'<h2>'+t+'</h2><p>'+d+'</p><p class="fine">'+warning+'</p>'+refs(c)+secondary('feel','记下我的感受'));return true
+ }
+ if(a==='sym'){symptom(+v);return true}
+ if(a==='read'){story(+v);if($('matches'))$('matches').innerHTML=results();return true}
+ if(a==='favorite'){
+ const [type,i]=v.split(','),id=type+':'+i;
+ const marks=new Set(s.saved||[]);if(marks.has(id))marks.delete(id);else marks.add(id);s.saved=[...marks];persist();
+ $('veil').querySelector('[data-a^="favorite"]').outerHTML=bookmark(type,i);
+ if($('matches'))$('matches').innerHTML=results();return true
+ }
+ if(a==='badgefilter'){badgeFilter=+v;render();return true}
+ if(a==='healthtab'){healthTab=+v;render();return true}
+ if(a==='topicfilter'){topicFilter=+v;render();return true}
+ if(a==='reactionfilter'){reactionFilter=+v;$('matches').innerHTML=results();return true}
+ if(a==='shelf'){reactionFilter=0;shelf=+v;category=0;searchText='';render();return true}
+ if(a==='category'){category=+v;$('matches').innerHTML=results();return true}
+ if(a==='breath'){breathing=now();popup('自然呼吸','<div class="center accent"><h1 id="practice">0 秒</h1></div><p>放松肩膀，舒适地吸气和呼气，不用憋气。感到不适就停下。每轮至少 10 秒，最多记录三分钟。</p>'+primary('finishbreath','完成练习'),'practice');return true}
+ if(a==='finishbreath'){const sec=Math.min(180,Math.floor((now()-breathing)/1000));if(sec<10)return invalid('满 10 秒可记为一轮，随时可关闭');s.breath=(s.breath||0)+sec;closeSheet();persist();const fresh=collect();say(fresh.length?'获得徽章 · '+fresh[0].title:'练习已记下 · '+sec+' 秒');return true}
+ if(a==='reward'){saveChange('心愿已完成',()=>{s.reward=true;s.goal=null});return true}
+ return false
+}
+document.addEventListener('input',e=>{if(e.target.id==='query'){searchText=e.target.value;$('matches').innerHTML=results()}});
+function me(){return title('我的')+`
+ <div class="mt">${group(row('go:plan','flag','无烟计划',g.prep?'准备中 · '+fmt(s.start)+' 出发':'第 '+(1+s.attempts.length)+' 次尝试 · '+fmt(s.start)+' 开始'))}</div>
+ ${section('日常使用')}${group(row('go:widgets','grid','桌面小组件'),row('go:display','monitor','全屏计时'),row('go:remind','bell','本地提醒',s.notify?s.time:'已关闭'),row('theme','moon','外观',({system:'跟随系统',day:'浅色',night:'深色'})[s.theme]))}
+ ${section('本机数据')}${group(row('go:backup','lock','备份与恢复'),row('clear','refresh','清空当前演示记录'))}
+ <p class="mt center">QuitSmoke · 海岸<br>离线演示 · 不读取 Android 数据</p>
+ ${section('原型工具')}${group(row('scenes','wind','体验其他场景'),row('guide','book','设计方案'))}`}
+function plan(){
+ return `<div class="card"><h2>${g.prep?'计划出发':'本次开始'}</h2><p>${key(s.start)}　${hm(s.start)}</p>${secondary('restart',g.prep?'现在就开始':'重新开始')}</div>
+ ${section('选填')}${group(row('profile','coin','少吸与节省估算',g.base?'每天 '+g.base.n+' 支 · 每包 '+g.base.size+' 支 · ¥'+g.base.p:'尚未开启'),row('reason','heart','想对自己说的话',esc(s.reason)||'只在缓冲时出现'))}
+ ${section('过往尝试')}${s.attempts.map(x=>'<p>'+key(x)+'　'+hm(x)+' 开始</p>').join('')||'<p>还没有更早的尝试。</p>'}`
+}
+function goals(){
+ const goal=s.goal,left=goal?Math.max(0,goal.amount-g.saved):0;
+ return `<div class="card"><h3>预计省下</h3><div class="accent num" style="font-size:42px">${g.base?'¥'+g.saved.toFixed(2):'未开启'}</div>
+ ${g.base?btn('estimate','查看计算方式'+arr,'link'):primary('profile','开启估算')}</div>
+ <div class="card mt"><div class="row">${ic('flag',21,'var(--teal)')}<h2>${goal?esc(goal.title):'给自己一份奖励'}</h2></div>
+ ${goal?`<p>目标 ¥${goal.amount} · ${left?'预计还差 ¥'+left.toFixed(2):'已经达到目标'}</p>${progress(g.saved/goal.amount)}`:'<p>想用省下的钱做什么？</p>'}
+ ${goal&&left===0?primary('reward','确认完成心愿'):''}${secondary('goal',goal?'修改心愿':'添加心愿')}</div><p class="mt">仅作估算，实际可用金额以自己存下的钱为准。</p>`
+}
+function records(){
+ const d=new Date(at(sel)),first=key(new Date(d.getFullYear(),d.getMonth(),1)),last=new Date(d.getFullYear(),d.getMonth()+1,0).getDate(),r=s.days[sel];
+ const list=s.urges.map((x,i)=>({...x,i})).filter(x=>tab===2||key(x.t)===sel).sort((a,b)=>b.t-a.t);
+ const logs=list.map(x=>row('log:'+x.i,x.ok?'shield':'wind',(x.ok?'挺过一次烟瘾':'抽了 '+x.n+' 支')+(x.tag?' · '+esc(x.tag):''),(tab===2?fmt(x.t)+'　':'')+hm(x.t)));
+ const notes=Object.keys(s.days).sort().reverse().filter(k=>s.days[k].note).map(k=>row('day:'+k,'book',k,esc(s.days[k].note)));
+ return segment(['日历','日记','烟瘾'],tab,'tab')+(tab?`<div class="mt">${(tab===1?notes:logs).length?group(...(tab===1?notes:logs)):'<p>还没有记录。</p>'}</div>`:
+ `<div class="card mt"><div class="line">${icon('month:-1','left','上个月','plain')}<h3>${first.slice(0,4)} 年 ${d.getMonth()+1} 月</h3>${first.slice(0,7)===key().slice(0,7)?'<span class="plain"></span>':icon('month:1','right','下个月','plain')}</div>
+ <div class="grid7">${[...'一二三四五六日'].map(t=>'<small>'+t+'</small>').join('')}${'<i></i>'.repeat((new Date(at(first)).getDay()+6)%7)}${times(last,i=>{let k=shift(i,first);return k>key()||k<key(s.origin)?'<button disabled>'+(i+1)+'</button>':btn('day:'+k,dot(k,true),k===sel?'chosen':'')})}</div>
+ <div class="line small"><span class="accent">● 无烟</span><span class="warm">● 抽过</span>● 未记${btn('day:'+key(),'回今天','link')}</div></div>
+ <div class="card mt"><div class="line"><h3>${fmt(at(sel))} · ${!r?'未记录':r.n?'抽了 '+r.n+' 支':'无烟'}</h3>${sel<key(s.origin)?'':btn('adjust',r?'修改':'补记','link')}</div>
+ ${r?btn('note',ic('book',16)+(esc(r.note)||'写一句日记'),'link'):''}${logs.join('')}</div>`)
+}
+function trends(){
+ let list=s.urges.filter(x=>x.t>=at(shift(-29))),wins=list.filter(x=>x.ok).length,counts=[0,0,0,0];
+ list.forEach(x=>counts[Math.floor(new Date(x.t).getHours()/6)]++);
+ return `<div class="card"><h3>近 30 天 · 烟瘾 ${list.length} 次</h3><h2 class="accent">挺过 ${wins} 次${list.length>=3?' · '+Math.round(wins/list.length*100)+'%':''}</h2>
+ <p>${list.length>=3?'按你记下的结果计算。':'记满 3 次结果后再显示比例。'}</p></div>
+ <div class="card mt"><h3>什么时候最常出现？</h3>${counts.map((n,i)=>'<div class="line"><small>'+z(i*6)+'–'+z(6*i+6)+' 时</small><div class="fill">'+progress(n/Math.max(1,...counts))+'</div>'+n+' 次</div>').join('')}</div>
+ <div class="card mt"><h3>常见场景</h3><p>${insight()}</p>${tags(list).filter(x=>x[1]>=3).map(([t,n])=>'<div class="line">'+esc(t)+'<span>'+n+' 次</span></div>').join('')}</div>
+ <div class="mt">${secondary('logs','查看烟瘾记录')}</div>`
+}
+function feelings(){return `<div class="card"><h2>最近感觉如何？</h2><p>记下自己的感受，回头看有什么变化。</p>${primary('feel','记下今天的感受')}</div>
+ ${section('我的记录')}${Object.entries(s.feels||{}).reverse().map(([k,t])=>'<div class="card mt">'+k+'<p>'+esc(t)+'</p></div>').join('')||'<p>还没有记录。</p>'}
+ <p class="space">只保存在本机，记录自己的感受即可。</p>`}
+function reminder(){return group(toggle('notify','bell','每天提醒',s.notify,'当天已记录就跳过'),toggle('discreet','eye','隐藏通知详情',s.discreet))+`
+ <div class="card mt"><label>提醒时间<input type="time" id="when" value="${s.time}"></label><p>通知预览</p><h3>${s.discreet?'今天过得怎么样？':g.prep?'准备好出发了吗？':'今天抽烟了吗？点一下，记下今天。'}</h3>${primary('savetime','保存时间')}</div>
+ <p class="mt">原型只演示设置，不会发送通知。正式版在本机调度，每天最多一条。</p>`}
+function backup(){return `<div class="card"><h3>当前浏览器演示数据</h3><p>打卡 ${Object.keys(s.days).length} 天 · 烟瘾 ${s.urges.length} 次</p><p>本页只模拟快照确认流程。请勿在此输入真实隐私信息。</p></div>
+ <div class="mt">${group(row('snapshot','lock','保存演示快照','仅当前场景，可替换'),row('restore','refresh','恢复演示快照'))}</div>
+ <p class="mt">Android 版保留加密文件导入、导出及本机快照。HTML 不访问正式数据或备份文件。</p>`}
+function gallery(){return group(toggle('private','eye','隐私模式',s.private,'隐藏戒烟字样、金额和支数'),toggle('wdark','moon','深色组件',s.wdark))+'<div class="samples">'+widgets(true)+'</div><p class="space">点按预览即可体验。正式版在桌面长按空白处添加，每个实例可单独配置。</p>'}
+function calm(){
+ const done=s.focus<=now();clockEnd=done;
+ return `<div class="calm"><div class="line">${icon('leave','x','离开缓冲','plain')}<b>给自己三分钟</b><span class="plain"></span></div>
+ <div><h1>${done?'现在感觉怎么样？':'先慢下来，陪你一会儿'}</h1><p class="mt">${done?'还需要一点时间，就再来一轮。':esc(s.reason)||'先把烟放远一点，换个地方坐坐。'}</p></div>
+ <div class="orb"><svg viewBox="0 0 120 120"><circle fill="none" cx="60" cy="60" r="58" stroke="#86fbdb24" stroke-width="2"/><circle id="arc" fill="none" cx="60" cy="60" r="58" stroke="#96ffdd" stroke-width="2" stroke-linecap="round" pathLength="180" stroke-dasharray="180"/></svg><div class="countdown" id="timer"></div><small>${done?'这一轮结束了':'不用等到结束'}</small></div>
+ <div class="stack"><div class="line">${btn('read:'+suggest(),ic('book',18)+' 读篇短文','readingLink')}${btn('breath',ic('wind',18)+' 呼吸练习','readingLink')}</div>${primary('won','缓过来了，没抽')}${done?secondary('again','再陪我三分钟'):secondary('tip','换个小动作')}${actions(btn('leave','暂时离开','ghost'),g.prep?btn('leave','结束体验','ghost'):btn('smoke','还是抽了','ghost'))}</div></div>`
+}
+function display(){return `<div class="hero" style="height:100%;padding-top:16%;display:flex;align-items:center;flex-direction:column">${art()}<h2>${rule()}</h2>${counter()}<p style="color:inherit;margin-top:18px">累计无烟 ${g.total} 天</p>${btn('back','退出展示','target space')}</div>`}
+
+const sub={plan:['无烟计划',plan],goals:['我的心愿',goals],records:['全部记录',records],trends:['烟瘾分布',trends],badges:['徽章馆',badges],health:['健康恢复',health],remind:['本地提醒',reminder],backup:['备份与恢复',backup],widgets:['桌面小组件',gallery]};
+const media=matchMedia('(prefers-color-scheme:dark)');
+const main={today,journey,library,me};
+function render(top=false){
+ g=get();const fresh=s.start&&!g.prep?collect():[];lastDay=key();lastMinute=hm(now());$('scenes').value=mode;
+ if(!s.start&&page!=='backup')page='first';
+ $('phone').classList.toggle('night',s.theme==='night'||s.theme==='system'&&media.matches);
+ const full=['first','display','calm'].includes(page),home=page==='today';
+ $('status').className='line '+(home||full?'clear':'');
+ $('status').style.color=page==='calm'?'#fff':'';
+ $('status').innerHTML=`<span id="hh">${lastMinute}</span><svg width="63" height="16" viewBox="0 0 63 16" fill="currentColor"><path d="M1 14v-3h3v3zM6 14V8h3v6zM11 14V5h3v9zM16 14V2h3v12zM22 5q8-6 16 0l-8 9Z"/><rect x="43" y="3" width="17" height="10" rx="2" fill="none" stroke="currentColor"/><path d="M45 5h12v6H45zm16 1h2v4h-2z"/></svg>`;
+ const view=$('view');view.className=home?'home':full?'full':'';
+ view.innerHTML=sub[page]?header(sub[page][0])+'<div class="pad">'+sub[page][1]()+'</div>':full?({first:startScreen,calm,display})[page]():home?today():'<div class="pad tabs">'+main[page]()+'</div>';
+ if(top)view.scrollTop=0;
+ $('nav').innerHTML=main[page]?[['today','home','今天'],['journey','chart','经历'],['library','book','陪伴'],['me','user','我的']].map(([a,k,t])=>btn('go:'+a,'<span>'+ic(k,23)+'</span>'+t,page===a?'active':'')).join(''):'';
+ drawWidgets();tick(true);return fresh;
+}
+function tick(initial=false){
+ const t=now(),r=dur(g.prep?s.start-t:t-g.anchor);
+ if(!initial&&(key()!==lastDay||r.h!==g.h||(!g.prep&&s.start&&[1200,28800].some(v=>(t-g.anchor>=v*1000)!==(g.age>=v*1000)))||s.start>t!==g.prep||page==='calm'&&!clockEnd&&s.focus<=t)){
+ const reached=page==='today'&&!g.prep&&r.h===nextGoal()&&r.h!==g.h;
+ const newly=render();if(newly.length&&!sheet&&!undo&&page==='today')say('获得徽章 · '+newly[0].title,null,btn('go:badges','查看'));else if(reached&&!sheet&&!undo)say('已连续无烟 '+(r.d?r.d+' 天':r.h+' 小时')+'，又走了一步');return}
+ if(!initial&&hm(t)!==lastMinute){lastMinute=hm(t);$('hh').textContent=lastMinute;if(!sheet&&['today','badges','journey','health'].includes(page)){render();return}}
+ document.querySelectorAll('[data-time]').forEach(e=>e.textContent=r.time);
+ if($('practice'))$('practice').textContent=Math.min(180,Math.floor((now()-breathing)/1000))+' 秒';
+ if($('timer')){let left=Math.max(0,Math.ceil((s.focus-t)/1000));$('timer').textContent=z(Math.floor(left/60))+':'+z(left%60);document.querySelectorAll('[data-left]').forEach(el=>el.textContent=left?$('timer').textContent:'本轮已结束');$('arc').setAttribute('stroke-dashoffset',180-left)}
+}
+function closeSheet(){if(!sheet)return;sheet='';$('veil').innerHTML='';$('view').inert=$('nav').inert=false;beforeFocus?.focus({preventScroll:true})}
+function popup(t,body,name='detail'){
+ dismiss();if(!sheet)beforeFocus=document.activeElement;sheet=name;
+ $('view').inert=$('nav').inert=true;
+ $('veil').innerHTML='<div class="sheet" role="dialog" aria-modal="true" aria-label="'+t+'"><div class="line"><h2>'+t+'</h2>'+icon('close','x','关闭','plain')+'</div><div class="stack mt">'+body+'</div></div>';
+ $('veil').querySelector('button').focus({preventScroll:true})
+}
+function dismiss(){clearTimeout(toastTimer);$('toast').innerHTML='';undo=null}
+function say(msg,prior=null,extra=''){
+ dismiss();undo=prior;
+ const body=document.querySelector('.homebody');
+ if(body)$('toast').style.setProperty('--signal',(body.offsetHeight+$('nav').offsetHeight+8)+'px');
+ $('toast').innerHTML='<span class="fill">'+msg+'</span>'+extra+(prior?btn('undo','撤销'):'');
+ toastTimer=setTimeout(dismiss,prior?7000:4100)
+}
+function go(p){
+ closeSheet();dismiss();
+ if(page==='calm'&&p!=='calm'&&s.focus){s.focus=0;persist()}
+ if(!s.start&&p!=='backup')p='first';
+ if(p==='health'&&page!=='health')healthTab=0;
+ if(p==='badges'&&page!=='badges')badgeFilter=0;
+ if(main[p]||p==='first'||p==='calm'||page==='calm')trail=[];else if(p!==page&&page!=='calm')trail.push([page,$('view').scrollTop]);
+ page=p;render(true)
+}
+function back(){if(page==='calm'){leave();return}closeSheet();dismiss();const [p,y]=trail.pop()||['today',0];page=p;render(true);$('view').scrollTop=y}
+function update(){closeSheet();persist();return render()}
+function leave(){s.focus=0;persist();page='today';trail=[];render(true)}
+function saveChange(msg,fn,extra=''){
+ const prior=structuredClone(s);prior.focus=0;fn();closeSheet();
+ if(page==='calm'){page='today';trail=[]}
+ persist();const awardsNow=render();say(awardsNow.length?'获得「'+awardsNow[0].title+'」'+(awardsNow.length>1?' 等 '+awardsNow.length+' 枚':''):msg,prior,extra|| (awardsNow.length?btn('award:'+awardsNow[0].i,'查看'):''));const target=document.querySelector(extra?'.stats':'.daily');target?.classList.add('affirm')
+}
+let draft={},tipNo=0,lastUrge;
+const lock=k=>s.urges.filter(x=>!x.ok&&key(x.t)===k).reduce((a,x)=>a+x.n,0);
+function edit(k=key(),add=false){
+ if(k>key()||k<key(s.origin))return;
+ const old=s.days[k]?.n||0,fromCalm=page==='calm';
+ if(add&&old>=500){say('已达当天记录上限，请在日历核对');return}
+ draft={k,fromCalm,add,n:add?1:old,min:add?1:lock(k),old};
+ popup(add?'这次抽了几支？':(k===key()?'今天':fmt(at(k)))+'一共抽了几支？',
+ `<div class="line" style="padding:10px 18px">${icon('step:-1','minus','减少一支','secondary')}<div><span class="num" style="font-size:42px" id="n">${draft.n}</span> 支</div>${icon('step:1','up','增加一支','secondary')}</div>
+ <div class="line" id="picktime"><span class="muted">最后一支</span>${btn('changetime',k===key()?'刚刚 · 修改时间'+arr:'当天结束 · 修改时间'+arr,'link')}</div><p id="summary"></p>${draft.min&&!add?btn('logs','其中 '+draft.min+' 支来自烟瘾记录，去核对'+arr,'link'):''}
+ ${primary('savecount','确认记录')}${!add&&s.days[k]&&!draft.min?btn('removeDay','取消这天的打卡','ghost'):''}`,'count');step(0)
+}
+function step(v){
+ const d=draft;d.n=Math.max(d.min,Math.min(d.n+v,500-(d.add?d.old:0)));
+ $('picktime').hidden=false;$('picktime').style.display=d.n>d.old||d.add?'flex':'none';$('n').textContent=d.n;$('summary').textContent=(d.add?'今天合计 '+(d.old+d.n)+' 支。':'')+(d.n?'从最后一次吸烟重新计时，其他日期的记录都保留。':'记为当天无烟。');
+ $('veil').querySelector('[data-a="step:-1"]').disabled=d.n<=d.min;
+ $('veil').querySelector('[data-a="step:1"]').disabled=d.n+(d.add?d.old:0)>=500
+}
+function saveCount(){
+ const {k,fromCalm,n,add,old}=draft,t=now(),total=add?n+old:n;
+ if((add&&k!==key())||total<lock(k)||total>500){closeSheet();say('日期或记录发生了变化，请重新核对');return}
+ if(!add&&s.days[k]?.n===n){closeSheet();return}
+ const note=s.days[k]?.note,custom=$('smoketime')&&$('picktime').style.display!=='none'&&val('smoketime');
+ const stamp=custom?+new Date(k+'T'+custom):k===key()?t:at(shift(1,k))-1;
+ if(custom&&(!stamp||stamp>t||stamp<s.origin))return invalid('时间需要在计划开始之后，且不能晚于现在');
+ saveChange(total?(add?'今天已记 '+total+' 支':'已改为 '+total+' 支')+' · '+(g.total>(s.days[k]?.n===0?1:0)?'保留 '+(g.total-(s.days[k]?.n===0?1:0))+' 个无烟日':'从这里继续'):'已记下无烟的一天',()=>{
+ const times=s.days[k]?.times||Array(old).fill(s.days[k]?.t);
+ if(total>old)times.push(...Array(total-old).fill(stamp));
+ times.sort((a,b)=>a-b);
+ if(total<old){
+   const protectedTimes=new Map();for(const x of s.urges.filter(x=>!x.ok))protectedTimes.set(x.t,(protectedTimes.get(x.t)||0)+x.n);
+   for(let i=times.length-1;i>=0&&times.length>total;i--)if(!protectedTimes.get(times[i]))times.splice(i,1);else protectedTimes.set(times[i],protectedTimes.get(times[i])-1);
+ }
+ s.days[k]={n:total,note,t:times.at(-1),times};
+ if(fromCalm){s.urges.unshift({t:stamp,id:t,ok:false,n});s.focus=0}
+ })
+}
+function selectMode(v,reset=false){badgeFilter=healthTab=topicFilter=category=shelf=reactionFilter=0;searchText='';mode=v;s=!reset&&read(v)||demo(v);sel=key();tab=0;page='today';persist();go(s.focus?'calm':'today')}
+$('scenes').onchange=e=>selectMode(e.target.value);
+function start(t){s.start=s.origin=t;persist();go('today');say(t>now()?'出发时间已设好':'计时开始了')}
+const txt=(id,value='',max=80,ph='')=>`<input id="${id}" maxlength="${max}" placeholder="${ph}" value="${esc(value)}">`;
+const field=(id,label,v,max,min=1)=>`<label>${label}<input id="${id}" inputmode="decimal" type="number" min="${min}" max="${max}" step="${min}" value="${v}"></label>`;
+const val=id=>$(id).value.trim();
+function invalid(msg){let e=$('error');if(!e){e=document.createElement('p');e.id='error';e.className='warm';$('veil').querySelector('.stack').prepend(e)}e.textContent=msg}
+function editTag(t){
+ const x=s.urges.find(x=>(x.id??x.t)===t);if(!x)return;lastUrge=t;
+ popup('当时在做什么？','<p>点一下就记好，也可以直接关闭。</p><div class="chips">'+['饭后','压力','社交','咖啡','工作间隙','睡前','无聊','其他'].map(y=>btn('tag:'+y,y,x.tag===y?'sel':'')).join('')+'</div>'+btn('dropLog','删除这条烟瘾记录'+(x.ok?'':'和关联的 '+x.n+' 支'),'ghost'))
+}
+function trigger(code){
+ const [a,v]=code.split(':');
+ if(activity(code,a,v))return;
+ if(a==='close'){closeSheet();return}
+ if(a==='guide'){$('guide').showModal();return}
+ if(a==='closeguide'){$('guide').close();return}
+ if(a==='reset'){popup('还原这个场景？','<p>将替换当前场景里的模拟操作，其他场景不受影响。</p>'+primary('resetOK','还原演示数据'));return}
+ if(a==='resetOK'){selectMode(mode,true);return}
+ if(a==='scenes'){popup('选择演示场景',Array.from($('scenes').options).map(o=>secondary('mode:'+o.value,o.text)).join(''));return}
+ if(a==='mode'||a==='switchdemo'){selectMode(v||'normal');return}
+ if(a==='variant'){widgetPage=(widgetPage+1)%3;drawWidgets();return}
+ if(a==='private'||a==='wdark'){s[a]=!s[a];persist();drawWidgets();if(page==='widgets')render();return}
+ if(a==='undo'&&undo){s=undo;dismiss();update();say('已撤销，计时与记录都已恢复');return}
+ if(a==='go'){if(v==='library'&&page==='health'){shelf=1;searchText='';reactionFilter=0}go(v);return}
+ if(a==='back'){back();return}
+ if(!s.start&&['yes','edit','help'].includes(a)){say('请先开始计划');return}
+ if(['calendar','logs','day'].includes(a)){sel=v||key();tab=a==='logs'?2:0;go('records');return}
+ if(a==='tab'){tab=+v;render();return}
+ if(a==='month'){let d=new Date(at(sel));sel=key(new Date(d.getFullYear(),d.getMonth()+Number(v),1));render();return}
+ if(a==='yes'&&!g.record&&!g.prep){
+ if(page==='calm'){say('请先结束这次缓冲');return}
+ saveChange('今天已打卡 · 累计无烟 '+(g.total+1)+' 天',()=>s.days[key()]={n:0});return}
+ if(a==='smoke'||a==='adjust'||a==='edit'){if(page==='calm'&&a!=='smoke'){say('请先结束这次缓冲');return}if(!g.prep)edit(a==='adjust'?sel:key(),a==='smoke');return}
+ if(a==='changetime'){$('picktime').innerHTML='<label for="smoketime">最后一支</label><input type="time" style="width:55%" id="smoketime" value="'+(draft.k===key()?hm(now()):'23:59')+'">';return}
+ if(a==='step'){step(+v);return}
+ if(a==='savecount'){saveCount();return}
+ if(a==='removeDay'){saveChange('当天打卡已取消',()=>delete s.days[draft.k]);return}
+ if(a==='help'||a==='again'){
+ if(page==='calm'&&a==='help'){closeSheet();return}
+ s.focus=now()+180000;persist();go('calm');return}
+ if(a==='leave'){leave();return}
+ if(a==='tip'){const tips=['去洗把脸，感受一下水温。','喝口水，先把烟放到看不见的地方。','站起来，去窗边看一会儿。','换个房间，让手里拿点别的东西。'];$('view').querySelector('.calm p').textContent=tips[tipNo++%tips.length];return}
+ if(a==='won'){
+ if(g.prep){leave();say('练习结束，出发后再计入记录');return}
+ const t=now();lastUrge=t;saveChange('又挺过一次 · 累计 '+(g.wins+1)+' 次',()=>{s.urges.unshift({t,ok:true});s.focus=0},btn('scene','补场景'));return}
+ if(a==='scene'||a==='log'){editTag(a==='scene'?lastUrge:(s.urges[+v].id??s.urges[+v].t));return}
+ if(a==='tag'){saveChange('场景已保存',()=>s.urges.find(x=>(x.id??x.t)===lastUrge).tag=v);return}
+ if(a==='dropLog'){
+ const x=s.urges.find(x=>(x.id??x.t)===lastUrge),k=key(x.t);
+ saveChange('已删除这条记录',()=>{s.urges=s.urges.filter(y=>y!==x);if(x.n){const d=s.days[k];d.n-=x.n;if(!d.n)delete s.days[k];else{d.times.splice(d.times.indexOf(x.t),x.n);d.t=d.times.at(-1)}}});return}
+ if(a==='start'){start(now());return}
+ if(a==='past'||a==='future'){
+ let t=now()+(a==='past'?-D:D);popup(a==='past'?'从什么时候开始的？':'什么时候出发？','<input type="datetime-local" id="date" value="'+key(t)+'T'+hm(t)+'">'+primary('date:'+a,'确认时间'));return}
+ if(a==='date'){let t=+new Date(val('date'));if(t>now()+3653*D)return invalid('请选择十年内的出发时间');if(!t||t<=0||(v==='past'?t>now():t<=now()))return invalid(v==='past'?'请选择过去的时间':'请选择未来的时间');start(t);return}
+ if(a==='restart'){popup(g.prep?'现在出发？':'从现在重新开始？','<p>只重新计算这次的时长。打卡、烟瘾、日记和累计节省都会保留。</p>'+primary('restartOK','确认开始'));return}
+ if(a==='restartOK'){if(g.prep){s.profiles.forEach(p=>p.t=now());start(now());return}saveChange('新的一次已经开始',()=>{s.attempts.push(s.start);s.start=now()});return}
+
+ if(a==='profile'){popup('估算少吸与节省',field('daily','以前每天吸几支',g.base?.n||10,500)+field('price','每包价格（元）',g.base?.p??25,1000000,.01).replace('min="0.01"','min="0"')+field('size','每包支数',g.base?.size||20,500)+'<p>'+(g.base?'从现在起按新标准估算，之前的金额保持不变。':'首次设置后，从计划开始时间起估算。可随时关闭此页，继续只用计时。')+'</p>'+primary('saveprofile','保存估算基准'));return}
+ if(a==='saveprofile'){
+ if(['daily','price','size'].some(i=>!val(i)||!$(i).checkValidity()))return invalid('支数填 1–500 的整数，价格填 0–1000000 元');
+ if(g.prep)s.profiles=[];
+ s.profiles.push({n:+val('daily'),p:+val('price'),size:+val('size'),t:g.base?Math.max(s.start,now()):s.origin});update();say('估算基准已保存');return}
+ if(a==='estimate'){popup('这两个数怎么算？',`<h2>少吸约 ${g.less} 支 · 约 ¥${g.saved.toFixed(2)}</h2><p>按以前每天 ${g.base.n} 支、每包 ${g.base.size} 支、每包 ¥${g.base.p} 计算。从计划开始，按时间折算原本会抽的支数，再扣掉你记下的支数。</p><p>更改基准会分段计算。金额按未取整支数估算，漏记会影响结果。</p>`+secondary('profile','修改估算基准'));return}
+ if(a==='reason'||a==='note'||a==='feel'){popup(({reason:'想对自己说的话',note:'写一句日记',feel:'今天的身体感受'})[a],txt('input',a==='reason'?s.reason:a==='note'?s.days[sel].note:s.feels?.[key()],120,'写一句就好')+primary('text:'+a,'保存'));return}
+ if(a==='text'){let t=val('input');if(v==='note')s.days[sel].note=t;else if(v==='reason')s.reason=t;else{if(!t)return invalid('请写下感受或关闭');(s.feels??={})[key()]=t}const unlocked=update();say(unlocked.length?'获得徽章 · '+unlocked[0].title:'已保存在本机');return}
+ if(a==='goal'){popup('我的心愿',txt('wish',s.goal?.title,24,'想用这笔钱做什么？')+field('amount','目标金额（元）',s.goal?.amount||300,999999)+primary('setgoal','保存心愿'));return}
+ if(a==='setgoal'){if(!val('wish')||!val('amount')||!$('amount').checkValidity())return invalid('请填写心愿和正整数金额');s.goal={title:val('wish'),amount:+val('amount')};update();return}
+ if(a==='notify'||a==='discreet'){s[a]=!s[a];update();return}
+ if(a==='savetime'){if(!val('when'))return say('请先选择时间');s.time=val('when');s.notify=true;update();say('演示时间已保存，不发送通知');return}
+ if(a==='theme'){popup('外观',['跟随系统','浅色','深色'].map((x,i)=>secondary('settheme:'+['system','day','night'][i],x)).join(''));return}
+ if(a==='settheme'){s.theme=v;update();return}
+ if(a==='clear'){popup('清空本场景的演示记录？','<p>演示快照同时移除，其他场景和 Android 数据不受影响。</p>'+primary('erase','确认清空'));return}
+ if(a==='erase'){s=demo('first');write('snapshot'+mode,null);persist();go('first');return}
+ if(a==='snapshot'){popup('保留当前演示状态？','<p>会替换当前场景的上一次浏览器快照。</p>'+primary('snap','保存快照'));return}
+ if(a==='snap'){write('snapshot'+mode,s);closeSheet();say(ephemeral?'浏览器限制了存储':'快照已保存');return}
+ if(a==='restore'){const x=read('snapshot'+mode);if(!x)return say('当前场景还没有快照');popup('恢复此快照？','<p>打卡 '+Object.keys(x.days).length+' 天 · 烟瘾 '+x.urges.length+' 次。将替换当前演示记录。</p>'+primary('restoreOK','确认恢复'));return}
+ if(a==='restoreOK'){s=read('snapshot'+mode);persist();go('today');say('已恢复演示快照');return}
+ if(a==='milestone'&&g.age<1200000){popup('下一站 · 20 分钟','<p>首枚徽章「第一步」</p>'+progress(g.age/1200000)+'<p>还差约 '+Math.ceil((1200000-g.age)/60000)+' 分钟。</p>'+primary('go:badges','查看徽章馆'));return}
+ if(a==='milestone'){const goal=nextGoal(),diff=goal*3600000-now()+g.anchor;popup('下一站 · '+(g.d?g.next+' 天':goal+' 小时'),'<p>本次从 '+key(g.anchor)+' '+hm(g.anchor)+' 开始计时。</p>'+progress((now()-g.anchor)/3600000/goal)+'<h3>距离目标还有约 '+(diff<3600000?Math.ceil(diff/60000)+' 分钟':Math.ceil(diff/3600000)+' 小时')+'</h3><p>未打卡不会中断计时。累计无烟日只计算已确认没抽的日期。</p>'+primary('go:badges','查看徽章馆'));return}
+
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b)trigger(b.dataset.a);else if(e.target===$('veil'))closeSheet()});
+document.addEventListener('keydown',e=>{if($('guide').open)return;if(e.key==='Escape'){if(sheet)closeSheet();else if(sub[page]||['calm','display'].includes(page))back()}});
+media.addEventListener('change',()=>render());
+persist();page=s.focus?'calm':'today';render();if(ephemeral)say('当前浏览器限制存储，仅本次打开有效');setInterval(()=>tick(),500);
+</script></body></html>

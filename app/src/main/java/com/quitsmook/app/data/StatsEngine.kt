@@ -19,6 +19,7 @@ class StatsEngine(private val helper: QuitDatabase) {
     private fun midnight(date: LocalDate): Long = date.atStartOfDay(zone).toEpochSecond()
 
     fun savings(from: Long, to: Long, now: Long = System.currentTimeMillis() / 1000L): Savings {
+        if (db.longValue("SELECT COUNT(*) FROM settings WHERE key='estimateEnabled' AND value='0'") > 0) return Savings()
         val profiles = db.rowList("SELECT * FROM smoking_profiles ORDER BY effective_ts") { cursor ->
             ProfileRow(
                 effectiveTs = cursor.long("effective_ts"),
