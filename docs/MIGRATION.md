@@ -4,7 +4,6 @@
 
 | 项目 | 原 Qt 项目 | Android 原生版 |
 | --- | --- | --- |
-| 位置 | `C:\Qt\Project\QuitSmook`（保持原样） | 本工作区（独立工程） |
 | 语言与 UI | C++11 / Qt 5.12.3 / QML / Qt Quick Controls 2 | Kotlin / Jetpack Compose / Material 3 |
 | 平台 | 桌面 Windows + Android Qt 移植 | 仅 Android 原生（Android 8.0+，API 26–35） |
 | 包名 | `com.quitsmook.app` | `com.quitsmook.app` |

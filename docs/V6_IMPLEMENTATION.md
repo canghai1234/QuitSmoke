@@ -65,4 +65,4 @@
 - 实看默认 384 × 800 dp、320 × 640 dp 且字号 120% 的首页、系统深色路径以及[桌面添加确认](screenshots-v6/add-quick.png)。快捷行动在测试桌面为 4 × 1。
 - 已将[快捷行动](screenshots-v6/launcher.png)放到系统桌面，实测左侧[打卡](screenshots-v6/quick-check.png)与[撤销](screenshots-v6/quick-undo.png)，已记录时进入[修改面板](screenshots-v6/edit.png)。右侧直达缓冲，记录挺过后返回首页，显示[次数和徽章](screenshots-v6/reward.png)。
 - 其他六种组件验证了加载和渲染，尚未逐个放到厂商桌面实测。未做真机触感、不同厂商后台策略、实际跨午夜、长周期提醒或者折叠屏专项验收。备份、提醒、心愿、全屏和详细统计沿用原工程模块并做了入口或主题适配。
-- 安装包在本机 dist 中，未上传发布。
+- [2.3.0 发布页](https://github.com/canghai1234/QuitSmoke/releases/tag/v2.3.0-build4)提供安装包和对应的 `SHA256SUMS.txt`。上文哈希对应本地测试包，下载发行版时请使用发布页中的校验文件。
