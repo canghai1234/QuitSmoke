@@ -81,7 +81,7 @@ private val TAB_ROUTES = TABS.map { it.route }.toSet()
 
 /** Keep existing widget and notification shortcuts working. */
 fun normalizeQuitRoute(route: String): String = when (route) {
-    "home" -> "today"
+    "home", "edit_day" -> "today"
     "change", "growth" -> "journey"
     "rescue" -> "craving"
     "journal" -> "footprints"
@@ -118,11 +118,11 @@ private fun AppNavHost(vm: AppViewModel) {
     val navController = rememberNavController()
     val backStack by navController.currentBackStackEntryAsState()
     val currentRoute = normalizeQuitRoute(backStack?.destination?.route ?: "today")
-    val showDock = currentRoute in TAB_ROUTES || currentRoute == "edit_day"
+    val showDock = currentRoute in TAB_ROUTES
 
     fun open(route: String) {
         val next = normalizeQuitRoute(route)
-        if (next == currentRoute || next !in TAB_ROUTES && next !in setOf("craving","edit_day","plan","badges","reactions","reminder","backup","footprints","stats","health_map","goals","widgets","display","change_legacy")) return
+        if (next == currentRoute || next !in TAB_ROUTES && next !in setOf("craving","plan","badges","reactions","reminder","backup","footprints","stats","feelings","health_map","goals","widgets","display","change_legacy")) return
         if (next == "goals" && !vm.snapshot.estimatesEnabled) {
             navController.navigate("plan") {launchSingleTop=true}
             return
@@ -150,6 +150,7 @@ private fun AppNavHost(vm: AppViewModel) {
     LaunchedEffect(vm.pendingRoute) {
         val route = vm.pendingRoute
         if (route != null && vm.snapshot.ready) {
+            if (route == "edit_day") vm.requestDayEditor = true
             open(route)
             vm.pendingRoute = null
         }
@@ -175,9 +176,6 @@ private fun AppNavHost(vm: AppViewModel) {
                 startDestination = "today",
                 modifier = Modifier.align(Alignment.TopCenter).fillMaxHeight().widthIn(max = 760.dp).fillMaxWidth(),
             ) {
-                composable("edit_day") {
-                    Today(vm, ::open, editOnStart = true)
-                }
                 composable("today") { Today(vm, ::open) }
                 composable("journey") { Journey(vm, ::open) }
                 composable("me") { Me(vm, ::open) }
@@ -199,6 +197,7 @@ private fun AppNavHost(vm: AppViewModel) {
                     )
                 }
                 composable("stats") { CravingStatsV3Screen(vm, onBack = { navController.popBackStack() }) }
+                composable("feelings") { Health(vm, {navController.popBackStack()}, ::open, initialTab = 2) }
                 composable("health_map") { Health(vm, {navController.popBackStack()}, ::open) }
                 composable("goals") { WishlistV3Screen(vm, onBack = { navController.popBackStack() }) }
                 composable("widgets") { Widgets(vm, back = { navController.popBackStack() }) }
@@ -206,7 +205,9 @@ private fun AppNavHost(vm: AppViewModel) {
                 composable("change_legacy") { ChangeV3Screen(vm, ::open) }
             }
         }
-        Feedback(vm, Modifier.align(Alignment.TopCenter).statusBarsPadding())
+        Feedback(vm, Modifier.align(Alignment.TopCenter).statusBarsPadding()
+            .padding(top = if (currentRoute == "today") 0.dp else 52.dp),
+            hideSaved = currentRoute == "craving")
         if (showDock) {
             if (wide) {
                 CoastRail(currentRoute, ::open, ::craving, Modifier.align(Alignment.CenterStart).width(88.dp).fillMaxHeight())
@@ -233,7 +234,7 @@ private fun CoastDock(currentRoute: String, onSelect: (String) -> Unit, modifier
 
 @Composable
 private fun TabItem(tab: TabDestination, currentRoute: String, onSelect: (String) -> Unit, modifier: Modifier = Modifier) {
-    val selected = (if (currentRoute == "edit_day") "today" else currentRoute) == tab.route
+    val selected = currentRoute == tab.route
     val palette = LocalQuitPalette.current
     Column(
         modifier = modifier.height(56.dp).clip(RoundedCornerShape(18.dp))

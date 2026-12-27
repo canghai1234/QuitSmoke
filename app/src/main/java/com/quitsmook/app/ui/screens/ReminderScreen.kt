@@ -1,6 +1,7 @@
 package com.quitsmook.app.ui.screens
 
 import android.Manifest
+import com.quitsmook.app.system.ReminderScheduler
 import android.content.pm.PackageManager
 import android.os.Build
 import android.widget.Toast
@@ -76,6 +77,7 @@ fun ReminderScreen(vm: AppViewModel, onBack: () -> Unit) {
     var notifyProgress by rememberSaveable { mutableStateOf(prefs["notifyProgress"] == "1") }
     var notifyWeekly by rememberSaveable { mutableStateOf(prefs["notifyWeekly"] == "1") }
     var notifyGoals by rememberSaveable { mutableStateOf(prefs["notifyGoals"] == "1") }
+    var eventsOnly by rememberSaveable { mutableStateOf(prefs["eventsOnly"] == "1") }
     var notifyStage by rememberSaveable { mutableStateOf(prefs["notifyStage"] == "1") }
     var message by rememberSaveable { mutableStateOf(prefs["reminderText"].orEmpty()) }
     var privateMode by rememberSaveable { mutableStateOf(prefs["reminderPrivate"] != "0") }
@@ -114,8 +116,8 @@ fun ReminderScreen(vm: AppViewModel, onBack: () -> Unit) {
             .padding(horizontal = 22.dp),
     ) {
         PageHeading(
-            title = "每日提醒",
-            subtitle = "在合适的时候，被温柔地想起。",
+            title = "本地提醒",
+            subtitle = "选好时间和频率，保存后生效。",
             onBack = onBack,
         )
         Spacer(Modifier.height(16.dp))
@@ -129,7 +131,7 @@ fun ReminderScreen(vm: AppViewModel, onBack: () -> Unit) {
                     Text("启用本地提醒", style = MaterialTheme.typography.titleLarge)
                     Spacer(Modifier.height(3.dp))
                     Text(
-                        if (enabled) "会在选定的日子，发来一条本地通知。" else "默认关闭。打开它，让QuitSmoke在需要时轻轻出现。",
+                        if (enabled) "只在选定的日子提醒，每天最多一次。" else "默认关闭。关闭后，计时和记录照常保留。",
                         style = MaterialTheme.typography.bodySmall,
                         color = if (enabled) palette.onSage.copy(alpha = 0.78f) else MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -139,7 +141,7 @@ fun ReminderScreen(vm: AppViewModel, onBack: () -> Unit) {
                     onCheckedChange = { checked ->
                         enabled = checked
                         error = null
-                        if (checked && missingNotificationPermission()) permissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                        if (checked && Build.VERSION.SDK_INT >= 33 && missingNotificationPermission()) permissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
                     },
                     colors = SwitchDefaults.colors(
                         checkedThumbColor = MaterialTheme.colorScheme.onPrimary,
@@ -154,6 +156,17 @@ fun ReminderScreen(vm: AppViewModel, onBack: () -> Unit) {
 
         Spacer(Modifier.height(14.dp))
         QuitCard(contentPadding = androidx.compose.foundation.layout.PaddingValues(17.dp)) {
+            SwitchRow(
+                title = "只提醒重要时刻",
+                subtitle = "跳过日常打卡提醒，只接收下方选中的事件。",
+                checked = eventsOnly,
+                onChecked = {
+                    eventsOnly = it
+                    if (it && !notifyProgress && !notifyWeekly && !notifyGoals && !notifyStage) notifyProgress = true
+                    error = null
+                },
+            )
+            Spacer(Modifier.height(10.dp))
             Text("提醒时间", style = MaterialTheme.typography.labelLarge)
             Spacer(Modifier.height(9.dp))
             Surface(
@@ -220,7 +233,7 @@ fun ReminderScreen(vm: AppViewModel, onBack: () -> Unit) {
                 title = "周日回顾一周",
                 subtitle = "在周日提醒看看这一周的记录",
                 checked = notifyWeekly,
-                onChecked = { notifyWeekly = it },
+                onChecked = { notifyWeekly = it; if (it && !daysCsv.contains("日")) daysCsv += "日" },
             )
             SwitchRow(
                 title = "心愿达成提示",
@@ -238,7 +251,7 @@ fun ReminderScreen(vm: AppViewModel, onBack: () -> Unit) {
 
         Spacer(Modifier.height(14.dp))
         QuitCard(contentPadding = androidx.compose.foundation.layout.PaddingValues(17.dp)) {
-            QuitTextField(
+            if (!eventsOnly && !privateMode) QuitTextField(
                 value = message,
                 onValueChange = { if (it.length <= 90) message = it },
                 label = "定制提醒文字（可选）",
@@ -246,7 +259,7 @@ fun ReminderScreen(vm: AppViewModel, onBack: () -> Unit) {
                 singleLine = false,
                 minLines = 2,
             )
-            Spacer(Modifier.height(10.dp))
+            if (!eventsOnly && !privateMode) Spacer(Modifier.height(10.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
                     Text("在通知中隐藏具体内容", style = MaterialTheme.typography.titleSmall)
@@ -275,10 +288,17 @@ fun ReminderScreen(vm: AppViewModel, onBack: () -> Unit) {
         Spacer(Modifier.height(13.dp))
         InfoBanner(
             icon = Icons.Rounded.NotificationsNone,
-            text = "每天至多一条本地通知。普通打卡提醒在已打卡日跳过；已开启的回顾、里程碑、心愿或阶段事件在已打卡日仍可发，但同一天也只发一条。阶段庆祝默认关。系统省电策略可能让提醒稍有延迟。",
+            text = "打卡后跳过当天的普通提醒。重要事件也只在所选提醒日发送。系统省电策略可能延迟通知。",
             background = palette.sage,
             foreground = palette.onSage,
         )
+        if (enabled && !ReminderScheduler.canPost(context)) {
+            androidx.compose.material3.TextButton(onClick = {
+                val intent = android.content.Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                    .putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, context.packageName)
+                runCatching { context.startActivity(intent) }.onFailure { error="请到系统设置中开启通知。" }
+            }) { Text("通知未开启 · 前往系统设置") }
+        }
         if (error != null) {
             Spacer(Modifier.height(12.dp))
             Surface(color = MaterialTheme.colorScheme.errorContainer, shape = RoundedCornerShape(16.dp)) {
@@ -298,7 +318,9 @@ fun ReminderScreen(vm: AppViewModel, onBack: () -> Unit) {
                 val a = runCatching { LocalTime.parse(quietStart, timeFormatter) }.getOrNull()
                 val b = runCatching { LocalTime.parse(quietEnd, timeFormatter) }.getOrNull()
                 if (t == null || a == null || b == null) error = "请核对提醒与免打扰的时间"
-                else if (daysCsv.isEmpty()) error = "请至少选择一个提醒日"
+                else if (enabled && eventsOnly && !notifyWeekly && !notifyProgress && !notifyGoals && !notifyStage) error = "请至少选择一类重要时刻"
+                else if (enabled && notifyWeekly && !daysCsv.contains("日")) error = "周日回顾需要选中周日，或关闭周日回顾"
+                else if (enabled && daysCsv.isEmpty()) error = "请至少选择一个提醒日"
                 else if (enabled && inQuiet(t, a, b)) error = "提醒时间位于免打扰时段，请调整任意一个时间"
                 else {
                     val result = vm.saveSettings(
@@ -308,6 +330,7 @@ fun ReminderScreen(vm: AppViewModel, onBack: () -> Unit) {
                             "reminderDays" to daysCsv,
                             "quietStart" to quietStart,
                             "quietEnd" to quietEnd,
+                            "eventsOnly" to if (eventsOnly) "1" else "0",
                             "notifyProgress" to if (notifyProgress) "1" else "0",
                             "notifyWeekly" to if (notifyWeekly) "1" else "0",
                             "notifyGoals" to if (notifyGoals) "1" else "0",
@@ -318,11 +341,13 @@ fun ReminderScreen(vm: AppViewModel, onBack: () -> Unit) {
                     )
                     if (result.isSuccess) {
                         error = null
-                        if (enabled && missingNotificationPermission()) {
+                        if (enabled && Build.VERSION.SDK_INT >= 33 && missingNotificationPermission()) {
                             permissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
                             Toast.makeText(context, "提醒设置已保存，请允许通知权限。", Toast.LENGTH_LONG).show()
+                        } else if (enabled && !ReminderScheduler.canPost(context)) {
+                            error = "设置已保存，系统通知已关闭。请在系统设置中开启应用和提醒类别的通知。"
                         } else {
-                            Toast.makeText(context, if (enabled) "提醒已保存，会按设定时间如约而至。" else "提醒已关闭，所有提醒闹钟已取消。", Toast.LENGTH_SHORT).show()
+                            Toast.makeText(context, if (enabled) "本地提醒已保存" else "提醒已关闭，所有提醒闹钟已取消。", Toast.LENGTH_SHORT).show()
                         }
                     } else {
                         error = result.exceptionOrNull()?.message ?: "提醒未保存"

@@ -1,5 +1,6 @@
 *.iml
 .gradle/
+.kotlin/
 .gradle-home/
 .home/
 .toolchain/
@@ -19,4 +20,7 @@ artifacts/
 .docbuild/
 # local release signing material - deliver/backup separately, do not publish
 keystore.properties
-signing/*.jks
+*.jks
+*.keystore
+*.p12
+*.pfx

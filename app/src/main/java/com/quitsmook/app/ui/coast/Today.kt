@@ -30,6 +30,7 @@ import java.time.*
 import java.util.Locale
 
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
@@ -78,21 +79,32 @@ import kotlin.math.abs
     }
 }
 
-@Composable fun Today(vm: AppViewModel, open: (String) -> Unit, editOnStart: Boolean = false) {
+@Composable fun Today(vm: AppViewModel, open: (String) -> Unit) {
     val snap = vm.snapshot
     val overview = snap.overview
     val now = vm.now
     val date = vm.repository.today(now)
     val planned = now < overview.start
     val elapsed = abs(now - overview.anchor)
+    val firstDay = vm.repository.dateAt(overview.start) == date.toString() && overview.totalSessions <= 1
     val today = remember(vm.dataRevision, date) { vm.repository.getCheckin(date.toString()) }
-    var dialog by rememberSaveable { mutableStateOf(if (editOnStart) "edit" else "") }
-    val awards = remember(snap) { snap.badges.filter { it.unlocked }.sortedByDescending { it.earnedAt } }
+    var dialog by rememberSaveable { mutableStateOf("") }
+    LaunchedEffect(vm.requestDayEditor) {
+        if (vm.requestDayEditor) {
+            if (!planned) dialog = "edit"
+            vm.requestDayEditor = false
+        }
+    }
+    val awards = remember(snap) { snap.badges.filter { it.unlocked }.sortedWith(recentBadges) }
     val phase = vm.content.phase(if (planned) 0 else elapsed)
-    val target = listOf(1200L,3600L,21600L,43200L).firstOrNull { it > elapsed }
-        ?: listOf(1,3,7,14,21,30,60,90,100,180,270,365,500,730,1000).map { it*86400L }.firstOrNull { it > elapsed }
-        ?: (elapsed/31536000 + 1)*31536000
-    val goal = when { target < 3600 -> "20 分钟"; target < 86400 -> "${target/3600} 小时"; else -> "${target/86400} 天" }
+    val next = snap.badges.nextTimeGoal(elapsed)
+    val quiet = snap.quietHome(now)
+    val annual = if (next == null) nextAnniversary(overview.anchor, now, annual = true) else null
+    val target = next?.target ?: (requireNotNull(annual).at - overview.anchor)
+    val goal = next?.def?.description?.substringAfter(' ') ?: requireNotNull(annual).label
+    val resume = vm.pausedRound?.takeIf {
+        it.canResume(overview.sessionId, android.os.SystemClock.elapsedRealtime())
+    }
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val density = LocalDensity.current
         val inset = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
@@ -100,21 +112,23 @@ import kotlin.math.abs
         val showWeek = maxHeight >= 620.dp && density.fontScale <= 1.2f
         val large = density.fontScale > 1.2f
         var body by remember { mutableStateOf(410.dp) }
-        val heroHeight = (maxHeight - body - 40.dp).coerceIn(inset + (if (large) 300.dp else if (compact) 212.dp else 250.dp),520.dp)
+        val heroHeight = (maxHeight - body - 40.dp).coerceIn(inset + (if (large && compact && quiet) 176.dp else if (large && compact) 210.dp else if (compact) 202.dp else 250.dp),520.dp)
         val scroll = rememberScrollState()
         Column(Modifier.fillMaxSize()) {
             Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(scroll)) {
-                Box(Modifier.fillMaxWidth().height(heroHeight - 28.dp)) {
-                    Scene(Modifier.fillMaxWidth().requiredHeight(heroHeight).align(Alignment.TopStart).offset(y = 14.dp))
+                Box(Modifier.fillMaxWidth().heightIn(min = heroHeight - 28.dp)) {
+                    Scene(Modifier.matchParentSize().layout { measurable, constraints ->
+                        val image = measurable.measure(androidx.compose.ui.unit.Constraints.fixed(constraints.maxWidth, constraints.maxHeight + 28.dp.roundToPx()))
+                        layout(constraints.maxWidth, constraints.maxHeight) { image.place(0, 0) }
+                    })
                     if (compact || large) {
                         val veil = if (night) Color(0xff103d50) else Color(0xffc4f1fa)
                         Box(Modifier.matchParentSize().background(Brush.horizontalGradient(listOf(veil.copy(.65f),Color.Transparent))))
                     }
-                    Column(Modifier.statusBarsPadding().padding(horizontal = 20.dp)) {
+                    Column(Modifier.statusBarsPadding().padding(horizontal = 20.dp).padding(bottom=10.dp)) {
                         Row(Modifier.fillMaxWidth().heightIn(min = 50.dp), verticalAlignment = Alignment.CenterVertically) {
                             Text("今天", fontSize = 26.sp,color = skyInk,fontWeight = FontWeight.Bold)
-                            Text(date.format(DateTimeFormatter.ofPattern("M 月 d 日 · E",Locale.CHINA)),Modifier.padding(start = 12.dp),fontSize = 14.sp,color = skyInk)
-                            Spacer(Modifier.weight(1f))
+                            Text(date.format(DateTimeFormatter.ofPattern(if(large) "M月d日" else "M 月 d 日 · E",Locale.CHINA)),Modifier.weight(1f).padding(start = 12.dp),fontSize = 14.sp,color = skyInk)
                             IconButton({ vm.selectedDate = null; open("footprints") }) {
                                 Box(Modifier.size(38.dp).background(Color.White.copy(.65f),CircleShape),Alignment.Center) {
                                     Icon(Icons.Rounded.CalendarMonth,"全部记录",Modifier.size(21.dp),tint = ink)
@@ -135,12 +149,14 @@ import kotlin.math.abs
                                 Text("天",Modifier.alignByBaseline().padding(horizontal = 6.dp),fontSize = 18.sp,color = skyInk,fontWeight = FontWeight.Bold)
                             }
                             Text(clock(elapsed),Modifier.alignByBaseline(),fontWeight = FontWeight.SemiBold,
-                                fontSize = if (days == 0L) (if (large || compact) 36 else 46).sp else (if (large || compact || days>999) 19 else 25).sp,
+                                fontSize = if (days == 0L) (if (large || compact) 36 else 46).sp else (if (large || compact || days>999) 19 else if (days>99) 21 else 25).sp,
                                 color = skyInk, style = MaterialTheme.typography.bodyLarge.copy(fontFeatureSettings = "tnum"))
                         }
                         Row(Modifier.clip(CircleShape).background(Color.White.copy(.8f)).clickable { if (planned) open("plan") else dialog="target" }
                             .padding(horizontal = 10.dp,vertical = 6.dp),verticalAlignment = Alignment.CenterVertically) {
-                            Icon(Icons.Rounded.Flag,null,Modifier.size(16.dp),tint = ink)
+                            if (planned) Icon(Icons.Rounded.Flag,null,Modifier.size(16.dp),tint = ink)
+                            else CircularProgressIndicator({ elapsed.toFloat()/target }, Modifier.size(16.dp),
+                                color = mint, trackColor = mint.copy(.18f), strokeWidth = 3.dp)
                             Text(if (planned) v3DateTime(overview.start) else " 下一站 · $goal",color = ink,fontSize = 13.sp)
                             Icon(Icons.Rounded.ChevronRight,null,Modifier.size(16.dp),tint = ink)
                         }
@@ -157,54 +173,108 @@ import kotlin.math.abs
                             TextButton({ open("reminder") }) { Text("设置本地提醒") }
                         }
                     } else {
-                        Panel(padding = if (compact) 9.dp else 12.dp, gap = if (compact) 6.dp else 10.dp) {
-                            Row {
-                                if (snap.estimatesEnabled) {
-                                    Metric("少吸约",compact(overview.cigarettesAvoided),"支",Icons.Rounded.SmokeFree,colors.primary) { dialog="estimate" }
-                                    Metric("省下约",compact(overview.moneySaved.toLong()),"元",Icons.Rounded.MonetizationOn,Color(0xffce8b16)) { open("goals") }
-                                } else {
-                                    Metric("累计无烟",overview.totalDays.toString(),"天",Icons.Rounded.Eco,colors.primary) { open("journey") }
-                                    Metric("节省估算","开启","",Icons.Rounded.MonetizationOn,Color(0xffce8b16)) { dialog="estimate" }
+                        val summary: @Composable () -> Unit = {
+                            Panel(padding = if (compact) 9.dp else 12.dp, gap = if (compact) 6.dp else 10.dp) {
+                                if (quiet) {
+                                    val mark = nextAnniversary(overview.anchor, now)
+                                    val daysLeft = mark.date.toEpochDay() - date.toEpochDay()
+                                    val last = vm.repository.dateAt(mark.previous)
+                                    val celebrate = mark.months > 1 && last == date.toString()
+                                    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable { open("journey") }
+                                        .padding(horizontal = 4.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                                        Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(4.dp)) {
+                                            Caption(if (celebrate) "今天是你的纪念日" else "下个纪念日", colors.primary)
+                                            Heading(if (celebrate) "无烟满 ${mark.copy(months=mark.months-1).label}" else "无烟满 ${mark.label}")
+                                            Caption(if (celebrate) "去回顾这一路" else if (daysLeft == 0L) "今天 ${v3DateTime(mark.at).takeLast(5)}" else "${mark.date.monthValue} 月 ${mark.date.dayOfMonth} 日  ·  还有 $daysLeft 天")
+                                        }
+                                        Box(Modifier.size(52.dp),Alignment.Center) {
+                                            CircularProgressIndicator({ if (celebrate) 1f else mark.progress(now) },Modifier.size(48.dp),
+                                                color=mint,trackColor=mint.copy(.16f),strokeWidth=4.dp)
+                                            Icon(Icons.Rounded.Eco,null,Modifier.size(24.dp),tint=colors.primary)
+                                        }
+                                    }
+                                    if (snap.estimatesEnabled) Row {
+                                        Metric("少吸约",compact(overview.cigarettesAvoided),"支",Icons.Rounded.SmokeFree,colors.primary) { dialog="estimate" }
+                                        Metric("省下约",compact(overview.moneySaved.toLong()),"元",Icons.Rounded.MonetizationOn,Color(0xffce8b16)) { open("goals") }
+                                    }
+                                } else if (elapsed<1200 && !snap.estimatesEnabled && overview.totalDays==0 && overview.resistedCount==0 && awards.isEmpty()) {
+                                    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable {dialog="target"}.padding(vertical=4.dp),
+                                        verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)) {
+                                        Box(Modifier.size(40.dp).background(colors.primaryContainer,CircleShape),Alignment.Center) {
+                                            Icon(Icons.Rounded.Eco,null,Modifier.size(22.dp),tint=colors.primary)
+                                        }
+                                        Column(Modifier.weight(1f)) {
+                                            Text("先走完这 20 分钟",fontWeight=FontWeight.SemiBold)
+                                            Caption("再过 ${duration((target-elapsed).coerceAtLeast(0))} 点亮「第一步」")
+                                        }
+                                        Icon(Icons.Rounded.ChevronRight,null,tint=muted)
+                                    }
+                                } else Row {
+                                    if (snap.estimatesEnabled) {
+                                        Metric("少吸约",compact(overview.cigarettesAvoided),"支",Icons.Rounded.SmokeFree,colors.primary) { dialog="estimate" }
+                                        Metric("省下约",compact(overview.moneySaved.toLong()),"元",Icons.Rounded.MonetizationOn,Color(0xffce8b16)) { open("goals") }
+                                    } else {
+                                        Metric("无烟打卡",overview.totalDays.toString(),"天",Icons.Rounded.Eco,colors.primary) { open("journey") }
+                                        Metric("连续打卡",overview.currentStreak.toString(),"天",Icons.Rounded.EmojiEvents,Color(0xffbc7517)) { open("journey") }
+                                    }
+                                    Metric("挺过烟瘾",overview.resistedCount.toString(),"次",Icons.Rounded.VerifiedUser,Color(0xff528fde)) { open("stats") }
                                 }
-                                Metric("挺过烟瘾",overview.resistedCount.toString(),"次",Icons.Rounded.VerifiedUser,Color(0xff528fde)) { open("stats") }
-                            }
-                            HorizontalDivider(color = colors.outlineVariant)
-                            Row(Modifier.height(IntrinsicSize.Min),horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                Mini(if (compact || large) "徽章 ${awards.size}/60" else "徽章馆 · ${awards.size}/60",awards.firstOrNull()?.def?.title ?: "下一枚 · 第一步",true,{ open("badges") }) {
-                                    Medal(awards.firstOrNull() ?: snap.badges.first(),32)
-                                }
-                                Mini("健康恢复",phase?.title ?: "约 20 分钟起",false,{open("health_map")}) {
-                                    Box(Modifier.size(32.dp).background(mint,CircleShape),Alignment.Center) {
-                                        Icon(Icons.Rounded.FavoriteBorder,null,Modifier.size(19.dp),tint = Color.White)
+                                HorizontalDivider(color = colors.outlineVariant)
+                                Row(Modifier.height(IntrinsicSize.Min),horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    Mini(if (large) "徽章馆" else if (compact) "徽章 ${awards.size}/60" else "徽章馆 · ${awards.size}/60",awards.firstOrNull()?.def?.title ?: "下一枚 · 第一步",true,{ open("badges") }) {
+                                        Medal(awards.firstOrNull() ?: snap.badges.first(),32)
+                                    }
+                                    Mini("健康恢复",phase?.category?.let { if (large) it else "$it · 参考" } ?: "约 20 分钟起",false,{open("health_map")}) {
+                                        Box(Modifier.size(32.dp).background(mint,CircleShape),Alignment.Center) {
+                                            Icon(Icons.Rounded.FavoriteBorder,null,Modifier.size(19.dp),tint = Color.White)
+                                        }
                                     }
                                 }
                             }
                         }
-                        Panel(padding = if (compact) 10.dp else 14.dp, gap = if (compact) 6.dp else 10.dp) {
-                            Row(Modifier.fillMaxWidth(),verticalAlignment = Alignment.CenterVertically) {
-                                Box(Modifier.weight(1f)) { Heading(when {today == null -> "今天抽烟了吗？";today.smoked -> "今天记了 ${today.count} 支";else -> "今天无烟，已记下"}) }
-                                Text("近 7 天 ›",Modifier.clickable { open("footprints") },fontSize = 14.sp,color = colors.primary)
-                            }
-                            if (showWeek) Week(vm, open)
-                            if (today == null) {
-                                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                                    Action("✓  没抽",Modifier.weight(1.35f)) {
-                                        vm.finishDay(vm.repository.recordDay(date.toString(),0,expected = null)) {
-                                            "今天已打卡 · 累计无烟 ${it.overview.totalDays} 天"
-                                        }
-                                    }
-                                    Action("抽了",Modifier.weight(1f),false) { dialog="edit" }
+                        val checkIn: @Composable () -> Unit = {
+                            Panel(padding = if (compact) 10.dp else 14.dp, gap = if (compact) 6.dp else 10.dp) {
+                                Row(Modifier.fillMaxWidth(),verticalAlignment = Alignment.CenterVertically) {
+                                    Box(Modifier.weight(1f)) { Heading(when {today == null -> if (quiet) "随手记" else "今天抽烟了吗？";today.smoked -> "今天记了 ${today.count} 支";else -> "今天无烟，已记下"}) }
+                                    if (!large) Text("查看日历 ›",Modifier.clip(CircleShape).clickable { open("footprints") }.padding(vertical=5.dp,horizontal=4.dp),fontSize = 14.sp,color = colors.primary)
                                 }
-                            } else Row(verticalAlignment = Alignment.CenterVertically) {
-                                Text("累计无烟 ${overview.totalDays} 天",Modifier.weight(1f),color = colors.primary,fontWeight = FontWeight.Medium)
-                                Action("修改今天",main = false) { dialog="edit" }
+                                if (!quiet && showWeek && !firstDay) Week(vm, open)
+                                if (today == null) {
+                                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                                        Action(if (quiet) "今天无烟" else "✓  没抽",Modifier.weight(1.35f)) {
+                                            vm.finishDay(vm.repository.recordDay(date.toString(),0,expected = null)) {
+                                                "已记下 · 无烟打卡 ${it.overview.totalDays} 天"
+                                            }
+                                        }
+                                        Action(if (quiet) "记录支数" else "抽了",Modifier.weight(1f),false) { dialog="edit" }
+                                    }
+                                } else Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Text(when {
+                                        today.smoked -> "之前的进步还在"
+                                        overview.currentStreak > 1 -> "最长连续打卡 ${overview.longestStreak} 天"
+                                        else -> "无烟打卡 ${overview.totalDays} 天"
+                                    },Modifier.weight(1f),color = colors.primary,fontWeight = FontWeight.Medium)
+                                    Action("修改今天",main = false) { dialog="edit" }
+                                }
                             }
+                        }
+                        if (!quiet && (compact || large)) {
+                            checkIn()
+                            summary()
+                        } else {
+                            summary()
+                            checkIn()
                         }
                     }
                 }
             }
             Box(Modifier.padding(horizontal = if (compact) 12.dp else 16.dp).padding(bottom = 12.dp)) {
-                HelpButton { open("craving") }
+                if (quiet && resume == null) {
+                    Row(horizontalArrangement=Arrangement.spacedBy(10.dp)) {
+                        Action("我的感受",Modifier.weight(1f),false) { open("feelings") }
+                        Action("想抽了，缓一缓",Modifier.weight(1.4f),false) { open("craving") }
+                    }
+                } else HelpButton(resume?.let { "继续缓冲  " + clock(it.remaining(android.os.SystemClock.elapsedRealtime()).toLong()).takeLast(5) } ?: "烟瘾来了") { open("craving") }
             }
         }
         if (scroll.value > 0) Box(Modifier.fillMaxWidth().height(inset).background(colors.background.copy(.94f)))
@@ -219,6 +289,13 @@ import kotlin.math.abs
             Action(if (snap.estimatesEnabled) "修改基准" else "设置估算基准",Modifier.fillMaxWidth()) { dialog="";open("plan") }
         }
         "target" -> Sheet("下一站 · $goal",{dialog=""}) {
+            if (next != null) Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Medal(next, 40)
+                Column {
+                    Heading(next.def.title)
+                    Caption(if (next.unlocked) "已收藏 · 这次也在靠近" else "达到目标，点亮这枚徽章")
+                }
+            }
             Caption("本次从 ${v3DateTime(overview.anchor)} 开始。漏记一天不会中断计时。")
             LinearProgressIndicator({ elapsed.toFloat()/target },Modifier.fillMaxWidth())
             Heading("还差 "+duration(target-elapsed))
@@ -262,28 +339,31 @@ import kotlin.math.abs
     }
 }
 
-@Composable fun Week(vm: AppViewModel, open: (String) -> Unit) {
+@Composable fun Week(vm: AppViewModel, open: (String) -> Unit, week: CoastWeek = rememberWeek(vm)) {
     val today = vm.repository.today(vm.now)
-    val days = remember(today, vm.dataRevision) {
-        (6 downTo 0).map { today.minusDays(it.toLong()) }.associateWith { vm.repository.getCheckin(it.toString()) }
-    }
     Row(Modifier.fillMaxWidth()) {
-        days.forEach { (day,check) ->
+        week.days.forEach { entry ->
+            val day = entry.date
             val current = day == today
-            val smoked = check?.smoked == true
-            val text = when {check == null -> "未记";smoked -> "${check.count} 支";else -> "无烟"}
-            Column(Modifier.weight(1f).clip(RoundedCornerShape(12.dp)).clickable {
+            val smoked = (entry.count ?: 0) > 0
+            val text = when { !entry.inPlan -> "计划开始前"; entry.count == null -> "未记"; smoked -> "${entry.count} 支"; else -> "无烟" }
+            Column(Modifier.weight(1f).clip(RoundedCornerShape(12.dp)).clickable(enabled = entry.inPlan) {
                 vm.selectedDate = day.toString(); open("footprints")
             }.semantics { contentDescription = "$day $text" },horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(if (current) "今天" else "周"+"一二三四五六日"[day.dayOfWeek.value-1],fontSize = 12.sp,color = muted)
                 val tint = if (smoked) colors.secondary else colors.primary
                 Box(Modifier.padding(top = 3.dp).size(28.dp).background(
-                    when { smoked -> colors.secondaryContainer;check != null -> colors.primaryContainer;else -> colors.surfaceVariant },CircleShape)
+                    when { smoked -> colors.secondaryContainer;!entry.inPlan -> Color.Transparent;entry.count != null -> colors.primaryContainer;else -> colors.surfaceVariant },CircleShape)
                     .then(if (current) Modifier.border(1.dp,tint,CircleShape) else Modifier),Alignment.Center) {
-                    if (check != null && !smoked) Icon(Icons.Rounded.Check,null,Modifier.size(18.dp),tint = tint)
-                    else Text(if (smoked) check?.count.toString() else if (current) "今" else "·",fontSize = 12.sp,color = tint)
+                    if (entry.count != null && !smoked) Icon(Icons.Rounded.Check,null,Modifier.size(18.dp),tint = tint)
+                    else Text(if (!entry.inPlan) "–" else if (smoked) entry.count.toString() else if (current) "今" else "·",fontSize = 12.sp,color = tint)
                 }
             }
         }
     }
+}
+
+@Composable fun rememberWeek(vm: AppViewModel): CoastWeek {
+    val today = vm.repository.today(vm.now)
+    return remember(today, vm.dataRevision) { vm.repository.coastWeek(today) }
 }

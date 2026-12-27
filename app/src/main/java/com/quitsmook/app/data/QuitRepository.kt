@@ -139,6 +139,7 @@ class QuitRepository(context: Context) {
             badges = badges,
             updatedAt = now,
             freshBadges = fresh,
+            latestCraving = db.longValue("SELECT COALESCE(MAX(ts),0) FROM cravings WHERE session_id=?", arrayOf(overview.sessionId)),
         )
     }
 
@@ -395,7 +396,7 @@ class QuitRepository(context: Context) {
                 "widgetPrivacy", "widgetTheme", "widgetMoney", "widgetCount", "widgetButtons",
                 "widgetOpacity", "animationEnabled", "reminderTime", "reminderEnabled",
                 "reminderText", "reminderPrivate", "vibrationEnabled", "breathingMode",
-                "reminderDays", "quietStart", "quietEnd", "notifyProgress", "notifyWeekly", "notifyGoals", "notifyStage",
+                "reminderDays", "quietStart", "quietEnd", "notifyProgress", "notifyWeekly", "notifyGoals", "notifyStage", "eventsOnly",
             )
             for (key in fields) {
                 if (data.containsKey(key)) putSetting(key, data[key]?.toString().orEmpty())
@@ -641,6 +642,23 @@ class QuitRepository(context: Context) {
             if (removed == 0) fail("找不到这条记录")
             removeCravingExtras(id)
         }
+    }
+
+    fun coastWeek(today: LocalDate): CoastWeek {
+        val from = today.minusDays(6)
+        val start = db.longValue("SELECT COALESCE(MIN(start_ts),0) FROM quit_sessions")
+        val first = if (start > 0) LocalDate.parse(dateAt(start)) else today.plusDays(1)
+        val rows = db.rowList(
+            "SELECT date AS day, smoked AS n FROM checkins WHERE date BETWEEN ? AND ? " +
+                "UNION ALL SELECT local_date, SUM(count) FROM smoking_logs " +
+                "WHERE local_date BETWEEN ? AND ? GROUP BY local_date",
+            arrayOf(from.toString(), today.toString(), from.toString(), today.toString())
+        ) { it.text("day") to it.int("n") }.toMap()
+        val wins = getWinsByDay(today)
+        return CoastWeek(List(7) { index ->
+            val day = from.plusDays(index.toLong())
+            CoastDay(day, day >= first, rows[day.toString()], wins[index])
+        })
     }
 
     fun getWinsByDay(today: LocalDate): List<Int> {

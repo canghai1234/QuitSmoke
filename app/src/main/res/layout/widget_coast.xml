@@ -4,7 +4,7 @@
     <ImageView android:id="@+id/coastArt" android:layout_width="68dp" android:layout_height="68dp"
         android:layout_gravity="end|center_vertical" android:layout_marginEnd="6dp"
         android:visibility="gone" android:alpha="0.32" android:importantForAccessibility="no"/>
-    <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent"
+    <LinearLayout android:id="@+id/coastBody" android:layout_width="match_parent" android:layout_height="match_parent"
         android:orientation="vertical" android:padding="13dp">
     <TextView android:id="@+id/coastLabel" android:layout_width="match_parent" android:layout_height="wrap_content"
         android:textStyle="bold" android:textSize="13sp" android:textColor="#103D50" android:maxLines="1" android:ellipsize="end"/>
@@ -14,8 +14,8 @@
     <Chronometer android:id="@+id/coastTimer" android:layout_width="match_parent" android:layout_height="wrap_content"
         android:visibility="gone" android:maxLines="1" android:textStyle="bold" android:textSize="17sp"/>
     <TextView android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:importantForAccessibility="no"/>
-    <ImageView android:id="@+id/coastBars" android:layout_width="match_parent" android:layout_height="32dp"
-        android:scaleType="fitXY" android:visibility="gone" android:importantForAccessibility="no"/>
+    <ImageView android:id="@+id/coastBars" android:contentDescription="@string/widget_urge_desc" android:layout_width="match_parent" android:layout_height="32dp"
+        android:scaleType="fitXY" android:visibility="gone" android:importantForAccessibility="yes"/>
     <ProgressBar android:id="@+id/coastProgress" style="?android:attr/progressBarStyleHorizontal" android:progressTint="#169A89"
         android:layout_width="match_parent" android:layout_height="12dp" android:visibility="gone" />
     <TextView android:id="@+id/coastDetail" android:layout_width="match_parent" android:layout_height="wrap_content"

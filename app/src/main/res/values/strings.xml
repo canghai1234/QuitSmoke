@@ -1,7 +1,9 @@
 <resources>
     <string name="app_name">QuitSmoke</string>
-    <string name="notification_channel_name">每日提醒</string>
+    <string name="notification_channel_name">本地提醒</string>
     <string name="notification_channel_description">每天至多一条的本地打卡、里程碑或心愿提醒</string>
+    <string name="quick_checkin">今天没抽</string>
+    <string name="quick_help">烟瘾来了</string>
     <string name="widget_compact_desc">简约无烟计时，2 × 2</string>
     <string name="widget_summary_desc">今日戒烟概览与进度，4 × 2</string>
     <string name="widget_quick_desc">烟瘾来袭时的快捷入口，4 × 1</string>

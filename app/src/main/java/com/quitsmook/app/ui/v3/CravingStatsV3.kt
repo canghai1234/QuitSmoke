@@ -58,31 +58,30 @@ fun CravingStatsV3Screen(vm: AppViewModel, onBack: () -> Unit) {
     var selectedCell by remember { mutableStateOf<HeatCell?>(null) }
     val known = items.count { it.resisted == 0 || it.resisted == 1 }
     val wins = items.count { it.resisted == 1 }
-    val smoked = items.count { it.resisted == 0 }
-    val unknown = items.size - known
     val rate = if (known > 0) (100.0 * wins / known).toInt() else null
 
     Column(Modifier.fillMaxSize().statusBarsPadding().padding(horizontal = 20.dp)) {
         V3TopBar(title = "烟瘾分布", subtitle = "看看你在哪些时刻、哪些场景最需要支持。", onBack = onBack)
-        SegmentedControl(options = rangeLabels, selectedIndex = rangeIndex, onSelected = { rangeIndex = it; selectedCell = null })
+        if (all.isNotEmpty()) SegmentedControl(options = rangeLabels, selectedIndex = rangeIndex, onSelected = { rangeIndex = it; selectedCell = null })
         Spacer(Modifier.height(7.dp))
-        SegmentedControl(options = listOf("分布", "场景与方法", "结果与趋势"), selectedIndex = tab, onSelected = { tab = it })
+        if (items.isNotEmpty()) SegmentedControl(options = listOf("分布", "场景与方法", "结果与趋势"), selectedIndex = tab, onSelected = { tab = it })
         Spacer(Modifier.height(9.dp))
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(bottom = 20.dp), verticalArrangement = Arrangement.spacedBy(11.dp)) {
-            QuitCard(color = palette.sage, contentPadding = PaddingValues(14.dp)) {
-                Text("${rangeLabels[rangeIndex]}：${items.size} 次记录 · 扛过 $wins 次", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, color = palette.onSage)
+            if (items.isNotEmpty()) QuitCard(color = palette.sage, contentPadding = PaddingValues(14.dp)) {
+                Text("${rangeLabels[rangeIndex]}：${items.size} 次记录 · 挺过 $wins 次", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, color = palette.onSage)
                 Spacer(Modifier.height(3.dp))
                 Text(
-                    if (known == 0) "还没有带结果的记录；未填结果不计入抵抗率。" else "有结果 $known 次；$unknown 次未填结果不计入抵抗率。抵抗率 ${rate ?: 0}%",
+                    if (known == 0) "未填结果的记录不计入抵抗率。" else "抵抗率 ${rate ?: 0}% · 按 $known 次已填结果计算",
                     style = MaterialTheme.typography.bodySmall,
                     color = palette.onSage.copy(alpha = 0.82f),
                 )
             }
             if (items.isEmpty()) {
                 QuitCard(contentPadding = PaddingValues(18.dp)) {
-                    Text("还没有烟瘾记录。", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
+                    Text(if (all.isEmpty()) "这里可以一直留空" else "这段时间没有烟瘾记录", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
                     Spacer(Modifier.height(5.dp))
-                    Text("下次烟瘾来时，按底部「烟瘾来了」；或点足迹→烟瘾右上角＋记下这次。记录本身，比数字更有用。", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(if (all.isEmpty()) "没有烟瘾就不用记录。需要时，可以从首页直接进入三分钟缓冲。" else "以前的记录还在，随时可以回看。", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    if (all.isNotEmpty()) androidx.compose.material3.TextButton({rangeIndex=3; selectedCell=null}) { Text("查看全部记录") }
                 }
             } else if (tab == 0) {
                 HeatmapSection(items, selectedCell) { selectedCell = it }
@@ -96,7 +95,7 @@ fun CravingStatsV3Screen(vm: AppViewModel, onBack: () -> Unit) {
                                 Text("$n 次", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
                             }
                         }
-                        Text("只陈述你自己的记录，不是结论。", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text("仅统计已记录的时段。", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     } else Text("记录还少，先不急着总结。", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 IntensitySection(items)
@@ -117,7 +116,7 @@ fun CravingStatsV3Screen(vm: AppViewModel, onBack: () -> Unit) {
                 SectionTitle("用过的应对方法")
                 QuitCard(contentPadding = PaddingValues(15.dp)) {
                     val methods = CravingAnalytics.methodStats(items)
-                    if (methods.isEmpty()) Text("还没有记录过应对方法。下次在「更多细节」里顺手选一个。", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    if (methods.isEmpty()) Text("这段时间没有记录应对方法。", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     else methods.take(10).forEach { m ->
                         Row(Modifier.padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                             Text(m.name, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
@@ -205,7 +204,7 @@ private fun IntensitySection(items: List<com.quitsmook.app.data.CravingItem>) {
     items.forEach { c -> c.intensity?.takeIf { it in 1..5 }?.let { before[it]++ }; c.intensityAfter?.takeIf { it in 1..5 }?.let { after[it]++ } }
     SectionTitle("强度分布（1–5）")
     QuitCard(contentPadding = PaddingValues(15.dp)) {
-        if (before.sum() + after.sum() == 0) Text("还没记过强度。下次可以顺手选一下，也可以不选。", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        if (before.sum() + after.sum() == 0) Text("还没记过强度。", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         else {
             for (label in listOf("开始时" to before, "结束后" to after)) {
                 if (label.second.sum() == 0) continue
@@ -333,4 +332,3 @@ private fun InsightSection(items: List<com.quitsmook.app.data.CravingItem>) {
         }
     }
 }
-

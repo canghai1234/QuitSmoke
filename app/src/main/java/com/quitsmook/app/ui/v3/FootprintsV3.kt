@@ -366,11 +366,11 @@ private fun CravingsTab(
     }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = 18.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            SoftButton("＋ 记录一次", onOpenCraving, modifier = Modifier.weight(1f), height = 44.dp)
+            SoftButton("缓一缓", onOpenCraving, modifier = Modifier.weight(1f), height = 44.dp)
             TextButton(onClick = onOpenStats, modifier = Modifier.height(44.dp)) { Text("查看统计 →") }
         }
         Spacer(Modifier.height(6.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        if (all.isNotEmpty()) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             listOf("全部", "缓过来了", "还是抽了", "未填结果").forEach { label ->
                 PillTag(text = label, selected = filter == label, onClick = { onFilter(label) })
             }
@@ -379,7 +379,7 @@ private fun CravingsTab(
         if (list.isEmpty()) {
             QuitCard(contentPadding = PaddingValues(18.dp)) {
                 Text(
-                    if (all.isEmpty()) "还没有烟瘾记录。下次烟瘾来时，按底部「烟瘾来了」，或点右上角＋记下这次。" else "这个筛选下还没有记录。",
+                    if (all.isEmpty()) "没有烟瘾时，这里可以留空。需要时点「缓一缓」，结束后再决定是否记录。" else "这个筛选下还没有记录。",
                     style = MaterialTheme.typography.bodyLarge,
                 )
             }

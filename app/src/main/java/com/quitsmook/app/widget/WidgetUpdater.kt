@@ -14,6 +14,10 @@ import com.quitsmook.app.R
 import com.quitsmook.app.data.AppSnapshot
 import com.quitsmook.app.data.QuitRepository
 import com.quitsmook.app.data.CoastContent
+import com.quitsmook.app.data.nextTimeGoal
+import com.quitsmook.app.data.recentBadges
+import com.quitsmook.app.data.quietHome
+import com.quitsmook.app.data.nextAnniversary
 import android.util.TypedValue
 import android.graphics.Bitmap
 import android.graphics.Canvas
@@ -74,7 +78,9 @@ object WidgetUpdater {
         return PendingIntent.getBroadcast(context, recordCode(id, offset), intent, flags())
     }
 
-    fun render(context: Context, repo: QuitRepository, snap: AppSnapshot, id: Int, provider: Class<*>): RemoteViews {
+    fun render(context: Context, repo: QuitRepository, snap: AppSnapshot, id: Int, provider: Class<*>,
+               heightDp: Int = AppWidgetManager.getInstance(context).getAppWidgetOptions(id)
+                   .getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT,150)): RemoteViews {
         val o = snap.overview
         val now = repo.nowSec()
         val discreet = WidgetConfigStore.effectivePrivacy(context,id,snap)
@@ -82,6 +88,7 @@ object WidgetUpdater {
         val ready = snap.ready
         val planned = o.start > now
         val active = ready && !planned
+        val quiet = snap.quietHome(now)
         val card = if (light) R.drawable.coast_light else R.drawable.coast_dark
         val fg = if (light) 0xff103d50.toInt() else 0xfff1ffff.toInt()
         if (provider == QuickWidgetProvider::class.java) {
@@ -89,6 +96,10 @@ object WidgetUpdater {
             return RemoteViews(context.packageName,R.layout.widget_quick).apply {
                 setInt(R.id.widgetRoot,"setBackgroundResource",card)
                 setInt(R.id.widgetCheckin,"setBackgroundResource",if (light) R.drawable.coast_white else R.drawable.coast_night)
+                if (heightDp < 64) {
+                    val pad=(4*context.resources.displayMetrics.density).toInt()
+                    setViewPadding(R.id.widgetRoot,pad,pad,pad,pad)
+                }
                 setTextColor(R.id.widgetCheckin,fg)
                 val undo = WidgetActionReceiver.pending()
                 setTextViewText(R.id.widgetCheckin,when {
@@ -98,7 +109,7 @@ object WidgetUpdater {
                     discreet -> "✓  打卡"
                     else -> "✓  今天没抽"
                 })
-                setTextViewText(R.id.widgetBreath,if(discreet) "缓一缓" else "烟瘾来了")
+                setTextViewText(R.id.widgetBreath,if(discreet || quiet) "缓一缓" else "烟瘾来了")
                 setOnClickPendingIntent(R.id.widgetCheckin,when {
                     active && check == null -> broadcast(context,WidgetActionReceiver.ACTION_QUICK_CHECKIN,id,1)
                     active && check != null && undo != null -> broadcast(context,WidgetActionReceiver.ACTION_UNDO,id,2)
@@ -109,8 +120,7 @@ object WidgetUpdater {
             }
         }
         val views = RemoteViews(context.packageName,R.layout.widget_coast)
-        val options = AppWidgetManager.getInstance(context).getAppWidgetOptions(id)
-        val short = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT,150) < 130
+        val short = heightDp < 130 || context.resources.configuration.fontScale >= 1.25f
         var route="today"
         var background=card
         var color=fg
@@ -136,18 +146,19 @@ object WidgetUpdater {
                     planned -> "查看出发计划"
                     !discreet && snap.estimatesEnabled -> "少吸约 ${o.cigarettesAvoided} 支    省下约 ¥${o.moneySaved.toLong()}"
                     discreet -> "查看进度"
-                    else -> "累计无烟 ${o.totalDays} 天"
+                    quiet -> "下个纪念日 · ${nextAnniversary(o.anchor,now).label}"
+                    else -> "无烟打卡 ${o.totalDays} 天"
                 }
                 views.apply {
                     setViewVisibility(R.id.coastTimer,View.VISIBLE)
                     setTextColor(R.id.coastTimer,color)
-                    setTextViewTextSize(R.id.coastTimer,TypedValue.COMPLEX_UNIT_SP,if(wide || days==0L) 20f else 15f)
+                    setTextViewTextSize(R.id.coastTimer,TypedValue.COMPLEX_UNIT_SP,if(short) 14f else if(wide || days==0L) 20f else 15f)
                     setChronometerCountDown(R.id.coastTimer,planned)
                     val remainder=(distance-days*86400)*1000
                     setChronometer(R.id.coastTimer,SystemClock.elapsedRealtime()+if (planned) remainder else -remainder,"%s",true)
                     if(wide) {
                         setInt(R.id.coastDetail,"setBackgroundResource",if(light)R.drawable.coast_white else R.drawable.coast_night)
-                        val pad=(6*context.resources.displayMetrics.density).toInt()
+                        val pad=((if(short) 2 else 6)*context.resources.displayMetrics.density).toInt()
                         setViewPadding(R.id.coastDetail,pad*2,pad,pad*2,pad)
                         if(short) {
                             title=if(days>0)"$title · $days 天" else title
@@ -158,22 +169,36 @@ object WidgetUpdater {
             }
             GrowthWidgetProvider::class.java -> {
                 val goal=repo.getGoals(now).firstOrNull { !it.isDone }
-                val next=snap.badges.firstOrNull {it.def.key=="elapsed" && !it.unlocked}
+                val elapsed=(now-o.anchor).coerceAtLeast(0)
+                val next=snap.badges.nextTimeGoal(elapsed)
                 val money=goal!=null && snap.estimatesEnabled
-                val percent=((if(money)goal!!.progress else next?.progress ?: 1f)*100).toInt().coerceIn(0,100)
-                title=if(money)"心愿进度" else "下一站"
+                val mark=nextAnniversary(o.anchor,now,annual=!quiet)
+                val showMark=quiet || next==null
+                val fraction=when {
+                    money -> goal!!.progress
+                    showMark -> mark.progress(now)
+                    else -> elapsed.toFloat()/next!!.target
+                }
+                val percent=(fraction*100).toInt().coerceIn(0,if(money)100 else 99)
+                title=if(discreet)"我的进度" else if(money)"心愿进度" else if(showMark)"下个纪念日" else "下一站"
                 main="$percent%"
-                detail=when {discreet -> "查看进度"; money && percent == 100 -> "已攒够 · 查看心愿"; money -> "约差 ¥${kotlin.math.ceil((goal!!.amount-goal.saved).coerceAtLeast(0.0)).toLong()}";else -> next?.def?.title ?: "查看徽章"}
+                detail=when {discreet -> "查看进度"; money && percent == 100 -> "已攒够 · 查看心愿"; money -> "约差 ¥${kotlin.math.ceil((goal!!.amount-goal.saved).coerceAtLeast(0.0)).toLong()}"; showMark -> mark.label;else -> next?.def?.description ?: "查看徽章"}
                 views.setViewVisibility(R.id.coastProgress,View.VISIBLE)
                 views.setProgressBar(R.id.coastProgress,100,percent,false)
-                route=if(money)"goals" else "badges"
+                route=if(money)"goals" else if(showMark)"journey" else "badges"
             }
             UrgeWidgetProvider::class.java -> {
                 val today=repo.today(now)
                 val chart=repo.getWinsByDay(today)
                 background=if(light)R.drawable.coast_radar else R.drawable.coast_dark
                 color=0xffffffff.toInt()
-                title=if(discreet)"近 7 天" else "近 7 天挺过"
+                if (discreet || chart.sum()==0) {
+                    title=if(discreet)"我的记录" else "近 7 天"
+                    main=if(discreet)"查看回顾" else "暂无挺过记录"
+                    size=if(short)14f else 16f
+                    route="stats"
+                } else {
+                title="近 7 天挺过"
                 main="${chart.sum()} 次"
                 route="stats"
                 val bitmap=Bitmap.createBitmap(280,68,Bitmap.Config.ARGB_8888)
@@ -186,7 +211,11 @@ object WidgetUpdater {
                 }
                 views.setViewVisibility(R.id.coastBars,View.VISIBLE)
                 views.setImageViewBitmap(R.id.coastBars,bitmap)
-                views.setContentDescription(R.id.coastBars,"近七天："+chart.joinToString("、"))
+                views.setContentDescription(R.id.coastBars,chart.mapIndexed { index, value ->
+                    val day=today.minusDays((6-index).toLong())
+                    "${day.monthValue}月${day.dayOfMonth}日 $value 次"
+                }.joinToString("，"))
+                }
             }
             BadgeWidgetProvider::class.java -> {
                 route="badges"
@@ -196,7 +225,7 @@ object WidgetUpdater {
                 title=if(discreet)"我的收藏" else "✦  我的徽章"
                 background=if(light)R.drawable.coast_gold else card
                 main="${earned.size} / ${snap.badges.size}"
-                detail=if(discreet)"查看进度" else earned.maxByOrNull {it.earnedAt}?.def?.title ?: "下一枚 · 第一步"
+                detail=if(discreet)"查看进度" else earned.minWithOrNull(recentBadges)?.def?.title ?: "下一枚 · 第一步"
             }
             HealthWidgetProvider::class.java -> {
                 route="health_map"
@@ -204,12 +233,20 @@ object WidgetUpdater {
                 views.setImageViewResource(R.id.coastArt, R.drawable.coast_pulse)
                 val item=CoastContent.get(context).phase(now-o.anchor)
                 title=if(discreet)"今日一读" else "♡  健康恢复"
-                main=if(discreet)"看看身体的变化" else item?.title ?: "了解起步阶段"
+                main=if(discreet)"查看资料" else item?.title ?: "了解起步阶段"
                 detail=if(discreet)"查看内容" else "${item?.category ?: "约 20 分钟"} · 群体参考"
                 size=if(short)14f else 16f
             }
         }
         return views.apply {
+            if (short) {
+                val pad = (8 * context.resources.displayMetrics.density).toInt()
+                setViewPadding(R.id.coastBody,pad,pad,pad,pad)
+                setTextViewTextSize(R.id.coastLabel,TypedValue.COMPLEX_UNIT_SP,12f)
+                setTextViewTextSize(R.id.coastDetail,TypedValue.COMPLEX_UNIT_SP,11f)
+                setInt(R.id.coastDetail,"setMaxLines",1)
+                if (provider==HealthWidgetProvider::class.java && !discreet) detail="群体参考"
+            }
             setInt(R.id.widgetRoot,"setBackgroundResource",background)
             setTextColor(R.id.coastLabel,color)
             setTextColor(R.id.coastMain,color)

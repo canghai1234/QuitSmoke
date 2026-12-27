@@ -30,12 +30,21 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     var badgeToast by mutableStateOf<BadgeStatus?>(null)
 
     val content by lazy { com.quitsmook.app.data.CoastContent.get(getApplication<Application>()) }
+    private val calmStore = com.quitsmook.app.data.CalmStore(application)
+    var pausedRound by mutableStateOf(calmStore.restore(snapshot))
+        private set
+
+    fun saveRound(round: com.quitsmook.app.data.CalmRound?) {
+        if (pausedRound == round) return
+        pausedRound = round
+        calmStore.save(round, snapshot.overview)
+    }
     var selectedDate: String? = null
     var notice by mutableStateOf<Notice?>(null)
-    data class Notice(val text: String, val change: QuitRepository.Change? = null, val ends: Long)
+    data class Notice(val text: String, val change: QuitRepository.Change? = null, val ends: Long, val reward: String? = null)
 
-    fun notifyUser(message: String, change: QuitRepository.Change? = null) {
-        notice = Notice(message, change, android.os.SystemClock.elapsedRealtime() + if (change == null) 3500 else 7000)
+    fun notifyUser(message: String, change: QuitRepository.Change? = null, reward: String? = null) {
+        notice = Notice(message, change, android.os.SystemClock.elapsedRealtime() + (if (change == null) 3500 else 7000), reward)
     }
 
     fun finishDay(result: Result<QuitRepository.Change>, message: (AppSnapshot) -> String): Boolean {
@@ -43,7 +52,11 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         refresh()
         val award = badgeToast
         badgeToast = null
-        notifyUser(award?.let { "获得徽章 · " + it.def.title } ?: message(snapshot), change)
+        val reward = award?.let {
+            if (snapshot.freshBadges.size > 1) "解锁 ${snapshot.freshBadges.size} 枚徽章"
+            else "新徽章 · ${it.def.title}"
+        }
+        notifyUser(message(snapshot), change, reward)
         return true
     }
 
@@ -53,6 +66,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         putExtra("coastFavorites", ids.joinToString(","))
     }
 
+    var requestDayEditor by mutableStateOf(false)
     var pendingRoute by mutableStateOf<String?>(null)
 
     var growthPeakDays by mutableIntStateOf(0)
@@ -78,12 +92,16 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         if (crossed || current < old || current - old >= 60L || anchorNowReached || dateChanged) refresh()
     }
 
+    private fun currentRoundExpired() = pausedRound?.canResume(snapshot.overview.sessionId, android.os.SystemClock.elapsedRealtime()) == false
+
     fun refresh(showBadgeToast: Boolean = true) {
         now = repository.nowSec()
         val previous = snapshot
         runCatching { growthPeakDays = repository.updateGrowthPeak(now) }
         val next = repository.loadSnapshot(now)
-        if (!next.ready) { badgeToast = null; notice = null }
+        if (!next.ready || next.overview.sessionId != previous.overview.sessionId || next.overview.start != previous.overview.start ||
+            next.overview.anchor != previous.overview.anchor || currentRoundExpired()) saveRound(null)
+        if (!next.ready) { badgeToast = null; notice = null; requestDayEditor = false }
         if (showBadgeToast && previous.ready && next.ready && next.freshBadges.isNotEmpty()) {
             badgeToast = next.freshBadges.first()
         }
@@ -177,7 +195,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
 
     fun deleteGoal(id: Long): Result<Unit> = apply(repository.deleteGoal(id))
 
-    fun importBackup(raw: String): Result<Unit> = apply(repository.importBackup(raw), rescheduleReminder = true)
+    fun importBackup(raw: String): Result<Unit> = apply(repository.importBackup(raw), rescheduleReminder = true).onSuccess { saveRound(null) }
 
     fun resetAll(): Result<Unit> {
         val result = apply(repository.resetAll())

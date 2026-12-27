@@ -28,6 +28,10 @@ class DemoDataSeederTest {
         val repo = QuitRepository(context)
         assertTrue(repo.resetAll().isSuccess)
         val now = repo.nowSec()
+        if (args.getString("longTerm") == "true") {
+            repo.completeOnboarding(mapOf("quitDateTime" to now - 824L * 86400 - 12806, "estimateEnabled" to false)).getOrThrow()
+            return
+        }
         val start = now - 128L * 86400L - 3L * 3600L - 15L * 60L - 20L
         assertTrue(
             repo.completeOnboarding(

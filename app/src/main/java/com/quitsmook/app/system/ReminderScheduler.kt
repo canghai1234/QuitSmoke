@@ -17,7 +17,6 @@ import com.quitsmook.app.data.QuitRepository
 import com.quitsmook.app.data.growthStageFor
 import java.time.DayOfWeek
 import java.time.Instant
-import java.time.LocalDate
 import java.time.LocalTime
 import java.time.ZoneId
 import java.time.ZonedDateTime
@@ -67,32 +66,43 @@ object ReminderScheduler {
         )
     }
 
+    fun nextTime(now: ZonedDateTime, time: LocalTime, weekdays: String): ZonedDateTime? {
+        // Resolve each date separately so a DST gap cannot shift later reminders.
+        for (i in 0L..7L) {
+            val date = now.toLocalDate().plusDays(i)
+            if (!enabledDay(date.dayOfWeek, weekdays)) continue
+            val candidate = date.atTime(time).atZone(now.zone)
+            if (candidate.isAfter(now)) return candidate
+        }
+        return null
+    }
+
+    fun canPost(context: Context): Boolean {
+        val manager = context.getSystemService(NotificationManager::class.java)
+        return manager.areNotificationsEnabled() &&
+            manager.getNotificationChannel(CHANNEL_ID)?.importance != NotificationManager.IMPORTANCE_NONE
+    }
+
     fun schedule(context: Context) {
         ensureChannel(context)
         val alarm = context.getSystemService(AlarmManager::class.java)
         val pending = pendingIntent(context)
         alarm.cancel(pending)
         val prefs = QuitRepository(context).readPrefs()
-        if (prefs["onboardingCompleted"] != "1" || prefs["reminderEnabled"] != "1") return
+        if (prefs["onboardingCompleted"] != "1" || prefs["reminderEnabled"] != "1") {
+            context.getSystemService(NotificationManager::class.java).cancel(NOTIFICATION_ID)
+            return
+        }
         val time = prefs["reminderTime"].orEmpty().ifBlank { "20:00" }
         val localTime = runCatching { LocalTime.parse(time, timeFormatter) }.getOrNull() ?: return
         val weekdays = prefs["reminderDays"].orEmpty()
-        val zone = ZoneId.systemDefault()
-        var next = ZonedDateTime.now(zone).withHour(localTime.hour).withMinute(localTime.minute)
-            .withSecond(0).withNano(0)
-        if (!next.isAfter(ZonedDateTime.now(zone))) next = next.plusDays(1)
-        var guard = 0
-        while (!enabledDay(next.dayOfWeek, weekdays) && guard < 8) {
-            next = next.plusDays(1)
-            guard++
-        }
-        if (guard >= 8) return
+        val next = nextTime(ZonedDateTime.now(), localTime, weekdays) ?: return
         alarm.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, next.toInstant().toEpochMilli(), pending)
     }
 
     fun notifyNow(context: Context, data: com.quitsmook.app.data.ReminderData, nowMillis: Long = System.currentTimeMillis()) {
         val prefs = data.prefs
-        if (!data.active || prefs["reminderEnabled"] != "1") return
+        if (!data.active || prefs["reminderEnabled"] != "1" || data.overview.start > nowMillis / 1000L) return
         val zone = ZoneId.systemDefault()
         val nowTime = Instant.ofEpochMilli(nowMillis).atZone(zone)
         if (!enabledDay(nowTime.dayOfWeek, prefs["reminderDays"].orEmpty())) return
@@ -101,7 +111,7 @@ object ReminderScheduler {
         val quietEnd = minutes(prefs["quietEnd"].orEmpty().ifBlank { "08:00" }, 8 * 60)
         val quiet = if (quietStart < quietEnd) minute in quietStart until quietEnd
         else if (quietStart > quietEnd) minute >= quietStart || minute < quietEnd else false
-        if (quiet) return
+        if (quiet || !canPost(context)) return
         if (Build.VERSION.SDK_INT >= 33 &&
             ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
         ) return
@@ -120,7 +130,7 @@ object ReminderScheduler {
         if (prefs["notifyWeekly"] == "1" && nowTime.dayOfWeek == DayOfWeek.SUNDAY) {
             eventTitle = "一周回顾"
             eventMessage = "这一周的记录已经可以回顾了。"
-            eventRoute = "journal"
+            eventRoute = "journey"
         }
         if (prefs["notifyProgress"] == "1" && ov.anchor > 0) {
             val elapsed = (ov.savedAt - ov.anchor).coerceAtLeast(0)
@@ -137,13 +147,14 @@ object ReminderScheduler {
                 years -= 1
                 anniversary = anchor.plusYears(years.toLong())
             }
-            if (years > 0 && anniversary.month == nowTime.month && anniversary.dayOfMonth == nowTime.dayOfMonth) {
+            if (years > 0 && anniversary.isAfter(nowTime.minusDays(1))) {
                 eventTitle = "无烟周年"
-                eventMessage = "今天是无烟 $years 周年，回看一路走来的进步。"
+                eventMessage = "无烟已满 $years 周年，回看一路走来的进步。"
                 eventRoute = "home"
             }
         }
-        if (prefs["notifyGoals"] == "1") {
+        var achievedGoal: String? = null
+        if (prefs["notifyGoals"] == "1" && prefs["estimateEnabled"] != "0" && eventRoute != "home") {
             val goals = QuitRepository(context).getGoals()
             var budget = 0.0
             var targetId: Long? = null
@@ -154,7 +165,9 @@ object ReminderScheduler {
                     break
                 }
             }
-            if (targetId != null && ov.moneySaved >= budget) {
+            val goalKey = "${ov.sessionId}/$targetId/$budget"
+            if (targetId != null && ov.moneySaved >= budget && prefs["lastGoalNotified"] != goalKey) {
+                achievedGoal = goalKey
                 eventTitle = "心愿近了"
                 eventMessage = "预计节省已经达到心愿金额。"
                 eventRoute = "goals"
@@ -164,7 +177,7 @@ object ReminderScheduler {
         // Stage celebration is opt-in and merges into the same single daily
         // notification. The first enabled run records the current stage as
         // the baseline instead of announcing old progress.
-        if (prefs["notifyStage"] == "1") {
+        if (prefs["notifyStage"] == "1" && eventRoute != "home" && achievedGoal == null) {
             val repo = QuitRepository(context)
             val stage = growthStageFor(repo.updateGrowthPeak(nowMillis / 1000L))
             val lastIndex = repo.v3Get("stageLastNotified", "").toIntOrNull()
@@ -182,14 +195,14 @@ object ReminderScheduler {
         // The ordinary daily nudge is skipped once today is recorded. An
         // explicitly enabled event is allowed on a recorded day, but the
         // daily KEY_LAST guard above still limits everything to one per day.
-        if (data.checked && !hasEvent) return
+        if ((data.checked || prefs["eventsOnly"] == "1") && !hasEvent) return
         if (hasEvent) {
             title = eventTitle!!
             message = eventMessage!!
             route = eventRoute!!
         }
 
-        val finalTitle = if (privacy) "每日提醒" else title
+        val finalTitle = if (privacy) "本地提醒" else title
         val finalText = if (privacy) "今天过得怎么样？" else message
         val flags = PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         val open = PendingIntent.getActivity(
@@ -214,6 +227,7 @@ object ReminderScheduler {
         context.getSystemService(NotificationManager::class.java).notify(NOTIFICATION_ID, notification)
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
             .putString(KEY_LAST, data.today).apply()
+        achievedGoal?.let { QuitRepository(context).v3Put("lastGoalNotified", it) }
     }
 
     fun cancel(context: Context) {

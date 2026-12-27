@@ -50,7 +50,7 @@ fun compact(value: Long) = if (value >= 10000) String.format(Locale.CHINA, "%.1f
     Text(text, color = color, fontWeight = FontWeight.Bold, fontSize = 18.sp, lineHeight = 25.sp)
 
 @Composable fun Panel(modifier: Modifier = Modifier, padding: Dp = 16.dp, gap: Dp = 10.dp, body: @Composable ColumnScope.() -> Unit) {
-    Surface(modifier.fillMaxWidth(), shape = corners, color = colors.surface, shadowElevation = 1.dp) {
+    Surface(modifier.fillMaxWidth(), shape = corners, color = colors.surface, border = BorderStroke(1.dp,colors.outlineVariant.copy(alpha=.42f))) {
         Column(Modifier.padding(padding), verticalArrangement = Arrangement.spacedBy(gap), content = body)
     }
 }
@@ -113,7 +113,7 @@ fun compact(value: Long) = if (value >= 10000) String.format(Locale.CHINA, "%.1f
     }
 }
 
-@Composable fun HelpButton(onClick: () -> Unit) {
+@Composable fun HelpButton(label: String = "烟瘾来了", onClick: () -> Unit) {
     Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).clip(RoundedCornerShape(18.dp))
         .background(Brush.horizontalGradient(listOf(Color(0xffff9856),Color(0xffff7950))))
         .clickable(onClick = onClick).padding(horizontal = 16.dp),verticalAlignment = Alignment.CenterVertically) {
@@ -121,13 +121,13 @@ fun compact(value: Long) = if (value >= 10000) String.format(Locale.CHINA, "%.1f
         Spacer(Modifier.weight(1f))
         Icon(Icons.Rounded.Air,null,tint = dark)
         Spacer(Modifier.width(10.dp))
-        Text("烟瘾来了",color = dark,fontSize = 18.sp,fontWeight = FontWeight.Bold)
+        Text(label,color = dark,fontSize = 18.sp,fontWeight = FontWeight.Bold)
         Spacer(Modifier.weight(1f))
         Icon(Icons.Rounded.ChevronRight,null,tint = dark,modifier = Modifier.size(18.dp))
     }
 }
 
-@Composable fun Feedback(vm: AppViewModel, modifier: Modifier) {
+@Composable fun Feedback(vm: AppViewModel, modifier: Modifier, hideSaved: Boolean) {
     val badge = vm.badgeToast
     LaunchedEffect(badge) {
         if (badge != null) {
@@ -135,7 +135,7 @@ fun compact(value: Long) = if (value >= 10000) String.format(Locale.CHINA, "%.1f
             vm.dismissBadgeToast()
         }
     }
-    var sceneId by remember { mutableStateOf<Long?>(null) }
+    var sceneId by rememberSaveable { mutableStateOf<Long?>(null) }
     val notice = vm.notice
     if (notice != null) {
         val view = androidx.compose.ui.platform.LocalView.current
@@ -149,10 +149,18 @@ fun compact(value: Long) = if (value >= 10000) String.format(Locale.CHINA, "%.1f
             delay((notice.ends - android.os.SystemClock.elapsedRealtime()).coerceAtLeast(0))
             if (vm.notice === notice) vm.notice = null
         }
-        Surface(modifier.padding(12.dp).widthIn(max = 520.dp).fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite },
+        if (!hideSaved || notice.change==null) Surface(modifier.padding(horizontal=12.dp,vertical=3.dp).widthIn(max = 520.dp).fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite },
             shape = RoundedCornerShape(18.dp), color = Color(0xff103b45),contentColor = Color.White, shadowElevation = 5.dp) {
             Row(Modifier.padding(start = 14.dp,end = 4.dp).heightIn(min = 52.dp),verticalAlignment = Alignment.CenterVertically) {
-                Text(notice.text,Modifier.weight(1f).clickable(onClickLabel = "收起提示") { vm.notice = null }.padding(vertical = 10.dp),fontSize = 14.sp,lineHeight = 20.sp)
+                Column(Modifier.weight(1f).clickable(onClickLabel = "收起提示") { vm.notice = null }.padding(vertical = 6.dp)) {
+                    Text(notice.text,fontSize = 14.sp,lineHeight = 20.sp,fontWeight = FontWeight.SemiBold)
+                    notice.reward?.let { reward ->
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Icon(Icons.Rounded.MilitaryTech, null, Modifier.size(16.dp), tint = Color(0xffffd486))
+                            Caption(" $reward", Color(0xffffd486))
+                        }
+                    }
+                }
                 notice.change?.let { change ->
                     change.craving?.let { id -> TextButton({ sceneId = id; vm.notice = null }) { Text("补场景", color = Color(0xff99fbe1)) } }
                     TextButton({

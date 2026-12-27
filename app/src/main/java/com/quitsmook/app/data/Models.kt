@@ -76,6 +76,7 @@ data class AppSnapshot(
     val milestones: List<MilestoneStatus> = emptyList(),
     val badges: List<BadgeStatus> = emptyList(),
     val updatedAt: Long = 0,
+    val latestCraving: Long = 0,
     val freshBadges: List<BadgeStatus> = emptyList(),
 ) {
     operator fun get(key: String): String = prefs[key].orEmpty()

@@ -132,9 +132,9 @@ fun V3ChipFlow(
 fun V3Stepper(
     value: Int,
     onChange: (Int) -> Unit,
+    modifier: Modifier = Modifier,
     min: Int = 0,
     max: Int = 500,
-    modifier: Modifier = Modifier,
     suffix: String = "支",
 ) {
     Row(
@@ -192,4 +192,3 @@ fun V3Metric(label: String, value: String, modifier: Modifier = Modifier) {
         Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
-

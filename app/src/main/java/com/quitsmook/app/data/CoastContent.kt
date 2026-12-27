@@ -29,7 +29,7 @@ class CoastContent private constructor(context: Context) {
                 source.getString("label") + "\n" + source.getString("url")
             }
             Reading(r.getString("id"), r.optString("category", r.optString("when", "戒烟后反应")),
-                r.getString("title"), parts, refs, r.optLong("startSec"), r.optString("relatedArticle"),
+                r.getString("title"), parts, refs, r.optLong("startSec"), if (r.isNull("relatedArticle")) "" else r.getString("relatedArticle"),
                 r.optJSONArray("keywords")?.strings().orEmpty().joinToString(" "))
         }
     }
@@ -39,8 +39,26 @@ class CoastContent private constructor(context: Context) {
     val topics = load("topics")
     val entries = (stories + reactions + timeline + topics).associateBy(Reading::id)
 
+    fun search(scope: List<Reading>, query: String): List<Reading> {
+        val words = query.trim().split(Regex("\\s+")).filter { it.isNotEmpty() }
+        if (words.isEmpty()) return scope
+        return scope.filter { item -> words.all { item.index.contains(it, ignoreCase = true) } }
+            .sortedByDescending { item -> words.sumOf { word ->
+                when {
+                    item.title.equals(word, ignoreCase = true) -> 8L
+                    item.title.contains(word, ignoreCase = true) -> 4L
+                    item.keywords.contains(word, ignoreCase = true) -> 2L
+                    else -> 1L
+                }
+            } }
+    }
+
+    val everyday = stories.filter { it.category == "无烟日常" }
+
+    fun dailyReading(day: Long): Reading = everyday[Math.floorMod(day, everyday.size.toLong()).toInt()]
+
     fun phase(seconds: Long) = timeline.lastOrNull { it.start <= seconds }
-    fun recommend(o: Overview, recent: List<CravingItem>): Reading {
+    fun recommend(o: Overview, recent: List<CravingItem>, inCalm: Boolean = false): Reading {
         val scene = recent.mapNotNull { it.mainScene }.groupingBy { it }.eachCount()
             .filterValues { it >= 3 }.maxByOrNull { it.value }?.key
         val number = if (o.todaySmoked) 31 else when (scene) {
@@ -52,9 +70,13 @@ class CoastContent private constructor(context: Context) {
             "无聊" -> 23
             "咖啡" -> 9
             else -> when {
-                o.savedAt - o.anchor > 60 * 86400 -> 32
+                o.savedAt - o.anchor > 60 * 86400 -> when {
+                    inCalm && recent.isEmpty() -> 32
+                    recent.isEmpty() -> return dailyReading(o.savedAt / 86400)
+                    else -> listOf(32, 41, 25, 6)[((o.savedAt - o.anchor) / 86400 % 4).toInt()]
+                }
                 o.savedAt <= o.anchor -> 1
-                else -> ((o.savedAt - o.anchor) / 86400 % stories.size).toInt() + 1
+                else -> ((o.savedAt - o.anchor) / 86400 % 36).toInt() + 1
             }
         }
         return entries["coast.read.$number"] ?: stories.first()

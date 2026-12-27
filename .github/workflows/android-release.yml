@@ -61,6 +61,8 @@ jobs:
           if [ -z "$VERSION" ]; then echo 'Could not read versionName' >&2; exit 1; fi
           echo "name=$VERSION" >> "$GITHUB_OUTPUT"
           echo "code=$CODE" >> "$GITHUB_OUTPUT"
+          NOTES="docs/releases/$VERSION.md"
+          if [ -f "$NOTES" ]; then echo "notes=$NOTES" >> "$GITHUB_OUTPUT"; fi
           echo "QuitSmoke $VERSION ($CODE)" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Run unit tests and lint
@@ -105,7 +107,8 @@ jobs:
           token: ${{ secrets.GITHUB_TOKEN }}
           tag_name: ${{ steps.release.outputs.tag }}
           name: ${{ steps.release.outputs.title }}
-          generate_release_notes: true
+          body_path: ${{ steps.version.outputs.notes }}
+          generate_release_notes: ${{ !steps.version.outputs.notes }}
           prerelease: false
           files: |
             release-artifacts/*.apk

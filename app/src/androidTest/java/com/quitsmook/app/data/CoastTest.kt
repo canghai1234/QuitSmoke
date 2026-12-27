@@ -79,8 +79,8 @@ class CoastTest {
 
     @Test fun offlineLibraryAndWidgets() {
         val c=CoastContent.get(ctx)
-        assertEquals(109,c.entries.size)
-        assertEquals(36,c.stories.size)
+        assertEquals(117,c.entries.size)
+        assertEquals(44,c.stories.size)
         assertEquals(24,c.reactions.size)
         assertTrue(c.reactions.all { it.references.isNotEmpty() })
         assertNull(c.phase(1199))
@@ -92,6 +92,113 @@ class CoastTest {
             for (provider in WidgetUpdater.providers) {
                 val view=WidgetUpdater.render(ctx,repo,snap,-1,provider).apply(ctx,FrameLayout(ctx))
                 assertNotNull(view)
+            }
+        }
+    }
+
+    @Test fun onlyPlanDaysCountAsUnmarked() {
+        repo.resetAll().getOrThrow()
+        repo.completeOnboarding(mapOf("quitDateTime" to now,"estimateEnabled" to false)).getOrThrow()
+        val today = repo.today()
+        val first = repo.coastWeek(today)
+        assertEquals(1,first.active)
+        assertEquals(1,first.unmarked)
+        assertFalse(first.days.first().inPlan)
+        repo.recordDay(today.toString(),0).getOrThrow()
+        val marked = repo.coastWeek(today)
+        assertEquals(0,marked.unmarked)
+        assertEquals(1,marked.clear)
+        repo.recordDay(today.toString(),2).getOrThrow()
+        val updated = repo.coastWeek(today)
+        assertEquals(1,updated.smoked)
+        assertEquals(2,updated.days.last().count)
+    }
+
+    @Test fun targetsFollowActualBadgeThresholds() {
+        val badges=repo.loadSnapshot().badges
+        assertEquals(1200L,badges.nextTimeGoal(1199)?.target)
+        assertEquals(3600L,badges.nextTimeGoal(1200)?.target)
+        assertEquals(2*86400L,badges.nextTimeGoal(86400)?.target)
+        assertEquals(5*86400L,badges.nextTimeGoal(3*86400L)?.target)
+        assertEquals(10*86400L,badges.nextTimeGoal(7*86400L)?.target)
+    }
+
+    @Test fun searchStaysInScopeAndPrioritizesTitles() {
+        val data = CoastContent.get(ctx)
+        val found = data.search(data.stories,"  饭后  ")
+        assertTrue(found.first().title.contains("饭后"))
+        assertTrue(data.search(emptyList(),"饭后").isEmpty())
+        val one = data.reactions.filter { it.title.contains("失眠") }
+        assertEquals(one,data.search(one,"失眠"))
+        assertFalse(data.search(data.stories,"睡前").any { it in data.reactions })
+        assertEquals(1,data.search(data.stories,"饭后 收尾").size)
+    }
+
+    @Test fun contentIsConnectedAndLongTermReadingRotates() {
+        val data = CoastContent.get(ctx)
+        val all = data.stories + data.timeline + data.topics + data.reactions
+        assertEquals(all.size, data.entries.size)
+        assertTrue(all.all { it.title.isNotBlank() && it.sections.all { p -> p.second.isNotBlank() } })
+        val health = data.timeline + data.topics + data.reactions
+        assertEquals(73, health.size)
+        assertTrue(health.all { it.references.isNotEmpty() &&
+            it.references.all { ref -> ref.substringBefore('\n').isNotBlank() &&
+                !java.net.URI(ref.substringAfter('\n')).host.isNullOrBlank() && ref.contains("\nhttps://") } })
+        assertTrue(data.timeline.zipWithNext().all { (a,b) -> a.start <= b.start })
+        assertTrue(data.reactions.all { it.sections.first().first == "何时求助" &&
+            (it.related.isEmpty() || data.entries[it.related] in data.stories) })
+        assertTrue(data.reactions.takeLast(4).all { it.related.isEmpty() })
+        assertEquals(8, (0L..7).map { data.dailyReading(it).id }.distinct().size)
+        val long = Overview(anchor=now-800*86400, savedAt=now)
+        assertTrue(data.recommend(long,emptyList()) in data.everyday)
+        assertEquals("coast.read.32",data.recommend(long,emptyList(),inCalm=true).id)
+    }
+
+    @Test fun calmRoundSurvivesRecreationButNotDifferentAnchors() {
+        val snap = repo.loadSnapshot()
+        val round = CalmRound(snap.overview.sessionId, now, android.os.SystemClock.elapsedRealtime()+120000L, 2)
+        CalmStore(ctx).save(round, snap.overview)
+        assertEquals(round, CalmStore(ctx).restore(snap))
+        assertNull(CalmStore(ctx).restore(snap.copy(overview=snap.overview.copy(anchor=now))))
+        assertNull(CalmStore(ctx).restore(snap))
+    }
+
+    @Test fun longPlanCanReturnToSupportWithoutBreakingTimer() {
+        repo.resetAll().getOrThrow()
+        repo.completeOnboarding(mapOf("quitDateTime" to now-824*86400L, "estimateEnabled" to false)).getOrThrow()
+        val initial = repo.loadSnapshot()
+        assertTrue(initial.quietHome(now))
+        assertEquals(0,initial.overview.totalDays)
+        val change = repo.recordDay(date,null,draft=CravingDraft(ts=now,resisted=1,source="coast")).getOrThrow()
+        val after = repo.loadSnapshot()
+        assertEquals(initial.overview.anchor,after.overview.anchor)
+        assertFalse(after.quietHome(now))
+        change.undo().getOrThrow()
+        assertTrue(repo.loadSnapshot().quietHome(now))
+    }
+
+    @Test fun privateWidgetsAtMinimumAndNormalSize() {
+        val snap = repo.loadSnapshot().let { it.copy(prefs = it.prefs + ("widgetPrivacy" to "1")) }
+        val dp = ctx.resources.displayMetrics.density
+        fun exact(n: Int) = android.view.View.MeasureSpec.makeMeasureSpec((n*dp).toInt(),android.view.View.MeasureSpec.EXACTLY)
+        InstrumentationRegistry.getInstrumentation().runOnMainSync {
+            WidgetUpdater.providers.forEachIndexed { index, provider ->
+                for (small in listOf(true, false)) {
+                    val height = when { index == 2 -> if(small) 46 else 78; small -> 110; else -> 164 }
+                    val width = if (index in 1..2) (if(small) 250 else 320) else if(small) 110 else 164
+                    val view = WidgetUpdater.render(ctx,repo,snap,-501-index,provider,height).apply(ctx,FrameLayout(ctx))
+                    view.measure(exact(width),exact(height))
+                    view.layout(0,0,view.measuredWidth,view.measuredHeight)
+                    fun inspect(v: android.view.View) {
+                        if (v.visibility != android.view.View.VISIBLE) return
+                        if (v is android.widget.TextView && v.text.isNotEmpty()) {
+                            assertTrue(provider.simpleName,v.measuredHeight>0 && v.bottom <= height*dp+1)
+                            assertFalse(v.text.toString().contains(Regex("[支烟¥]|挺过|心愿|健康")))
+                        }
+                        if (v is android.view.ViewGroup) for (i in 0 until v.childCount) inspect(v.getChildAt(i))
+                    }
+                    inspect(view)
+                }
             }
         }
     }

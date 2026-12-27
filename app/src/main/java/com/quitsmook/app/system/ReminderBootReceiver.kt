@@ -14,5 +14,6 @@ class ReminderBootReceiver : BroadcastReceiver() {
         )
         if (intent?.action !in allowed) return
         ReminderScheduler.schedule(context)
+        com.quitsmook.app.widget.WidgetUpdater.updateAll(context)
     }
 }
