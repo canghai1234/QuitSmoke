@@ -16,8 +16,8 @@ android {
         applicationId = "quitsmoke.canghai.space"
         minSdk = 26
         targetSdk = 35
-        versionCode = 24000
-        versionName = "2.4.0"
+        versionCode = 24001
+        versionName = "2.4.1"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables.useSupportLibrary = true
     }

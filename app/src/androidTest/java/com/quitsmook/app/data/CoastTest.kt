@@ -186,7 +186,7 @@ class CoastTest {
                 for (small in listOf(true, false)) {
                     val height = when { index == 2 -> if(small) 46 else 78; small -> 110; else -> 164 }
                     val width = if (index in 1..2) (if(small) 250 else 320) else if(small) 110 else 164
-                    val view = WidgetUpdater.render(ctx,repo,snap,-501-index,provider,height).apply(ctx,FrameLayout(ctx))
+                    val view = WidgetUpdater.render(ctx,repo,snap,-501-index,provider,height,width).apply(ctx,FrameLayout(ctx))
                     view.measure(exact(width),exact(height))
                     view.layout(0,0,view.measuredWidth,view.measuredHeight)
                     fun inspect(v: android.view.View) {

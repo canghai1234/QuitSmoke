@@ -4,11 +4,11 @@
     <TextView android:id="@+id/widgetCheckin" android:layout_width="0dp" android:layout_height="match_parent"
         android:layout_weight="1" android:layout_marginEnd="8dp" android:background="@drawable/coast_white"
         android:gravity="center" android:maxLines="1" android:ellipsize="end"
-        android:autoSizeTextType="uniform" android:autoSizeMinTextSize="11sp" android:autoSizeMaxTextSize="15sp"
+        android:includeFontPadding="false"
         android:text="@string/quick_checkin" android:textColor="#113743" android:textSize="15sp" android:textStyle="bold" />
     <TextView android:id="@+id/widgetBreath" android:layout_width="0dp" android:layout_height="match_parent"
         android:layout_weight="1" android:background="@drawable/coast_orange" android:gravity="center" android:maxLines="1" android:ellipsize="end"
-        android:autoSizeTextType="uniform" android:autoSizeMinTextSize="11sp" android:autoSizeMaxTextSize="15sp"
+        android:includeFontPadding="false"
         android:text="@string/quick_help"
         android:textColor="#402018" android:textSize="15sp" android:textStyle="bold" />
 </LinearLayout>

@@ -185,14 +185,16 @@ class DemoDataSeederTest {
         repo.loadSnapshot()
         repo.createWeeklySnapshotIfNeeded()
         if (args.getString("exportWidgets") == "true") {
-            val snap = repo.loadSnapshot()
+            val snap = repo.loadSnapshot().let { current ->
+                current.copy(prefs = current.prefs + ("widgetTheme" to args.getString("previewTheme","light")))
+            }
             val names = listOf("compact", "summary", "quick", "growth", "urge", "badge", "health")
             val density = context.resources.displayMetrics.density
             InstrumentationRegistry.getInstrumentation().runOnMainSync {
                 WidgetUpdater.providers.forEachIndexed { i, provider ->
                     val width = ((if (i == 1 || i == 2) 336 else 160) * density).toInt()
                     val height = ((if (i == 2) 76 else 160) * density).toInt()
-                    val widget = WidgetUpdater.render(context, repo, snap, -1, provider)
+                    val widget = WidgetUpdater.render(context, repo, snap, -1, provider, (height/density).toInt(), (width/density).toInt())
                         .apply(context, FrameLayout(context))
                     widget.measure(MeasureSpec.makeMeasureSpec(width, MeasureSpec.EXACTLY),
                         MeasureSpec.makeMeasureSpec(height, MeasureSpec.EXACTLY))
